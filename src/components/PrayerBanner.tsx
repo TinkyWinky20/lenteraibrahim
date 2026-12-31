@@ -218,11 +218,35 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
     </div>
   );
 
-  const greetingPill = (
+  const renderMobileSelectors = () => (
+    <div className="flex items-stretch gap-1.5">
+      <button type="button" onClick={onOpenCalendar} aria-label="Buka kalender Hijriyah"
+        className="min-w-0 flex-1 rounded-lg border border-white/15 bg-black/15 px-1 py-2 text-[11px] font-semibold">
+        Kalender
+      </button>
+      <button type="button" onClick={() => setShowMethodModal(true)} aria-label={`Metode jadwal sholat: ${methodMeta.label}`}
+        className="min-w-0 flex-1 rounded-lg border border-white/15 bg-black/15 px-1 py-2 text-[11px] font-semibold">
+        Metode
+      </button>
+      <button type="button" onClick={() => setShowLocationModal(true)} aria-label={`Ganti lokasi: ${city.name}`}
+        className="min-w-0 flex-1 rounded-lg border border-white/15 bg-black/15 px-1 py-2 text-[11px] font-semibold">
+        Lokasi
+      </button>
+      {onDetectGpsCity && (
+        <button type="button" onClick={handleAutoDetectGps} disabled={detectingGps}
+          title="Gunakan lokasi saat ini" aria-label="Gunakan lokasi saat ini"
+          className="w-9 shrink-0 rounded-lg border border-white/15 bg-black/15 text-[#FCD34D] flex items-center justify-center disabled:opacity-60">
+          <LocateFixed className={`w-4 h-4 ${detectingGps ? 'animate-pulse' : ''}`} />
+        </button>
+      )}
+    </div>
+  );
+
+  const renderGreetingPill = (compact = false) => (
     <div className="flex items-center gap-2 min-w-0">
       <button
         type="button"
-        onClick={onOpenProfile}
+        onClick={compact && isGuest ? onOpenLogin : onOpenProfile}
         className="inline-flex items-center gap-2 px-2 py-1 pr-3 rounded-full bg-black/18 hover:bg-black/26 border border-white/12 text-xs font-bold text-white transition-colors cursor-pointer min-w-0 max-w-full"
       >
         <span className="w-6 h-6 rounded-full bg-gradient-to-br from-[#FCD34D] to-[#CA8A04] text-[#1C2B25] text-[11px] font-extrabold flex items-center justify-center shrink-0">
@@ -234,7 +258,7 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
         <ChevronRight className="w-3.5 h-3.5 text-white/70 shrink-0" />
       </button>
 
-      {isGuest && (
+      {isGuest && !compact && (
         <button
           type="button"
           onClick={onOpenLogin}
@@ -279,7 +303,7 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
       <div className="relative z-10 hidden lg:grid grid-cols-[31%_1px_35%_1px_34%] items-center px-5 py-3.5 min-h-[166px] gap-x-0">
         {/* Column 1: Greeting + 3 compact h-7 dark pills */}
         <div className="pr-4 space-y-2">
-          {greetingPill}
+          {renderGreetingPill()}
           {renderSelectors()}
         </div>
 
@@ -345,7 +369,7 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
       {/* ==================== MOBILE LAYOUT (STACKED 2-TIER + 6-COL SINGLE ROW) ==================== */}
       <div className="prayer-mobile relative z-10 lg:hidden p-3.5 sm:p-4 space-y-3">
         {/* Greeting bar */}
-        {greetingPill}
+        {renderGreetingPill(true)}
 
         {/* Top 2 columns: Clock Left, 3 Stacked Selectors Right */}
         <div className="grid grid-cols-12 gap-2.5 items-center">
@@ -363,8 +387,15 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
             </div>
           </div>
 
-          <div className="col-span-6">{renderSelectors()}</div>
+          <div className="col-span-6 min-w-0 border-l border-white/15 pl-3 space-y-1">
+            <div className="flex items-start gap-1.5 text-xs font-bold text-white leading-snug">
+              <MapPin className="w-3.5 h-3.5 text-[#FCD34D] shrink-0 mt-0.5" aria-hidden="true" />
+              <span className="min-w-0 break-words">{city.name}</span>
+            </div>
+            <div className="text-[11px] text-white/80 leading-snug break-words">{methodMeta.label}</div>
+          </div>
         </div>
+        {renderMobileSelectors()}
 
         {/* Readable prayer times, with the next prayer highlighted. */}
         <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5 text-center pt-2 border-t border-white/15">
