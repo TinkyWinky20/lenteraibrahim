@@ -323,7 +323,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
                   <div className="min-w-0">
                     <div className="text-sm font-bold text-[#1C2B25] leading-snug break-words">{s.namaLatin}</div>
                     <div className="text-xs text-[#56655D] leading-relaxed">
-                      {s.arti} · {s.jumlahAyat} ayat
+                      <span className="hidden sm:inline">{s.arti} · </span>{s.jumlahAyat} ayat
                     </div>
                     <div className="text-[10px] font-semibold text-[#7A877F]">{s.tempatTurun}</div>
                   </div>
@@ -369,7 +369,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
             </h1>
             {detail && (
               <p className="text-[11px] text-[#56655D] truncate">
-                {detail.arti} · {detail.jumlahAyat} ayat · {detail.tempatTurun}
+                <span className="hidden sm:inline">{detail.arti} · </span>{detail.jumlahAyat} ayat · {detail.tempatTurun}
               </p>
             )}
           </div>

@@ -411,7 +411,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               Gratis Tanpa Iklan &amp; Langganan
             </h3>
             <p className="text-[11px] text-[#6E675C] leading-snug mt-0.5">
-              Kami berkomitmen aplikasi ini tetap gratis tanpa iklan dan langganan. Namun jika Anda ingin berpartisipasi dan berdonasi, silakan kunjungi menu Support.
+              Lentera Ibrahim dapat digunakan tanpa iklan atau langganan. Bagikan kepada keluarga dan sahabat untuk mendukung kami.
             </p>
           </div>
         </div>
@@ -421,7 +421,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
           onClick={() => onNavigate('support')}
           className="inline-flex items-center justify-center gap-1 btn-3d-green text-xs px-4 py-2 rounded-full cursor-pointer whitespace-nowrap shrink-0 self-start sm:self-center"
         >
-          Support <ChevronRight className="w-3.5 h-3.5" />
+          Dukung kami <ChevronRight className="w-3.5 h-3.5" />
         </button>
       </section>
     </div>
