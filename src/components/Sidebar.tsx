@@ -460,34 +460,30 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {renderSidebarBody(false)}
       </aside>
 
-      {/* Mobile Top App Bar (NO bottom navigation bar!) */}
-      <header className="mobile-app-bar lg:hidden sticky top-0 z-40 h-14 bg-[#FCF9F2] border-b border-[#E6DEC8] px-4 flex items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={onOpenMobile}
-          ref={menuButtonRef}
-          className="w-11 h-11 rounded-lg hover:bg-[#EFE9DA] flex items-center justify-center text-[#1C2B25] cursor-pointer shrink-0"
-          aria-label="Buka menu"
-          aria-expanded={mobileOpen}
-        >
-          <Menu className="w-4.5 h-4.5" />
-        </button>
-
-        <span className="font-bold tracking-tight text-base text-[#1B5E4B] select-none text-center">
-          Lentera Ibrahim
-        </span>
-
+      {/* Compact mobile header. Keep the full navigation in the drawer. */}
+      <header className="mobile-app-bar lg:hidden sticky top-0 z-40 bg-[#FCF9F2] border-b border-[#E6DEC8] px-4 flex items-center justify-between gap-3">
         <button
           type="button"
           onClick={() => handleNav('beranda')}
-          className="w-11 h-11 flex items-center justify-center cursor-pointer shrink-0"
+          className="flex items-center gap-2 min-w-0 text-left cursor-pointer"
           aria-label="Beranda Lentera Ibrahim"
         >
           <img
             src={BRAND_LOGO_PATH}
-            alt="Lentera Ibrahim"
-            className="h-9 w-auto object-contain"
+            alt=""
+            className="h-10 w-12 object-contain shrink-0"
           />
+          <span className="text-base font-extrabold text-[#1B5E4B] tracking-tight truncate">Lentera Ibrahim</span>
+        </button>
+        <button
+          type="button"
+          onClick={onOpenMobile}
+          ref={menuButtonRef}
+          className="w-11 h-11 rounded-xl bg-[#E3EFEA] text-[#1B5E4B] flex items-center justify-center cursor-pointer shrink-0"
+          aria-label="Buka menu"
+          aria-expanded={mobileOpen}
+        >
+          <Menu className="w-5 h-5" />
         </button>
       </header>
 

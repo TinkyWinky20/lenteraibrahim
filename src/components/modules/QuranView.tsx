@@ -349,7 +349,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
   return (
     <div className="space-y-4 pb-24">
       {/* Compact Sticky Reading Header */}
-      <div className="sticky top-14 lg:top-0 z-20 -mx-4 sm:-mx-6 lg:mx-0 px-4 sm:px-6 lg:px-3 py-3 bg-[#F4EFE6]/95 backdrop-blur-md border-b border-[#E6DEC8] flex items-center justify-between gap-2">
+      <div className="quran-reading-header sticky top-14 lg:top-0 z-20 -mx-4 sm:-mx-6 lg:mx-0 px-4 sm:px-6 lg:px-3 py-3 bg-[#F4EFE6]/95 backdrop-blur-md border-b border-[#E6DEC8] flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
           <button
             type="button"

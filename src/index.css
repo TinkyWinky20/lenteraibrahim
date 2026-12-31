@@ -307,7 +307,8 @@
 }
 
 @media (max-width: 1023px) {
-  .mobile-app-bar { box-shadow: 0 2px 8px rgba(28,43,37,.04); }
+  .mobile-app-bar { height: 60px; box-shadow: 0 2px 8px rgba(28,43,37,.04); }
+  .quran-reading-header { top: 60px; }
   .mobile-drawer .sidebar-body {
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -321,13 +322,20 @@
     max-width: 100%;
   }
   .quran-surah-card { min-height: 84px; }
-  .home-menu-item { min-height: 116px; }
+  .home-menu-item { min-height: 92px; }
 }
 @media (max-width: 639px) {
   .app-content > div { min-width: 0; }
   .app-content h1 { overflow-wrap: break-word; }
-  .home-menu-grid { gap: 10px; }
-  .home-menu-item { justify-content: center; }
+  .home-menu-grid { gap: 7px 5px; }
+  .home-menu-item { justify-content: flex-start; background: transparent; min-height: 91px; }
+  .home-menu-item:active { background-color: #EDE8DA; }
+  .home-menu-icon { border-width: 1px; box-shadow: none; }
+  .home-menu-title { font-size: 12px; max-width: 100%; }
+  .home-menu-subtitle { display: none; }
+  .mobile-app-bar { height: 60px; }
+  .quran-reading-header { top: 60px; }
+  .app-content { padding-top: 12px; }
   .prayer-mobile button { min-height: 36px; }
   .quran-surah-arabic { max-width: 40%; }
 }
@@ -338,4 +346,13 @@
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
   }
+}
+
+@media (min-width: 400px) and (max-width: 639px) {
+  .home-menu-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 359px) {
+  .home-menu-grid { gap: 4px 2px; }
+  .home-menu-title { font-size: 11px; }
+  .home-menu-icon { width: 42px; height: 42px; }
 }

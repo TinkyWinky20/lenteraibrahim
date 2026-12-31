@@ -343,18 +343,18 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
       </div>
 
       {/* ==================== MOBILE LAYOUT (STACKED 2-TIER + 6-COL SINGLE ROW) ==================== */}
-      <div className="prayer-mobile relative z-10 lg:hidden p-3.5 sm:p-4 space-y-3.5">
+      <div className="prayer-mobile relative z-10 lg:hidden p-3.5 sm:p-4 space-y-3">
         {/* Greeting bar */}
         {greetingPill}
 
         {/* Top 2 columns: Clock Left, 3 Stacked Selectors Right */}
-        <div className="grid grid-cols-12 gap-3 items-center">
+        <div className="grid grid-cols-12 gap-2.5 items-center">
           <div className="col-span-6 space-y-0.5 min-w-0">
-            <div className="text-[11px] font-semibold text-[#FCD34D] truncate">
+            <div className="text-xs font-semibold text-[#FCD34D] leading-tight">
               {prayerData.hijriDay} {prayerData.hijriMonthName} {prayerData.hijriYear} H
             </div>
-            <div className="text-[10.5px] text-white/80 truncate">{gregorianDate}</div>
-            <div className="text-4xl font-extrabold tracking-tight tabular-nums leading-tight pt-0.5">
+            <div className="text-[11px] text-white/80 leading-tight">{gregorianDate}</div>
+            <div className="text-[2rem] sm:text-4xl font-extrabold tracking-tight tabular-nums leading-tight pt-0.5">
               {hh}:{mm}
             </div>
             <div className="text-[11px] font-semibold leading-snug">
@@ -366,22 +366,15 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
           <div className="col-span-6">{renderSelectors()}</div>
         </div>
 
-        {/* Horizontal divider with centered ◇ diamond */}
-        <div className="flex items-center gap-2">
-          <div className="flex-1 h-px bg-white/15" />
-          <span className="w-2.5 h-2.5 rotate-45 border border-[#FCD34D]/60 shrink-0" />
-          <div className="flex-1 h-px bg-white/15" />
-        </div>
-
-        {/* Bottom full single row: 6 columns */}
-        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center pt-0.5">
+        {/* Readable prayer times, with the next prayer highlighted. */}
+        <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5 text-center pt-2 border-t border-white/15">
           {PRAYER_ORDER.map((item) => {
             const isNext = nextPrayer.key === item.key;
             const Icon = PRAYER_ICONS[item.key] ?? Sun;
             return (
-              <div key={item.key} className="flex flex-col items-center gap-1">
+              <div key={item.key} className={`rounded-lg px-1.5 py-2 flex flex-col items-center gap-1.5 ${isNext ? 'bg-white/15 ring-1 ring-[#FCD34D]/60' : 'bg-black/10'}`}>
                 <span
-                  className={`text-[10px] font-semibold leading-none ${
+                  className={`text-[11px] font-semibold leading-none ${
                     isNext ? 'text-[#FCD34D]' : 'text-white/80'
                   }`}
                 >
@@ -391,7 +384,7 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
                   className={`w-3.5 h-3.5 ${isNext ? 'text-[#FCD34D]' : 'text-white/65'}`}
                 />
                 <span
-                  className={`text-[11px] font-extrabold tabular-nums leading-none ${
+                  className={`text-[13px] font-bold tabular-nums leading-none ${
                     isNext ? 'text-[#FCD34D]' : 'text-white'
                   }`}
                 >

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Copy, Check, ChevronRight } from 'lucide-react';
+import { Copy, Check, ChevronRight, BookOpen } from 'lucide-react';
 import { PrayerBanner } from './PrayerBanner';
 import {
   SusunKalamIcon,
@@ -238,7 +238,24 @@ export const HomeView: React.FC<HomeViewProps> = ({
         onOpenProfile={() => onNavigate('profil')}
       />
 
-      {/* Double-Framed Unified Menu Ibadah & Belajar Card */}
+      {progress.quranLastRead && (
+        <button
+          type="button"
+          onClick={() => onNavigate('quran', { surahNumber: progress.quranLastRead!.surahNumber })}
+          className="lg:hidden w-full flex items-center gap-3 text-left bg-[#FCF9F2] border border-[#D9DDC8] rounded-xl px-3.5 py-3 cursor-pointer"
+        >
+          <span className="w-10 h-10 rounded-lg bg-[#E3EFEA] flex items-center justify-center text-[#1B5E4B] shrink-0">
+            <BookOpen className="w-5 h-5" aria-hidden="true" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-xs font-semibold text-[#56655D]">Lanjutkan mengaji</span>
+            <span className="block text-sm font-bold text-[#1B5E4B] truncate">{progress.quranLastRead.surahName} · Ayat {progress.quranLastRead.ayahNumber}</span>
+          </span>
+          <ChevronRight className="w-5 h-5 text-[#1B5E4B] shrink-0" aria-hidden="true" />
+        </button>
+      )}
+
+      {/* All existing features remain accessible in the compact menu. */}
       <div className="rounded-2xl border border-[#E6DEC8] bg-[#FCF9F2]">
         <section
           aria-label="Menu Ibadah & Belajar"
@@ -250,7 +267,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </h2>
           </div>
 
-          <div className="home-menu-grid grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-4">
+          <div className="home-menu-grid grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-4">
             {menuCards.map((card) => {
               const Icon = card.icon;
               return (
@@ -262,21 +279,22 @@ export const HomeView: React.FC<HomeViewProps> = ({
                       ? onNavigate(card.targetPage)
                       : onOpenComingSoon(card.title)
                   }
-                  className="home-menu-item group flex flex-col items-center text-center cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1B5E4B] rounded-xl border border-[#E6DEC8] bg-[#F9F5EA] px-2 py-3 sm:border-transparent sm:bg-transparent sm:px-1"
+                  aria-label={card.title + ' · ' + card.subtitle}
+                  className="home-menu-item group flex flex-col items-center text-center cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1B5E4B] rounded-xl border border-transparent px-1 py-2 sm:py-3"
                 >
                   <div className="relative">
                     <div
-                      className={`w-12 h-12 sm:w-16 sm:h-16 rounded-xl ${card.tint} border-2 border-b-4 ${card.border} overflow-hidden shadow-[inset_0_2px_0_rgba(255,255,255,0.7),0_4px_8px_rgba(45,38,25,0.08)] transition-all duration-150 group-hover:-translate-y-1 group-active:translate-y-[2px] group-active:border-b-2`}
+                      className={`home-menu-icon w-12 h-12 sm:w-16 sm:h-16 rounded-xl ${card.tint} border-2 border-b-4 ${card.border} overflow-hidden shadow-[inset_0_2px_0_rgba(255,255,255,0.7),0_4px_8px_rgba(45,38,25,0.08)] transition-all duration-150 group-hover:-translate-y-1 group-active:translate-y-[2px] group-active:border-b-2`}
                     >
                       <Icon className="w-full h-full" alt={card.title} />
                     </div>
                   </div>
 
-                  <h3 className="mt-2 text-[13px] font-bold text-[#1C2B25] leading-snug">
+                  <h3 className="home-menu-title mt-2 text-[13px] font-bold text-[#1C2B25] leading-snug">
                     {card.title}
                   </h3>
 
-                  <p className="mt-0.5 text-[11px] font-medium text-[#6E675C] leading-snug">
+                  <p className="home-menu-subtitle mt-0.5 text-[11px] font-medium text-[#6E675C] leading-snug">
                     {card.subtitle}
                   </p>
                 </button>
