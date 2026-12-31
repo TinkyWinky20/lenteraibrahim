@@ -391,3 +391,157 @@
 @media (max-width: 1023px) and (max-height: 530px) {
   .mobile-drawer .sidebar-footer { max-height: 44dvh; overflow-y: auto; }
 }
+
+/* Submenu-only layout polish. Home, drawer, prayer banner and global modals
+   deliberately keep their existing layout and behavior. */
+.module-content { min-width: 0; }
+.module-content :is(.category-grid,.mission-mode-grid,.mission-mushaf,.mission-actions,.hadits-book-grid,.story-book-grid,.iqra-stage-grid,.kiblat-tab-grid) > * { min-width: 0; }
+.module-content :is(.btn-3d-green,.btn-3d-gold,.btn-3d-cream,.card-3d-tactile) {
+  border-bottom-width: 3px;
+  box-shadow: 0 2px 4px rgba(28,43,37,.05);
+}
+.module-content :is(.btn-3d-green,.btn-3d-gold,.btn-3d-cream,.card-3d-tactile):active {
+  border-bottom-width: 3px;
+  box-shadow: inset 0 1px 3px rgba(28,43,37,.12);
+}
+.module-content .mission-actions > button { min-height: 45px; }
+.module-content .mission-mode-grid > button { display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.module-content .mission-mode-grid > button img { width:100%; height:clamp(64px, 20vw, 112px); object-fit:contain; }
+.module-content .mission-mode-grid > button[aria-pressed="true"] { border-color:#1F6352; }
+.module-content .mission-mode-grid > button > span { position:static; align-self:flex-end; margin-bottom:4px; }
+.module-content .mission-mode-grid > button:not(:has(>span)) { padding-top:22px; }
+.module-content .mission-mushaf > button { min-width:0; }
+.module-content .mission-heading { border-bottom:1px solid rgba(234,179,8,.25); }
+.module-content .mission-arabic { max-width:42%; line-height:1.45; overflow-wrap:anywhere; }
+.module-content .mission-gamebar > div { min-width:0; }
+.module-content .mission-word-options > button { min-width:0; overflow-wrap:anywhere; }
+.module-content .quran-surah-card { min-height:76px; }
+.module-content .quran-surah-arabic { overflow-wrap:normal; }
+.module-content .quran-list-heading > div { min-width:0; }
+.module-content .quran-list-tools > * { min-width:0; }
+
+@media (max-width: 767px) {
+  /* Reduce only top-level panel padding and headings; reading text and
+     Arabic typography inside the panels are intentionally untouched. */
+  .module-content > div { min-width:0; }
+  .module-content > div > :is(section,article,div,button)[class~="p-6"],
+  .module-content > div > :is(section,article,div,button)[class~="p-5"] { padding:16px; }
+  .module-content > div > :is(section,article,div)[class~="gap-5"] { gap:12px; }
+  .module-content > div > :is(section,article,div) h1:not(.font-arabic) { font-size:clamp(19px,5vw,24px); line-height:1.3; }
+  .module-content :is(input,select,textarea) { min-width:0; }
+  .module-content :is(.btn-3d-green,.btn-3d-gold,.btn-3d-cream) { min-height:40px; white-space:normal; line-height:1.4; }
+  .module-content .mission-list > .grid:first-child { gap:10px; }
+  .module-content .mission-list > .grid:first-child > div { padding:14px; }
+  .module-content .mission-list > .grid:first-child h1 { font-size:19px; line-height:1.3; }
+  .module-content .mission-surah-grid { gap:9px; }
+  .module-content .mission-surah-grid > button { padding:10px; }
+  .module-content .mission-heading { padding:14px 16px; gap:10px; }
+  .module-content .mission-heading h1 { font-size:clamp(17px,4.4vw,23px); line-height:1.25; }
+  .module-content .mission-heading .mission-arabic { font-size:clamp(25px,6.3vw,33px); max-width:39%; }
+  .module-content .mission-body { padding:15px 16px 18px; }
+  .module-content .mission-body > :not(:last-child) { margin-block-end:17px; }
+  .module-content .mission-features { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; padding:2px 0; }
+  .module-content .mission-features > * { min-width:0; align-self:start; }
+  .module-content .mission-features .text-gray-600 { font-size:11px; line-height:1.35; }
+  .module-content .mission-mushaf { gap:4px; padding:4px; }
+  .module-content .mission-mushaf > button { padding:9px 4px; min-height:54px; }
+  .module-content .mission-mushaf > button > div { line-height:1.4; overflow-wrap:break-word; }
+  .module-content .mission-mode-grid { gap:10px; }
+  .module-content .mission-mode-grid > button { padding:10px 7px; min-height:140px; justify-content:start; }
+  .module-content .mission-mode-grid > button:not(:has(>span)) { padding-top:10px; }
+  .module-content .mission-mode-grid > button img { height:clamp(58px,19vw,100px); margin-bottom:6px; }
+  .module-content .mission-mode-grid > button > div { line-height:1.4; }
+  .module-content .mission-mode-grid > button > span { align-self:center; }
+  .module-content .mission-mode-grid > button > .text-sm { font-size:13px; }
+  .module-content .mission-actions { gap:8px; padding-top:0; }
+  .module-content .mission-actions > button { padding:9px 7px; min-height:44px; }
+  .module-content .mission-actions > button:first-child { font-size:14px; min-height:48px; }
+  .module-content .mission-gamebar { gap:8px; padding:10px; flex-wrap:wrap; }
+  .module-content .mission-gamebar > div:nth-child(2) { order:3; flex-basis:100%; }
+  .module-content .mission-gamebar > div:nth-child(2) > div:last-child { width:100%; }
+  .module-content .mission-gamebody { padding:16px 12px; }
+  .module-content .mission-word-options { gap:9px; }
+  .module-content .mission-word-options > button { padding:9px 5px; min-height:60px; }
+
+  .module-content .quran-list { --tw-space-y-reverse:0; }
+  .module-content .quran-list-heading { margin-top:7px; gap:9px; }
+  .module-content .quran-list-heading p { font-size:12px; line-height:1.5; }
+  .module-content .quran-list-tools { gap:8px; }
+  .module-content .quran-list-tools > select { min-height:42px; }
+  .module-content .quran-surah-grid { gap:8px; }
+  .module-content .quran-surah-card { min-height:74px; padding:10px; gap:8px; }
+  .module-content .quran-surah-card > span { max-width:44%; font-size:clamp(19px,5vw,23px); }
+  .module-content .quran-surah-card .text-xs { line-height:1.4; }
+  .module-content .quran-reader .quran-reading-header h1 { font-size:13px !important; line-height:1.4; }
+  .module-content .quran-reader .quran-reading-header { gap:6px; }
+
+  /* Short category choices: compact two-column cards, with full labels. */
+  .module-content .category-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .module-content .category-grid > button { position:relative; padding:12px; gap:8px; flex-direction:column; align-items:flex-start; justify-content:flex-start; min-height:108px; }
+  .module-content .category-grid > button > .flex:first-child { flex-direction:column; align-items:flex-start; gap:8px; width:100%; }
+  .module-content .category-grid > button > div:not(.flex) { width:100%; padding:0; flex:initial; }
+  .module-content .category-grid > button > span:first-child,
+  .module-content .category-grid > button > .flex:first-child > :first-child { width:40px; height:40px; border-radius:12px; flex-shrink:0; }
+  .module-content .category-grid > button > svg:last-child { position:absolute; right:10px; top:14px; width:15px; height:15px; }
+  .module-content .category-grid > button .truncate { overflow:visible; text-overflow:clip; white-space:normal; }
+  .module-content .category-grid > button .text-base,.module-content .category-grid > button .text-sm { font-size:13px; line-height:1.35; }
+  .module-content .category-grid > button .text-xs { line-height:1.35; }
+  .module-content .category-grid > button .text-\[11px\] { line-height:1.35; }
+
+  /* Iqra stages are a compact list, not oversized single-column tiles. */
+  .module-content .iqra-stage-grid { gap:9px; }
+  .module-content .iqra-stage-grid > button { padding:12px 14px; }
+  .module-content .iqra-stage-grid > button > div:first-child { display:grid; grid-template-columns:44px 1fr; column-gap:12px; row-gap:3px; align-items:center; }
+  .module-content .iqra-stage-grid > button > div:first-child > div:first-child { display:contents; }
+  .module-content .iqra-stage-grid > button > div:first-child > div:first-child > :first-child { grid-row:1 / span 3; grid-column:1; width:44px; height:44px; }
+  .module-content .iqra-stage-grid > button > div:first-child > div:first-child > span { grid-column:2; grid-row:1; justify-self:start; padding:2px 7px; font-size:9px; }
+  .module-content .iqra-stage-grid h2 { grid-column:2; font-size:15px; margin:0; line-height:1.35; }
+  .module-content .iqra-stage-grid p { grid-column:2; margin:0; }
+  .module-content .iqra-stage-grid > button > div:last-child { margin-top:9px; padding-top:8px; }
+  .module-content .iqra-quiz-card { gap:10px; }
+  .module-content .iqra-quiz-card > .flex { gap:10px; }
+  .module-content .iqra-quiz-card h2 { font-size:16px; line-height:1.35; }
+
+  .module-content .hadits-book-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .module-content .hadits-book-grid > * { padding:12px; gap:10px; }
+  .module-content .hadits-book-grid > * > div:first-child { flex-wrap:wrap; gap:5px; align-items:center; }
+  .module-content .hadits-book-grid > * > div:first-child > div { width:36px;height:36px; border-radius:11px; }
+  .module-content .hadits-book-grid > * > div:first-child > span { white-space:normal; padding:3px 6px; }
+  .module-content .hadits-book-grid h3 { font-size:14px; overflow-wrap:break-word; }
+  .module-content .hadits-book-grid > * > div:last-child { flex-wrap:wrap; gap:4px; font-size:11px; }
+  .module-content .hadits-book-grid > * > div:last-child > span { white-space:normal; }
+  .module-content .hadits-quiz-grid { gap:10px; }
+  .module-content .hadits-quiz-grid > * { padding:14px; }
+  .module-content .ramadhan-countdown { gap:7px; }
+  .module-content .ramadhan-countdown > div { flex:1; max-width:90px; min-width:0; }
+  .module-content .ramadhan-menu-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; }
+  .module-content .ramadhan-menu-grid > button { padding:10px 5px; justify-content:flex-start; gap:6px; }
+  .module-content .ramadhan-menu-grid img { width:43px;height:43px; border-radius:12px; }
+  .module-content .ramadhan-menu-grid p { font-size:10px; }
+  .module-content .kiblat-tab-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+  .module-content .kiblat-tab-grid > button { flex-direction:column; padding:8px 5px; gap:5px; white-space:normal; font-size:11px; line-height:1.3; }
+  .module-content .jenazah-heading { display:grid; grid-template-columns:1fr auto; gap:8px; }
+  .module-content .jenazah-heading h1 { grid-column:1/-1; grid-row:2; text-align:left; }
+  .module-content .jenazah-heading > button { justify-self:start; }
+  .module-content .jenazah-stage-grid { gap:7px; }
+  .module-content .jenazah-stage-grid > button { padding:9px 7px; gap:6px; }
+  .module-content .jenazah-stage-grid .truncate { white-space:normal; overflow:visible; }
+  .module-content .story-book-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .module-content .story-book-grid > button { padding:10px; }
+  .module-content .story-book-grid > button .truncate { white-space:normal; max-width:100%; }
+  .module-content .story-book-grid > button > div:first-child > div:first-child { flex-wrap:wrap; }
+  .module-content .story-book-grid .font-arabic { overflow-wrap:anywhere; line-height:1.6; }
+  .module-content[data-page="profil"] > div > section { padding:14px; }
+  .module-content[data-page="pengaturan"] > div > section { padding:14px; }
+  .module-content[data-page="support"] > div > section { padding:16px; }
+}
+@media (max-width: 359px) {
+  .module-content .mission-heading { padding:13px 11px; gap:7px; }
+  .module-content .mission-body { padding:13px 11px 15px; }
+  .module-content .mission-mode-grid { gap:7px; }
+  .module-content .mission-mode-grid > button > .text-sm { font-size:12px; }
+  .module-content .mission-mode-grid > button > .text-\[11px\] { font-size:10px; }
+  .module-content .category-grid > button { padding:10px; }
+  .module-content .ramadhan-menu-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .module-content .story-book-grid > button { padding:8px; }
+}

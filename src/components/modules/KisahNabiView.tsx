@@ -614,7 +614,7 @@ export const KisahNabiView: React.FC<KisahNabiViewProps> = ({ onToast, onBack })
           Tidak ditemukan kisah nabi dengan kata kunci &ldquo;{searchQuery}&rdquo;.
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+        <div className="story-book-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
           {filteredList.map((nabi) => {
             const isRead = readIds.includes(nabi.id);
             return (

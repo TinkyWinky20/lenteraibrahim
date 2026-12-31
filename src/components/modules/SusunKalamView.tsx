@@ -391,7 +391,7 @@ export const SusunKalamView: React.FC<SusunKalamViewProps> = ({
     });
 
     return (
-      <div className="space-y-4">
+      <div className="mission-list space-y-4">
         {/* 1. HEADER 2 KOLOM ATAS */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
           {/* Kartu Kiri Emerald */}
@@ -546,7 +546,7 @@ export const SusunKalamView: React.FC<SusunKalamViewProps> = ({
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          <div className="mission-surah-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
             {filtered.map((s) => {
               const savedSurah = progress.susunKalamProgress?.[s.nomor];
               const m1Done = Boolean(savedSurah?.mode1.isFinished);
@@ -610,7 +610,7 @@ export const SusunKalamView: React.FC<SusunKalamViewProps> = ({
                   {/* Bottom Info + Mini Progress Bar */}
                   <div className="space-y-1.5">
                     <div>
-                      <div className="text-xs font-bold text-[#1F2937] truncate leading-snug">
+                      <div className="text-xs font-bold text-[#1F2937] leading-snug break-words">
                         {s.namaLatin}
                       </div>
                       <div className="text-[10px] text-gray-500 leading-snug mt-0.5">
@@ -663,7 +663,7 @@ export const SusunKalamView: React.FC<SusunKalamViewProps> = ({
       : 'MAKKIYAH';
 
     return (
-      <div className="max-w-4xl mx-auto space-y-4">
+      <div className="mission-setup max-w-4xl mx-auto space-y-4">
         {detailLoading || !detail ? (
           <div className="rounded-3xl bg-[#FCF9F2] border border-[#E6DEC8] p-12 text-center text-sm text-[#56655D]">
             Menyiapkan ayat untuk latihan…
@@ -671,7 +671,7 @@ export const SusunKalamView: React.FC<SusunKalamViewProps> = ({
         ) : (
           <div className="bg-[#FCF9F2] border border-[#E6DEC8] rounded-3xl overflow-hidden shadow-sm">
             {/* Header Banner Hijau Zamrud */}
-            <div className="bg-gradient-to-r from-[#1F6352] to-[#267561] px-6 md:px-7 py-5 md:py-6 text-white flex items-center justify-between gap-4">
+            <div className="mission-heading bg-gradient-to-r from-[#1F6352] to-[#267561] px-6 md:px-7 py-5 md:py-6 text-white flex items-center justify-between gap-4">
               <div className="min-w-0 space-y-1">
                 <div className="text-[#FCD34D] text-[11px] font-bold tracking-wider uppercase">
                   MISI SURAH #{detail.nomor} &bull; {revLabel}
@@ -681,13 +681,13 @@ export const SusunKalamView: React.FC<SusunKalamViewProps> = ({
                 </h1>
               </div>
 
-              <div className="font-arabic text-3xl md:text-4xl font-bold text-white shrink-0 leading-none">
+              <div className="mission-arabic font-arabic text-3xl md:text-4xl font-bold text-white shrink-0 leading-none">
                 {detail.nama}
               </div>
             </div>
 
             {/* Isi Kartu */}
-            <div className="p-6 md:p-7 space-y-6">
+            <div className="mission-body p-6 md:p-7 space-y-6">
               {/* Baris Progres Mode */}
               <div>
                 <div className="flex justify-between text-xs font-bold mb-1.5 text-[#1C2B25]">
@@ -705,7 +705,7 @@ export const SusunKalamView: React.FC<SusunKalamViewProps> = ({
               </div>
 
               {/* 3 Ikon Info Fitur Terpusat */}
-              <div className="flex items-center justify-center gap-8 md:gap-12 py-1">
+              <div className="mission-features flex items-center justify-center gap-8 md:gap-12 py-1">
                 <button
                   type="button"
                   onClick={() => playCurrentAudio(getSurahAudioUrl(detail.nomor))}
@@ -750,10 +750,11 @@ export const SusunKalamView: React.FC<SusunKalamViewProps> = ({
                 <div className="text-[11px] font-bold tracking-wider text-gray-500 uppercase mb-2">
                   PILIH MUSHAF:
                 </div>
-                <div className="bg-[#F4EFE6] border border-[#E6DEC8] p-1.5 rounded-2xl grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div className="mission-mushaf bg-[#F4EFE6] border border-[#E6DEC8] p-1.5 rounded-2xl grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => setSelectedMushaf('utsmani')}
+                    aria-pressed={selectedMushaf === 'utsmani'}
                     className={`rounded-xl py-2.5 px-4 text-center transition-all cursor-pointer ${
                       selectedMushaf === 'utsmani'
                         ? 'bg-[#1F6352] text-white shadow-sm'
@@ -773,6 +774,7 @@ export const SusunKalamView: React.FC<SusunKalamViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setSelectedMushaf('kemenag')}
+                    aria-pressed={selectedMushaf === 'kemenag'}
                     className={`rounded-xl py-2.5 px-4 text-center transition-all cursor-pointer ${
                       selectedMushaf === 'kemenag'
                         ? 'bg-[#1F6352] text-white shadow-sm'
@@ -796,10 +798,11 @@ export const SusunKalamView: React.FC<SusunKalamViewProps> = ({
                 <div className="text-[11px] font-bold tracking-wider text-gray-500 uppercase mb-2">
                   Pilih jenis latihan
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="mission-mode-grid grid grid-cols-2 gap-4">
                   <button
                     type="button"
                     onClick={() => setSelectedMode('tebak-kata')}
+                    aria-pressed={selectedMode === 'tebak-kata'}
                     className={`relative rounded-2xl p-5 text-center transition-all duration-150 cursor-pointer border-2 border-b-4 active:translate-y-[2px] active:border-b-2 ${
                       selectedMode === 'tebak-kata'
                         ? 'bg-[#DDF3E4] border-[#1F6352] shadow-[inset_0_1px_0_rgba(255,255,255,0.75)]'
@@ -829,6 +832,7 @@ export const SusunKalamView: React.FC<SusunKalamViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setSelectedMode('susun-ayat')}
+                    aria-pressed={selectedMode === 'susun-ayat'}
                     className={`relative rounded-2xl p-5 text-center transition-all duration-150 cursor-pointer border-2 border-b-4 active:translate-y-[2px] active:border-b-2 ${
                       selectedMode === 'susun-ayat'
                         ? 'bg-[#DDF3E4] border-[#1F6352] shadow-[inset_0_1px_0_rgba(255,255,255,0.75)]'
@@ -858,7 +862,15 @@ export const SusunKalamView: React.FC<SusunKalamViewProps> = ({
               </div>
 
               {/* Baris 3 Tombol Aksi Bawah */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+              <div className="mission-actions grid grid-cols-2 gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => startSession(selectedMode, hasProgress ? nextAyahNumber - 1 : 0, false)}
+                  className="col-span-2 btn-3d-green text-xs py-3 px-4 cursor-pointer"
+                >
+                  &#9654; {hasProgress ? `Lanjutkan Ayat ${nextAyahNumber}` : 'Mulai Bermain'}
+                </button>
+
                 <button
                   type="button"
                   onClick={() => setSelectedNum(null)}
@@ -875,13 +887,7 @@ export const SusunKalamView: React.FC<SusunKalamViewProps> = ({
                   &#8635; Mulai Ulang dari Ayat 1
                 </button>
 
-                <button
-                  type="button"
-                  onClick={() => startSession(selectedMode, hasProgress ? nextAyahNumber - 1 : 0, false)}
-                  className="btn-3d-green text-xs py-3 px-4 cursor-pointer"
-                >
-                  &#9654; {hasProgress ? `Lanjutkan Ayat ${nextAyahNumber}` : 'Mulai Bermain'}
-                </button>
+
               </div>
             </div>
           </div>
@@ -899,9 +905,9 @@ export const SusunKalamView: React.FC<SusunKalamViewProps> = ({
   if (!currentAyah || !detail) return null;
 
   return (
-    <div className="max-w-3xl mx-auto space-y-5">
+    <div className="mission-game max-w-3xl mx-auto space-y-5">
       {/* Top Game Bar */}
-      <div className="flex items-center justify-between gap-3 rounded-2xl bg-[#FCF9F2] border border-[#E6DEC8] px-4 py-3">
+      <div className="mission-gamebar flex items-center justify-between gap-3 rounded-2xl bg-[#FCF9F2] border border-[#E6DEC8] px-4 py-3">
         <button
           type="button"
           onClick={() => setMode(null)}
@@ -932,7 +938,7 @@ export const SusunKalamView: React.FC<SusunKalamViewProps> = ({
         </div>
       </div>
 
-      <div className="rounded-3xl bg-[#FCF9F2] border border-[#E6DEC8] p-6 sm:p-8 space-y-6">
+      <div className="mission-gamebody rounded-3xl bg-[#FCF9F2] border border-[#E6DEC8] p-6 sm:p-8 space-y-6">
         <div className="flex items-center justify-between gap-3">
           <button
             type="button"
@@ -986,7 +992,7 @@ export const SusunKalamView: React.FC<SusunKalamViewProps> = ({
               </div>
             )}
 
-            <div className="grid grid-cols-2 gap-3" dir="rtl">
+            <div className="mission-word-options grid grid-cols-2 gap-3" dir="rtl">
               {blankChallenge.options.map((opt, idx) => (
                 <button
                   key={`${opt}-${idx}`}

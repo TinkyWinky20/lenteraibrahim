@@ -1110,7 +1110,7 @@ export const IqraView: React.FC<IqraViewProps> = ({
       </div>
 
       {/* 3 Stage Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 my-4">
+      <div className="iqra-stage-grid grid grid-cols-1 md:grid-cols-3 gap-4 my-4">
         {/* Card 1: Huruf Hijaiyah */}
         <button
           type="button"
@@ -1185,7 +1185,7 @@ export const IqraView: React.FC<IqraViewProps> = ({
       </div>
 
       {/* Wide Stage 4 Card: Kuis Iqra & Tajwid */}
-      <div className="bg-[#FCF9F2] border border-[#E6DEC8] rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-2xs">
+      <div className="iqra-quiz-card bg-[#FCF9F2] border border-[#E6DEC8] rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-2xs">
         <div className="flex items-start sm:items-center gap-4">
           <IqraKuisIcon sizeClass="w-14 h-14 rounded-2xl" />
           <div>

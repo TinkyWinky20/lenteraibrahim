@@ -339,7 +339,7 @@ export const KiblatView: React.FC<KiblatViewProps> = ({ city, onToast, onBack })
       </section>
 
       {/* 3. BAR 3 TAB PILL 3D */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+      <div className="kiblat-tab-grid grid grid-cols-1 sm:grid-cols-3 gap-2.5">
         {[
           {
             id: 'kompas' as QiblaTab,

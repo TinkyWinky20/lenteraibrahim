@@ -250,7 +250,7 @@ export const JenazahGuideView: React.FC<JenazahGuideViewProps> = ({
   return (
     <div className="max-w-5xl mx-auto space-y-4">
       {/* Header Navigasi Atas */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 mb-3">
+      <div className="jenazah-heading flex flex-wrap items-center justify-between gap-2.5 mb-3">
         <button
           type="button"
           onClick={onBack}
@@ -299,7 +299,7 @@ export const JenazahGuideView: React.FC<JenazahGuideViewProps> = ({
         </div>
 
         {/* Grid 4 Tombol Tahap */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <div className="jenazah-stage-grid grid grid-cols-2 lg:grid-cols-4 gap-2.5">
           {STAGES.map((st) => {
             const active = st.id === stepDef.stage;
             return (

@@ -559,7 +559,7 @@ export const KisahSahabatView: React.FC<KisahSahabatViewProps> = ({ onToast, onB
           Tidak ditemukan biografi sahabat dengan kata kunci &ldquo;{searchQuery}&rdquo;.
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="story-book-grid companion-book-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {filteredList.map((item) => {
             const isRead = readIds.includes(item.id);
             const catMeta = CATEGORY_MAP.get(item.kategori);

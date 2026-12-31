@@ -1510,7 +1510,7 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
         </div>
 
         {/* 3 Glass Countdown Boxes */}
-        <div className="flex justify-center gap-3 pt-1">
+        <div className="ramadhan-countdown flex justify-center gap-3 pt-1">
           {[
             { val: countdown.days, label: 'HARI' },
             { val: countdown.hours, label: 'JAM' },
@@ -1541,7 +1541,7 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
       </section>
 
       {/* Grid 5 Kartu Menu Ramadhan */}
-      <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 my-4">
+      <section className="ramadhan-menu-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 my-4">
         {RAMADHAN_MENU_CARDS.map((card) => {
           const desc =
             card.id === 'khatam'

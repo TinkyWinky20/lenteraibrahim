@@ -400,7 +400,7 @@ export const HaditsQuizView: React.FC<HaditsQuizViewProps> = ({
             Pilih Mode Bermain Kuis:
           </h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="hadits-quiz-grid grid grid-cols-1 md:grid-cols-3 gap-4">
             {modeLabelMap.map((m) => (
               <button
                 key={m.id}

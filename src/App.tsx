@@ -424,7 +424,7 @@ export default function App() {
 
         {/* Main Content Area */}
         <main className="app-main flex-1 min-w-0 min-h-screen">
-          <div className="app-content px-4 sm:px-6 lg:px-0 pt-4 lg:pt-0 pb-10">
+          <div className={`app-content px-4 sm:px-6 lg:px-0 pt-4 lg:pt-0 pb-10 ${activePage !== 'beranda' ? 'module-content' : ''}`} data-page={activePage}>
           {activePage === 'beranda' && (
             <HomeView
               prayerData={prayerData}

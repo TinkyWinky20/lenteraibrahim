@@ -412,7 +412,7 @@ export const DoaView: React.FC<DoaViewProps> = ({
 
       {/* TINGKAT 1 — GRID 9 KARTU KATEGORI */}
       {!isListing && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+        <div className="category-grid doa-category-grid grid grid-cols-1 md:grid-cols-3 gap-3.5">
           {DOA_CATEGORIES.map((cat) => {
             const count = categoryCounts[cat.id] ?? 0;
             return (
@@ -439,7 +439,7 @@ export const DoaView: React.FC<DoaViewProps> = ({
                 </span>
 
                 <div className="flex-1 px-2 min-w-0">
-                  <div className="text-xs font-extrabold text-[#1F2937] truncate">
+                  <div className="text-xs font-extrabold text-[#1F2937] break-words">
                     {cat.title}
                   </div>
                   <div className="text-[11px] font-medium text-gray-500 mt-0.5 tabular-nums">
@@ -485,7 +485,7 @@ export const DoaView: React.FC<DoaViewProps> = ({
                   className="card-3d-tactile p-4 flex items-center justify-between gap-2 text-left"
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="text-xs font-extrabold text-[#1F2937] line-clamp-1">
+                    <div className="text-xs font-extrabold text-[#1F2937] leading-snug">
                       {doa.title}
                     </div>
                     <div className="text-[11px] font-medium text-gray-500 mt-0.5 truncate">
@@ -911,7 +911,7 @@ export const DzikirView: React.FC<DzikirViewProps> = ({
           </button>
 
           {/* Grid 2x2 Kanan — 4 Rangkaian Dzikir */}
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div className="category-grid dzikir-category-grid lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             {DZIKIR_CATEGORIES.map((cat) => {
               const catItems = DZIKIR_LIST.filter((d) => d.time === cat.id);
               const doneInCat = catItems.filter(
@@ -940,7 +940,7 @@ export const DzikirView: React.FC<DzikirViewProps> = ({
                   </span>
 
                   <div className="flex-1 min-w-0">
-                    <div className="text-sm font-extrabold text-[#1F2937] truncate">
+                    <div className="text-sm font-extrabold text-[#1F2937] break-words">
                       {cat.title}
                     </div>
                     <div className="text-[11px] font-semibold text-gray-500 mt-0.5 tabular-nums">

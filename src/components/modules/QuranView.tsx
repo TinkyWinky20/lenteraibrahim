@@ -216,7 +216,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
   // ---------------- VIEW 1: DAFTAR 114 SURAH ----------------
   if (!activeSurahNum) {
     return (
-      <div className="space-y-5">
+      <div className="quran-list space-y-5">
         <div>
           <button
             type="button"
@@ -225,7 +225,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
           >
             <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Beranda
           </button>
-          <div className="flex items-center gap-3 mt-1">
+          <div className="quran-list-heading flex items-center gap-3 mt-1">
             <CustomModuleIcon iconKey="quran" alt="Al-Qur'an" className="w-11 h-11 rounded-2xl shadow-xs" />
             <div>
               <h1 className="text-xl sm:text-2xl font-bold text-[#1C2B25] tracking-tight leading-tight">Al-Qur&apos;an</h1>
@@ -261,7 +261,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
         )}
 
         {/* Search & Juz Filter */}
-        <div className="flex flex-col sm:flex-row gap-3">
+        <div className="quran-list-tools flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-[#7A877F] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
@@ -347,7 +347,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
   const currentFocusAyah = detail?.ayat[focusIdx];
 
   return (
-    <div className="space-y-4 pb-24">
+    <div className="quran-reader space-y-4 pb-24">
       {/* Compact Sticky Reading Header */}
       <div className="quran-reading-header sticky top-14 lg:top-0 z-20 -mx-4 sm:-mx-6 lg:mx-0 px-4 sm:px-6 lg:px-3 py-3 bg-[#F4EFE6]/95 backdrop-blur-md border-b border-[#E6DEC8] flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">

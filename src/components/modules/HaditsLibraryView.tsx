@@ -709,7 +709,7 @@ export const HaditsLibraryView: React.FC<HaditsLibraryViewProps> = ({
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="hadits-book-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {books.map((book) => {
             const lastRead = haditsLastRead[book.id];
             return (

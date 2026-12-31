@@ -955,7 +955,7 @@ export const SholatGuideView: React.FC<SholatGuideViewProps> = ({
             <div className="text-[10.5px] font-extrabold tracking-[0.09em] text-[#6E675C] uppercase px-1">
               PANDUAN JENIS SHOLAT
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <div className="category-grid sholat-category-grid grid grid-cols-1 md:grid-cols-2 gap-3.5">
               {SHOLAT_CATEGORIES.map((cat) => {
                 const Icon = CATEGORY_ICON_MAP[cat.id];
                 return (
