@@ -1,0 +1,6 @@
+{
+  "name": "Lentera Ibrahim",
+  "description": "Aplikasi web Islami modern untuk jadwal sholat real-time, Al-Qur'an, Susun Kalam, Iqra & Tajwid, Doa, Dzikir & Wirid, Kuis Hadits, Arah Kiblat 3D, serta panduan ibadah harian.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,280 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Fraunces", ui-serif, Georgia, serif;
+  --font-arabic-amiri: "Amiri", "Traditional Arabic", serif;
+  --font-arabic-scheherazade: "Scheherazade New", "Amiri", serif;
+  --font-arabic: "Amiri", "Scheherazade New", "Traditional Arabic", serif;
+
+  --color-sand: #F4EFE6;
+  --color-ivory: #FCF9F2;
+  --color-linen: #E6DEC8;
+  --color-emerald-deep: #1B5E4B;
+  --color-emerald-mid: #246D58;
+  --color-emerald-soft: #E3EFEA;
+  --color-gold: #EAB308;
+  --color-gold-deep: #CA8A04;
+  --color-gold-soft: #FEF3C7;
+  --color-ink: #1C2B25;
+  --color-ink-muted: #56655D;
+}
+
+:root[data-arabic-font="scheherazade"] {
+  --font-arabic: "Scheherazade New", "Amiri", "Traditional Arabic", serif;
+}
+
+:root[data-arabic-font="amiri"] {
+  --font-arabic: "Amiri", "Traditional Arabic", serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #F4EFE6;
+    color: #1C2B25;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  .font-arabic {
+    font-family: var(--font-arabic);
+    line-height: 2.15;
+    direction: rtl;
+  }
+}
+
+@layer components {
+  .btn-3d-green {
+    @apply bg-[#1F6352] hover:bg-[#257360] text-white font-bold border-2 border-[#164A3D] border-b-4 rounded-xl transition-all duration-100 active:translate-y-[3px] active:border-b-2 disabled:opacity-45 disabled:active:translate-y-0 disabled:active:border-b-4;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+
+  .btn-3d-gold {
+    @apply bg-gradient-to-b from-[#F5C84C] to-[#EAB308] hover:brightness-105 text-[#1F2937] font-bold border-2 border-[#C28E06] border-b-4 rounded-xl transition-all duration-100 active:translate-y-[3px] active:border-b-2 disabled:opacity-45 disabled:active:translate-y-0 disabled:active:border-b-4;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  }
+
+  .btn-3d-cream {
+    @apply bg-[#FCF9F2] hover:bg-[#F7F1E5] text-[#1F2937] font-bold border-2 border-[#DFD5C0] border-b-4 rounded-xl transition-all duration-100 active:translate-y-[3px] active:border-b-2 disabled:opacity-45 disabled:active:translate-y-0 disabled:active:border-b-4;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  }
+
+  .card-3d-tactile {
+    @apply bg-[#FCF9F2] border-2 border-[#E2D8C3] border-b-4 rounded-2xl transition-all duration-150 hover:-translate-y-0.5 hover:border-[#1F6352] active:translate-y-[2px] active:border-b-2 cursor-pointer;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 3px 8px rgba(45, 38, 25, 0.04);
+  }
+
+  .badge-3d-new {
+    @apply bg-gradient-to-b from-[#F59E0B] to-[#D97706] border-b-2 border-[#B45309] text-white shadow-sm;
+  }
+}
+
+.paper-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(180, 165, 140, 0.12) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(180, 165, 140, 0.12) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Smooth keyframes for compositor-only animations */
+@keyframes popup-spring {
+  0% {
+    opacity: 0;
+    transform: scale(0.82) translateY(20px);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.03) translateY(-4px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes star-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(-25deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.22) rotate(6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes soft-float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes toast-in {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.animate-popup-spring {
+  animation: popup-spring 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-star-pop {
+  animation: star-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.animate-soft-float {
+  animation: soft-float 3.4s ease-in-out infinite;
+}
+
+.animate-toast-in {
+  animation: toast-in 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes tasbih-ripple {
+  0% {
+    transform: scale(0.35);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+
+.animate-tasbih-ripple {
+  animation: tasbih-ripple 580ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Glossy 3D card & button helpers */
+.glossy-3d-panel {
+  background: linear-gradient(180deg, #FFFDF7 0%, #F7EFE0 100%);
+  box-shadow:
+    0 24px 50px -12px rgba(27, 94, 75, 0.38),
+    0 10px 0 0 #D8C7A4,
+    inset 0 2px 0 rgba(255, 255, 255, 0.95);
+}
+
+.glossy-3d-btn-green {
+  background: linear-gradient(180deg, #2B8269 0%, #1B5E4B 100%);
+  box-shadow: 0 5px 0 0 #123E31, inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.glossy-3d-btn-green:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 0 #123E31, inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.glossy-3d-btn-gold {
+  background: linear-gradient(180deg, #FACC15 0%, #EAB308 100%);
+  box-shadow: 0 5px 0 0 #B45309, inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.glossy-3d-btn-gold:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 0 #B45309, inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+/* 3D isometric Ka'bah container */
+.kaaba-stage {
+  perspective: 800px;
+}
+
+.kaaba-cube {
+  position: relative;
+  width: 68px;
+  height: 76px;
+  transform-style: preserve-3d;
+  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.kaaba-face {
+  position: absolute;
+  width: 68px;
+  height: 76px;
+  border: 1px solid rgba(234, 179, 8, 0.45);
+  box-sizing: border-box;
+}
+
+.kaaba-top {
+  position: absolute;
+  width: 68px;
+  height: 68px;
+  background: linear-gradient(135deg, #27272A 0%, #111827 100%);
+  border: 1.5px solid #D4A017;
+  transform: rotateX(90deg) translateZ(34px);
+}
+
+.kaaba-front {
+  background: linear-gradient(180deg, #1F2937 0%, #0A0D10 100%);
+  transform: translateZ(34px);
+}
+
+.kaaba-back {
+  background: linear-gradient(180deg, #18181B 0%, #09090B 100%);
+  transform: rotateY(180deg) translateZ(34px);
+}
+
+.kaaba-right {
+  background: linear-gradient(180deg, #111827 0%, #050708 100%);
+  transform: rotateY(90deg) translateZ(34px);
+}
+
+.kaaba-left {
+  background: linear-gradient(180deg, #262A30 0%, #0F1317 100%);
+  transform: rotateY(-90deg) translateZ(34px);
+}
+
+/* Custom subtle scrollbars */
+.custom-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #D6CCB3 transparent;
+}
+
+.custom-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.custom-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: #D6CCB3;
+  border-radius: 9999px;
+}
+
+.custom-scroll::-webkit-scrollbar-thumb:hover {
+  background: #BFA980;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-popup-spring,
+  .animate-star-pop,
+  .animate-soft-float,
+  .animate-toast-in {
+    animation: none !important;
+  }
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
