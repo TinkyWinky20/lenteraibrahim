@@ -28,7 +28,17 @@
       href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Scheherazade+New:wght@400;600;700&display=swap"
       rel="stylesheet"
     />
-  </head>
+  <script>
+/* Test-only GPS scenario, public city coordinates, no real device location read. */
+if(new URLSearchParams(location.search).get('qa')==='kl'){
+  const fake={coords:{latitude:3.139,longitude:101.687,accuracy:20,altitude:null,altitudeAccuracy:null,heading:null,speed:null},timestamp:Date.now()};
+  Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(ok){setTimeout(()=>ok(fake),60);}}});
+  const realFetch=window.fetch.bind(window);window.fetch=(input,init)=>{
+    if(String(input).startsWith('https://nominatim.openstreetmap.org/reverse'))return Promise.resolve(new Response(JSON.stringify({address:{city:'Kuala Lumpur',state:'Wilayah Persekutuan',country_code:'my'}}),{headers:{'Content-Type':'application/json'}}));
+    return realFetch(input,init);
+  };
+}
+</script></head>
   <body class="bg-[#F4EFE6] text-[#1C2B25] antialiased selection:bg-[#1B5E4B]/20 selection:text-[#1B5E4B]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
