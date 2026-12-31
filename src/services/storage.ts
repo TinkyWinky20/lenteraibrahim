@@ -166,6 +166,12 @@ export function getDefaultProgress(): UserProgress {
     qadhaList: [],
     khatamJuz: [],
     khatamMultiplier: 1,
+    ramadhanTracker: {
+      activeDay: 1,
+      completedByDay: {},
+      customItems: [],
+      khatamPages: 0,
+    },
     umrohChecks: [],
     jenazahChecks: [],
     comingSoonNotify: [],

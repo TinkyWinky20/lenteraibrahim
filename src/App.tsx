@@ -17,13 +17,13 @@ import { IqraView } from './components/modules/IqraView';
 import { DoaView, DzikirView } from './components/modules/DoaDzikirView';
 import { HaditsLibraryView } from './components/modules/HaditsLibraryView';
 import { KiblatView } from './components/modules/KiblatView';
-import {
-  JenazahGuideView,
-  RamadhanView,
-  SholatGuideView,
-  UmrohGuideView,
-} from './components/modules/RamadhanAndGuidesView';
-import { CITIES, computeLevelFromXp } from './data/constants';
+import { RamadhanView } from './components/modules/RamadhanView';
+import { UmrohGuideView } from './components/modules/UmrohView';
+import { SholatGuideView } from './components/modules/SholatGuideView';
+import { KisahNabiView } from './components/modules/KisahNabiView';
+import { KisahSahabatView } from './components/modules/KisahSahabatView';
+import { JenazahGuideView } from './components/modules/JenazahGuideView';
+import { CITIES, computeLevelFromXp, getPrayerMethodMeta } from './data/constants';
 import {
   addDzikirCount,
   loadProgress,
@@ -326,7 +326,7 @@ export default function App() {
               }}
               onChangeMethod={(method: PrayerMethod) => {
                 updateSettings({ method });
-                showToast(`Metode jadwal: ${method === 'kemenag' ? 'Kemenag RI' : 'JAKIM Malaysia'}`);
+                showToast(`Metode jadwal: ${getPrayerMethodMeta(method).label}`);
               }}
               onOpenCalendar={() => setShowCalendar(true)}
               onOpenLogin={() => setShowLogin(true)}
@@ -514,6 +514,30 @@ export default function App() {
               onChangeKhatamMultiplier={(mult) =>
                 setProgress((prev) => ({ ...prev, khatamMultiplier: mult }))
               }
+              onUpdateKhatamPages={(pages) =>
+                setProgress((prev) => ({
+                  ...prev,
+                  ramadhanTracker: {
+                    activeDay: prev.ramadhanTracker?.activeDay ?? 1,
+                    completedByDay: prev.ramadhanTracker?.completedByDay ?? {},
+                    customItems: prev.ramadhanTracker?.customItems ?? [],
+                    khatamPages: pages,
+                  },
+                }))
+              }
+              onUpdateRamadhanTracker={(updater) =>
+                setProgress((prev) => ({
+                  ...prev,
+                  ramadhanTracker: updater(
+                    prev.ramadhanTracker ?? {
+                      activeDay: 1,
+                      completedByDay: {},
+                      customItems: [],
+                      khatamPages: 0,
+                    }
+                  ),
+                }))
+              }
               onAddQadha={(date, note) => {
                 if (progress.qadhaList.some((q) => q.date === date)) {
                   return false;
@@ -542,6 +566,8 @@ export default function App() {
                   qadhaList: prev.qadhaList.filter((q) => q.id !== id),
                 }))
               }
+              onOpenQuran={() => navigate('quran')}
+              onOpenDoa={() => navigate('doa')}
               onToast={showToast}
               onBack={() => navigate('beranda')}
             />
@@ -577,11 +603,9 @@ export default function App() {
           {activePage === 'jenazah' && (
             <JenazahGuideView
               activeStage={progress.jenazahActiveStage}
-              checkedIds={progress.jenazahChecks}
               onSetActiveStage={(stage) =>
                 setProgress((prev) => ({ ...prev, jenazahActiveStage: stage }))
               }
-              onToggleCheck={(id) => handleToggleCheck('jenazahChecks', id)}
               onPracticeJenazah={() => {
                 setProgress((prev) => ({
                   ...prev,
@@ -593,8 +617,28 @@ export default function App() {
                 }));
                 navigate('sholat');
               }}
+              onPracticeGhaib={() => {
+                setProgress((prev) => ({
+                  ...prev,
+                  sholatLastState: {
+                    tab: 'insidental',
+                    selectedId: 'ghaib',
+                    jenazahGender: null,
+                  },
+                }));
+                navigate('sholat');
+              }}
+              onToast={showToast}
               onBack={() => navigate('beranda')}
             />
+          )}
+
+          {activePage === 'kisah-nabi' && (
+            <KisahNabiView onToast={showToast} onBack={() => navigate('beranda')} />
+          )}
+
+          {activePage === 'kisah-sahabat' && (
+            <KisahSahabatView onToast={showToast} onBack={() => navigate('beranda')} />
           )}
 
           {activePage === 'profil' && (

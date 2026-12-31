@@ -11,11 +11,21 @@ export type PageId =
   | 'umroh'
   | 'sholat'
   | 'jenazah'
+  | 'kisah-nabi'
+  | 'kisah-sahabat'
   | 'support'
   | 'profil'
   | 'pengaturan';
 
-export type PrayerMethod = 'kemenag' | 'jakim';
+export type PrayerMethod =
+  | 'kemenag'
+  | 'mwl'
+  | 'umm-al-qura'
+  | 'jakim'
+  | 'diyanet'
+  | 'isna'
+  | 'egypt'
+  | 'moonsighting';
 export type UiLanguage = 'id' | 'ms';
 export type PastelTheme = 'sand' | 'mint' | 'sky' | 'rose';
 
@@ -23,7 +33,7 @@ export interface CityInfo {
   id: string;
   name: string;
   region: string;
-  country: 'Indonesia' | 'Malaysia';
+  country: 'Indonesia' | 'Malaysia' | 'Singapura';
   countryCode: string;
   lat: number;
   lng: number;
@@ -173,6 +183,12 @@ export interface UserProgress {
   qadhaList: QadhaItem[];
   khatamJuz: number[];
   khatamMultiplier: 1 | 2 | 3;
+  ramadhanTracker?: {
+    activeDay: number;
+    completedByDay: Record<number, string[]>;
+    customItems: { id: string; label: string }[];
+    khatamPages?: number;
+  };
   umrohChecks: string[];
   jenazahChecks: string[];
   comingSoonNotify: string[];

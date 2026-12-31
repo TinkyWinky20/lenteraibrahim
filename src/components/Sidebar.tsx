@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  Home,
   Heart,
   User,
   Settings,
@@ -36,7 +35,6 @@ interface NavEntry {
   label: string;
   desc: string;
   iconKey?: CustomIconKey;
-  badge?: 'BARU' | 'Coming Soon';
 }
 
 const NAV_GROUPS: { heading: string; items: NavEntry[] }[] = [
@@ -107,7 +105,6 @@ const NAV_GROUPS: { heading: string; items: NavEntry[] }[] = [
         label: 'Ramadhan',
         desc: 'Imsakiyah & Khatam',
         iconKey: 'ramadhan',
-        badge: 'BARU',
       },
       {
         id: 'kiblat',
@@ -115,7 +112,6 @@ const NAV_GROUPS: { heading: string; items: NavEntry[] }[] = [
         label: 'Arah Kiblat',
         desc: "Kompas & Ka'bah 3D",
         iconKey: 'kiblat',
-        badge: 'BARU',
       },
       {
         id: 'umroh',
@@ -123,7 +119,6 @@ const NAV_GROUPS: { heading: string; items: NavEntry[] }[] = [
         label: 'Panduan Umroh',
         desc: 'Manasik & Thawaf',
         iconKey: 'umroh',
-        badge: 'BARU',
       },
       {
         id: 'sholat',
@@ -131,7 +126,6 @@ const NAV_GROUPS: { heading: string; items: NavEntry[] }[] = [
         label: 'Panduan Sholat',
         desc: 'Wajib, Sunnah & Insidental',
         iconKey: 'sholat',
-        badge: 'BARU',
       },
       {
         id: 'jenazah',
@@ -139,26 +133,25 @@ const NAV_GROUPS: { heading: string; items: NavEntry[] }[] = [
         label: 'Panduan Jenazah',
         desc: 'Mandikan s/d Kuburkan',
         iconKey: 'jenazah',
-        badge: 'BARU',
       },
     ],
   },
   {
-    heading: 'SEGERA HADIR',
+    heading: 'WAWASAN ISLAMI',
     items: [
       {
         id: 'kisah-nabi',
+        targetPage: 'kisah-nabi',
         label: 'Kisah Nabi',
         desc: 'Teladan 25 nabi',
         iconKey: 'kisah-nabi',
-        badge: 'Coming Soon',
       },
       {
         id: 'kisah-sahabat',
+        targetPage: 'kisah-sahabat',
         label: 'Kisah Sahabat',
         desc: 'Generasi terbaik',
         iconKey: 'kisah-sahabat',
-        badge: 'Coming Soon',
       },
     ],
   },
@@ -245,7 +238,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <div className="space-y-0.5">
               {group.items.map((item) => {
                 const active = Boolean(item.targetPage && activePage === item.targetPage);
-                const isComingSoon = item.badge === 'Coming Soon';
                 return (
                   <button
                     key={item.id}
@@ -255,7 +247,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       active
                         ? 'bg-[#F3E6CC] border border-b-[3px] border-[#DFCCA6] text-[#1C2B25] shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]'
                         : 'border border-transparent text-[#1C2B25] hover:bg-[#F4EFE6]'
-                    } ${isComingSoon ? 'opacity-80' : ''}`}
+                    }`}
                   >
                     {item.iconKey ? (
                       <span className="w-7 h-7 rounded-lg overflow-hidden shrink-0 shadow-[0_1px_3px_rgba(0,0,0,0.06)]">
@@ -268,8 +260,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         />
                       </span>
                     ) : (
-                      <span className="w-7 h-7 rounded-lg bg-[#FCE7C8] border border-[#ECCFA3] flex items-center justify-center shrink-0 text-[#B45309]">
-                        <Home className="w-4 h-4" />
+                      <span className="w-9 h-9 rounded-xl bg-[#EDE9FE] border border-b-2 border-[#C4B5FD] p-1 flex items-center justify-center shrink-0 shadow-[0_1px_3px_rgba(0,0,0,0.06)]">
+                        <img
+                          src="/assets/aistudio/image_d99f08dc.png"
+                          alt="Beranda"
+                          loading="eager"
+                          draggable={false}
+                          className="w-full h-full object-contain"
+                        />
                       </span>
                     )}
 
@@ -278,16 +276,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         <span className={`text-[12.5px] truncate ${active ? 'font-extrabold' : 'font-bold'}`}>
                           {item.label}
                         </span>
-                        {item.badge === 'BARU' && (
-                          <span className="px-1.5 py-0.5 rounded-full badge-3d-new text-[8px] font-extrabold leading-none shrink-0">
-                            BARU
-                          </span>
-                        )}
-                        {item.badge === 'Coming Soon' && (
-                          <span className="px-1.5 py-0.5 rounded-full bg-[#FEF3C7] border border-[#E6D3A3] text-[#92400E] text-[7.5px] font-bold leading-none shrink-0 whitespace-nowrap">
-                            Soon
-                          </span>
-                        )}
                       </div>
                       <div className="text-[10px] text-[#6E675C] truncate mt-0.5">{item.desc}</div>
                     </div>
@@ -376,9 +364,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <div className="text-[11px] font-bold text-[#1C2B25] truncate">Apa yang Baru</div>
               <div className="flex items-center gap-1.5 mt-0.5">
                 <span className="text-[10px] text-[#6E675C]">Versi 1.0.0</span>
-                <span className="px-1.5 py-[1px] rounded-full bg-[#FEF3C7] border border-[#F59E0B]/40 text-[#B45309] text-[8px] font-extrabold leading-none">
-                  BARU
-                </span>
               </div>
             </div>
           </div>

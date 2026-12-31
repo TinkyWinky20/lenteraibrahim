@@ -135,7 +135,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
       title: 'Ramadhan',
       subtitle: 'Imsakiyah & Khatam',
       icon: RamadhanIcon,
-      badge: 'BARU',
       targetPage: 'ramadhan',
       tint: 'bg-[#FFEDD5]',
       border: 'border-[#E3B079]',
@@ -145,7 +144,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
       title: 'Arah Kiblat',
       subtitle: `${qiblaDeg}° dari Utara`,
       icon: KiblatIcon,
-      badge: 'BARU',
       targetPage: 'kiblat',
       tint: 'bg-[#DBEAFE]',
       border: 'border-[#96BAE8]',
@@ -155,7 +153,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
       title: 'Panduan Umroh',
       subtitle: 'Manasik & Thawaf',
       icon: UmrohIcon,
-      badge: 'BARU',
       targetPage: 'umroh',
       tint: 'bg-[#DBEAFE]',
       border: 'border-[#96BAE8]',
@@ -165,7 +162,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
       title: 'Panduan Sholat',
       subtitle: 'Panduan lengkap',
       icon: SholatIcon,
-      badge: 'BARU',
       targetPage: 'sholat',
       tint: 'bg-[#FCE7F3]',
       border: 'border-[#E5A7CA]',
@@ -175,7 +171,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
       title: 'Panduan Jenazah',
       subtitle: 'Mandikan s/d Kuburkan',
       icon: JenazahIcon,
-      badge: 'BARU',
       targetPage: 'jenazah',
       tint: 'bg-[#EFECE4]',
       border: 'border-[#C6BCA8]',
@@ -194,7 +189,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       title: 'Kisah Nabi',
       subtitle: 'Teladan 25 nabi',
       icon: KisahNabiIcon,
-      badge: 'Coming Soon',
+      targetPage: 'kisah-nabi',
       tint: 'bg-[#FEF3C7]',
       border: 'border-[#D9BF70]',
     },
@@ -203,7 +198,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       title: 'Kisah Sahabat',
       subtitle: 'Generasi terbaik',
       icon: KisahSahabatIcon,
-      badge: 'Coming Soon',
+      targetPage: 'kisah-sahabat',
       tint: 'bg-[#FEF3C7]',
       border: 'border-[#D9BF70]',
     },
@@ -258,8 +253,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
           <div className="grid grid-cols-3 lg:grid-cols-5 gap-x-3 gap-y-5 sm:gap-x-4 sm:gap-y-6">
             {menuCards.map((card) => {
               const Icon = card.icon;
-              const isComingSoon = card.badge === 'Coming Soon';
-              const isNew = card.badge === 'BARU';
               return (
                 <button
                   key={card.id}
@@ -269,9 +262,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                       ? onNavigate(card.targetPage)
                       : onOpenComingSoon(card.title)
                   }
-                  className={`group flex flex-col items-center text-center cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1B5E4B] rounded-2xl ${
-                    isComingSoon ? 'opacity-80' : ''
-                  }`}
+                  className="group flex flex-col items-center text-center cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1B5E4B] rounded-2xl"
                 >
                   <div className="relative">
                     <div
@@ -279,27 +270,15 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     >
                       <Icon className="w-full h-full" alt={card.title} />
                     </div>
-
-                    {isNew && (
-                      <span className="absolute -top-2 -right-2 z-10 px-1.5 py-0.5 rounded-full badge-3d-new text-[8.5px] font-extrabold tracking-wide whitespace-nowrap leading-none">
-                        BARU
-                      </span>
-                    )}
                   </div>
 
                   <h3 className="mt-2 text-xs font-bold text-[#1C2B25] leading-snug">
                     {card.title}
                   </h3>
 
-                  {isComingSoon ? (
-                    <span className="mt-1 px-2 py-0.5 rounded-full bg-[#FEF3C7] border border-[#E6D3A3] text-[#92400E] text-[9px] font-bold leading-none whitespace-nowrap">
-                      Coming Soon
-                    </span>
-                  ) : (
-                    <p className="mt-0.5 text-[10px] font-medium text-[#6E675C] leading-snug">
-                      {card.subtitle}
-                    </p>
-                  )}
+                  <p className="mt-0.5 text-[10px] font-medium text-[#6E675C] leading-snug">
+                    {card.subtitle}
+                  </p>
                 </button>
               );
             })}

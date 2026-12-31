@@ -1,24 +1,116 @@
-import type { CityInfo, LevelTier, BadgeItem } from '../types';
+import type { CityInfo, LevelTier, BadgeItem, PrayerMethod } from '../types';
 
 export const BRAND_LOGO_PATH = '/assets/aistudio/Lentera_Ibrahim_63f0a979.png';
 
+export interface PrayerMethodMeta {
+  id: PrayerMethod;
+  label: string;
+  shortLabel: string;
+  desc: string;
+  aladhanCode: number;
+}
+
+export const PRAYER_METHODS: PrayerMethodMeta[] = [
+  {
+    id: 'kemenag',
+    label: 'Kemenag RI',
+    shortLabel: 'Kemenag RI',
+    desc: 'Indonesia • Subuh 20°, Isya 18°, ihtiyat 2-3 menit',
+    aladhanCode: 20,
+  },
+  {
+    id: 'mwl',
+    label: 'Muslim World League',
+    shortLabel: 'MWL',
+    desc: 'Eropa & umum • Subuh 18°, Isya 17°',
+    aladhanCode: 3,
+  },
+  {
+    id: 'umm-al-qura',
+    label: 'Umm al-Qura',
+    shortLabel: 'Umm al-Qura',
+    desc: 'Arab Saudi • Subuh 18,5°, Isya 90 menit setelah Maghrib',
+    aladhanCode: 4,
+  },
+  {
+    id: 'jakim',
+    label: 'JAKIM / MUIS',
+    shortLabel: 'JAKIM / MUIS',
+    desc: 'Malaysia & Singapura • Subuh 20°, Isya 18°',
+    aladhanCode: 17,
+  },
+  {
+    id: 'diyanet',
+    label: 'Diyanet',
+    shortLabel: 'Diyanet',
+    desc: 'Turki • Subuh 18°, Isya 17°',
+    aladhanCode: 13,
+  },
+  {
+    id: 'isna',
+    label: 'ISNA',
+    shortLabel: 'ISNA',
+    desc: 'Amerika Utara • Subuh 15°, Isya 15°',
+    aladhanCode: 2,
+  },
+  {
+    id: 'egypt',
+    label: 'Mesir (Egyptian GAS)',
+    shortLabel: 'Mesir (GAS)',
+    desc: 'Mesir & Afrika • Subuh 19,5°, Isya 17,5°',
+    aladhanCode: 5,
+  },
+  {
+    id: 'moonsighting',
+    label: 'Moonsighting Committee',
+    shortLabel: 'Moonsighting',
+    desc: 'Inggris & lintang tinggi • Penyesuaian musim',
+    aladhanCode: 15,
+  },
+];
+
+export function getPrayerMethodMeta(method: PrayerMethod): PrayerMethodMeta {
+  return PRAYER_METHODS.find((m) => m.id === method) ?? PRAYER_METHODS[0];
+}
+
 export const CITIES: CityInfo[] = [
-  // Default city requested by user
-  { id: 'tanjungbalai', name: 'Tanjungbalai', region: 'Sumatera Utara', country: 'Indonesia', countryCode: 'ID', lat: 2.9667, lng: 99.8, timezone: 'Asia/Jakarta' },
-  { id: 'medan', name: 'Medan', region: 'Sumatera Utara', country: 'Indonesia', countryCode: 'ID', lat: 3.5952, lng: 98.6722, timezone: 'Asia/Jakarta' },
-  { id: 'jakarta', name: 'Jakarta', region: 'DKI Jakarta', country: 'Indonesia', countryCode: 'ID', lat: -6.2088, lng: 106.8456, timezone: 'Asia/Jakarta' },
-  { id: 'bandung', name: 'Bandung', region: 'Jawa Barat', country: 'Indonesia', countryCode: 'ID', lat: -6.9175, lng: 107.6191, timezone: 'Asia/Jakarta' },
-  { id: 'surabaya', name: 'Surabaya', region: 'Jawa Timur', country: 'Indonesia', countryCode: 'ID', lat: -7.2575, lng: 112.7521, timezone: 'Asia/Jakarta' },
-  { id: 'yogyakarta', name: 'Yogyakarta', region: 'DI Yogyakarta', country: 'Indonesia', countryCode: 'ID', lat: -7.7956, lng: 110.3695, timezone: 'Asia/Jakarta' },
-  { id: 'semarang', name: 'Semarang', region: 'Jawa Tengah', country: 'Indonesia', countryCode: 'ID', lat: -6.9932, lng: 110.4203, timezone: 'Asia/Jakarta' },
+  // Sumatera & Aceh
   { id: 'banda-aceh', name: 'Banda Aceh', region: 'Aceh', country: 'Indonesia', countryCode: 'ID', lat: 5.5483, lng: 95.3238, timezone: 'Asia/Jakarta' },
+  { id: 'lhokseumawe', name: 'Lhokseumawe', region: 'Aceh', country: 'Indonesia', countryCode: 'ID', lat: 5.1801, lng: 97.1507, timezone: 'Asia/Jakarta' },
+  { id: 'medan', name: 'Medan', region: 'Sumatera Utara', country: 'Indonesia', countryCode: 'ID', lat: 3.5952, lng: 98.6722, timezone: 'Asia/Jakarta' },
+  { id: 'tanjungbalai', name: 'Tanjungbalai', region: 'Sumatera Utara', country: 'Indonesia', countryCode: 'ID', lat: 2.9667, lng: 99.8, timezone: 'Asia/Jakarta' },
+  { id: 'pematangsiantar', name: 'Pematangsiantar', region: 'Sumatera Utara', country: 'Indonesia', countryCode: 'ID', lat: 2.9595, lng: 99.0687, timezone: 'Asia/Jakarta' },
+  { id: 'binjai', name: 'Binjai', region: 'Sumatera Utara', country: 'Indonesia', countryCode: 'ID', lat: 3.6001, lng: 98.4854, timezone: 'Asia/Jakarta' },
+  { id: 'tebing-tinggi', name: 'Tebing Tinggi', region: 'Sumatera Utara', country: 'Indonesia', countryCode: 'ID', lat: 3.3285, lng: 99.1625, timezone: 'Asia/Jakarta' },
   { id: 'padang', name: 'Padang', region: 'Sumatera Barat', country: 'Indonesia', countryCode: 'ID', lat: -0.9471, lng: 100.4172, timezone: 'Asia/Jakarta' },
   { id: 'pekanbaru', name: 'Pekanbaru', region: 'Riau', country: 'Indonesia', countryCode: 'ID', lat: 0.5071, lng: 101.4478, timezone: 'Asia/Jakarta' },
+  { id: 'jambi', name: 'Jambi', region: 'Jambi', country: 'Indonesia', countryCode: 'ID', lat: -1.6101, lng: 103.6131, timezone: 'Asia/Jakarta' },
   { id: 'palembang', name: 'Palembang', region: 'Sumatera Selatan', country: 'Indonesia', countryCode: 'ID', lat: -2.9761, lng: 104.7754, timezone: 'Asia/Jakarta' },
-  { id: 'makassar', name: 'Makassar', region: 'Sulawesi Selatan', country: 'Indonesia', countryCode: 'ID', lat: -5.1477, lng: 119.4327, timezone: 'Asia/Makassar' },
-  { id: 'balikpapan', name: 'Balikpapan', region: 'Kalimantan Timur', country: 'Indonesia', countryCode: 'ID', lat: -1.2379, lng: 116.8529, timezone: 'Asia/Makassar' },
-  { id: 'pontianak', name: 'Pontianak', region: 'Kalimantan Barat', country: 'Indonesia', countryCode: 'ID', lat: -0.0263, lng: 109.3425, timezone: 'Asia/Pontianak' },
+  { id: 'bengkulu', name: 'Bengkulu', region: 'Bengkulu', country: 'Indonesia', countryCode: 'ID', lat: -3.7928, lng: 102.2608, timezone: 'Asia/Jakarta' },
+  { id: 'bandar-lampung', name: 'Bandar Lampung', region: 'Lampung', country: 'Indonesia', countryCode: 'ID', lat: -5.3971, lng: 105.2668, timezone: 'Asia/Jakarta' },
+  // Jawa & Bali
+  { id: 'jakarta', name: 'Jakarta', region: 'DKI Jakarta', country: 'Indonesia', countryCode: 'ID', lat: -6.2088, lng: 106.8456, timezone: 'Asia/Jakarta' },
+  { id: 'bogor', name: 'Bogor', region: 'Jawa Barat', country: 'Indonesia', countryCode: 'ID', lat: -6.5971, lng: 106.806, timezone: 'Asia/Jakarta' },
+  { id: 'depok', name: 'Depok', region: 'Jawa Barat', country: 'Indonesia', countryCode: 'ID', lat: -6.4025, lng: 106.7942, timezone: 'Asia/Jakarta' },
+  { id: 'bekasi', name: 'Bekasi', region: 'Jawa Barat', country: 'Indonesia', countryCode: 'ID', lat: -6.2383, lng: 106.9756, timezone: 'Asia/Jakarta' },
+  { id: 'tangerang', name: 'Tangerang', region: 'Banten', country: 'Indonesia', countryCode: 'ID', lat: -6.1702, lng: 106.6403, timezone: 'Asia/Jakarta' },
+  { id: 'bandung', name: 'Bandung', region: 'Jawa Barat', country: 'Indonesia', countryCode: 'ID', lat: -6.9175, lng: 107.6191, timezone: 'Asia/Jakarta' },
+  { id: 'semarang', name: 'Semarang', region: 'Jawa Tengah', country: 'Indonesia', countryCode: 'ID', lat: -6.9932, lng: 110.4203, timezone: 'Asia/Jakarta' },
+  { id: 'surakarta', name: 'Surakarta (Solo)', region: 'Jawa Tengah', country: 'Indonesia', countryCode: 'ID', lat: -7.5755, lng: 110.8243, timezone: 'Asia/Jakarta' },
+  { id: 'yogyakarta', name: 'Yogyakarta', region: 'DI Yogyakarta', country: 'Indonesia', countryCode: 'ID', lat: -7.7956, lng: 110.3695, timezone: 'Asia/Jakarta' },
+  { id: 'surabaya', name: 'Surabaya', region: 'Jawa Timur', country: 'Indonesia', countryCode: 'ID', lat: -7.2575, lng: 112.7521, timezone: 'Asia/Jakarta' },
+  { id: 'malang', name: 'Malang', region: 'Jawa Timur', country: 'Indonesia', countryCode: 'ID', lat: -7.9666, lng: 112.6326, timezone: 'Asia/Jakarta' },
   { id: 'denpasar', name: 'Denpasar', region: 'Bali', country: 'Indonesia', countryCode: 'ID', lat: -8.6705, lng: 115.2126, timezone: 'Asia/Makassar' },
+  { id: 'mataram', name: 'Mataram', region: 'Nusa Tenggara Barat', country: 'Indonesia', countryCode: 'ID', lat: -8.5833, lng: 116.1167, timezone: 'Asia/Makassar' },
+  // Kalimantan, Sulawesi & Timur
+  { id: 'pontianak', name: 'Pontianak', region: 'Kalimantan Barat', country: 'Indonesia', countryCode: 'ID', lat: -0.0263, lng: 109.3425, timezone: 'Asia/Pontianak' },
+  { id: 'banjarmasin', name: 'Banjarmasin', region: 'Kalimantan Selatan', country: 'Indonesia', countryCode: 'ID', lat: -3.3186, lng: 114.5944, timezone: 'Asia/Makassar' },
+  { id: 'balikpapan', name: 'Balikpapan', region: 'Kalimantan Timur', country: 'Indonesia', countryCode: 'ID', lat: -1.2379, lng: 116.8529, timezone: 'Asia/Makassar' },
+  { id: 'samarinda', name: 'Samarinda', region: 'Kalimantan Timur', country: 'Indonesia', countryCode: 'ID', lat: -0.4948, lng: 117.1436, timezone: 'Asia/Makassar' },
+  { id: 'makassar', name: 'Makassar', region: 'Sulawesi Selatan', country: 'Indonesia', countryCode: 'ID', lat: -5.1477, lng: 119.4327, timezone: 'Asia/Makassar' },
+  { id: 'manado', name: 'Manado', region: 'Sulawesi Utara', country: 'Indonesia', countryCode: 'ID', lat: 1.4748, lng: 124.8421, timezone: 'Asia/Makassar' },
+  { id: 'ambon', name: 'Ambon', region: 'Maluku', country: 'Indonesia', countryCode: 'ID', lat: -3.6954, lng: 128.1814, timezone: 'Asia/Jayapura' },
+  { id: 'jayapura', name: 'Jayapura', region: 'Papua', country: 'Indonesia', countryCode: 'ID', lat: -2.5916, lng: 140.669, timezone: 'Asia/Jayapura' },
   // Malaysia
   { id: 'kuala-lumpur', name: 'Kuala Lumpur', region: 'Wilayah Persekutuan', country: 'Malaysia', countryCode: 'MY', lat: 3.139, lng: 101.6869, timezone: 'Asia/Kuala_Lumpur' },
   { id: 'penang', name: 'George Town', region: 'Pulau Pinang', country: 'Malaysia', countryCode: 'MY', lat: 5.4141, lng: 100.3288, timezone: 'Asia/Kuala_Lumpur' },
@@ -27,6 +119,8 @@ export const CITIES: CityInfo[] = [
   { id: 'shah-alam', name: 'Shah Alam', region: 'Selangor', country: 'Malaysia', countryCode: 'MY', lat: 3.0738, lng: 101.5183, timezone: 'Asia/Kuala_Lumpur' },
   { id: 'kota-kinabalu', name: 'Kota Kinabalu', region: 'Sabah', country: 'Malaysia', countryCode: 'MY', lat: 5.9804, lng: 116.0735, timezone: 'Asia/Kuala_Lumpur' },
   { id: 'kuching', name: 'Kuching', region: 'Sarawak', country: 'Malaysia', countryCode: 'MY', lat: 1.5533, lng: 110.3592, timezone: 'Asia/Kuala_Lumpur' },
+  // Singapura
+  { id: 'singapura', name: 'Singapura', region: 'Singapura', country: 'Singapura', countryCode: 'SG', lat: 1.3521, lng: 103.8198, timezone: 'Asia/Singapore' },
 ];
 
 export const HIJRI_MONTHS_ID = [
@@ -42,6 +136,26 @@ export const HIJRI_MONTHS_ID = [
   'Syawal',
   'Dzulqaidah',
   'Dzulhijjah',
+];
+
+export interface IslamicMajorEvent {
+  month: number; // 1..12
+  day: number;
+  title: string;
+}
+
+export const ISLAMIC_MAJOR_EVENTS: IslamicMajorEvent[] = [
+  { month: 1, day: 1, title: 'Tahun Baru Islam' },
+  { month: 1, day: 9, title: "Puasa Tasu'a" },
+  { month: 1, day: 10, title: 'Hari Asyura' },
+  { month: 3, day: 12, title: 'Maulid Nabi Muhammad SAW' },
+  { month: 7, day: 27, title: "Isra Mi'raj" },
+  { month: 8, day: 15, title: "Nisfu Sya'ban" },
+  { month: 9, day: 1, title: 'Awal Ramadhan' },
+  { month: 9, day: 17, title: "Nuzulul Qur'an" },
+  { month: 10, day: 1, title: 'Hari Raya Idul Fitri' },
+  { month: 12, day: 9, title: 'Puasa Arafah' },
+  { month: 12, day: 10, title: 'Hari Raya Idul Adha' },
 ];
 
 export const LEVEL_TIERS: LevelTier[] = [

@@ -15,7 +15,7 @@ import {
   ShieldCheck,
   Trash2,
 } from 'lucide-react';
-import { CITIES } from '../data/constants';
+import { CITIES, PRAYER_METHODS } from '../data/constants';
 import { isFirebaseConfigured } from '../services/firebaseAdapter';
 import type { PastelTheme, PrayerMethod, UiLanguage, UserProgress, UserSettings } from '../types';
 import { ModalBase } from './AppModals';
@@ -132,8 +132,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               onChange={(e) => onUpdateSettings({ method: e.target.value as PrayerMethod })}
               className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#E6DEC8] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#1B5E4B]"
             >
-              <option value="kemenag">Kemenag RI (Method 20)</option>
-              <option value="jakim">JAKIM Malaysia</option>
+              {PRAYER_METHODS.map((pm) => (
+                <option key={pm.id} value={pm.id}>
+                  {pm.label}
+                </option>
+              ))}
             </select>
           </div>
         </div>

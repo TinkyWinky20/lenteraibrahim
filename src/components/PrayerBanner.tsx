@@ -14,9 +14,10 @@ import {
   MoonStar,
   ChevronDown,
 } from 'lucide-react';
-import { CITIES } from '../data/constants';
+import { getPrayerMethodMeta } from '../data/constants';
 import { PRAYER_ORDER, reverseGeocodeCity } from '../services/prayerApi';
 import type { CityInfo, PrayerMethod, PrayerTimesData, UserAccount } from '../types';
+import { PrayerLocationModal, PrayerMethodModal } from './AppModals';
 
 interface PrayerBannerProps {
   prayerData: PrayerTimesData;
@@ -101,6 +102,9 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
 }) => {
   const [now, setNow] = useState(() => new Date());
   const [detectingGps, setDetectingGps] = useState(false);
+  const [showMethodModal, setShowMethodModal] = useState(false);
+  const [showLocationModal, setShowLocationModal] = useState(false);
+  const methodMeta = getPrayerMethodMeta(method);
 
   const handleAutoDetectGps = () => {
     if (!navigator.geolocation || !onDetectGpsCity) return;
@@ -116,10 +120,20 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
           name: geo.cityName,
           region: 'Terdeteksi GPS',
           country: geo.countryName,
-          countryCode: geo.countryName === 'Malaysia' ? 'MY' : 'ID',
+          countryCode:
+            geo.countryName === 'Singapura'
+              ? 'SG'
+              : geo.countryName === 'Malaysia'
+              ? 'MY'
+              : 'ID',
           lat,
           lng,
-          timezone: geo.countryName === 'Malaysia' ? 'Asia/Kuala_Lumpur' : 'Asia/Jakarta',
+          timezone:
+            geo.countryName === 'Singapura'
+              ? 'Asia/Singapore'
+              : geo.countryName === 'Malaysia'
+              ? 'Asia/Kuala_Lumpur'
+              : 'Asia/Jakarta',
         });
       },
       () => {
@@ -159,49 +173,30 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
         <ChevronDown className="w-3 h-3 text-white/60 shrink-0" />
       </button>
 
-      <label className="w-full h-7 px-2.5 rounded-lg bg-black/15 hover:bg-black/22 border border-white/12 flex items-center gap-1.5 text-[11px] font-medium text-white transition-colors cursor-pointer">
-        <SlidersHorizontal className="w-3 h-3 text-[#FCD34D] shrink-0" />
-        <select
-          value={method}
-          onChange={(e) => onChangeMethod(e.target.value as PrayerMethod)}
-          aria-label="Pilih metode jadwal sholat"
-          className="flex-1 min-w-0 bg-transparent text-white text-[11px] font-medium focus:outline-none cursor-pointer [&>option]:text-[#1C2B25]"
-        >
-          <option value="kemenag">Kemenag RI</option>
-          <option value="jakim">JAKIM Malaysia</option>
-        </select>
-      </label>
+      <button
+        type="button"
+        onClick={() => setShowMethodModal(true)}
+        className="w-full h-7 px-2.5 rounded-lg bg-black/15 hover:bg-black/22 border border-white/12 flex items-center justify-between gap-2 text-[11px] font-medium text-white transition-colors cursor-pointer"
+      >
+        <span className="inline-flex items-center gap-1.5 min-w-0 truncate">
+          <SlidersHorizontal className="w-3 h-3 text-[#FCD34D] shrink-0" />
+          <span className="truncate">{methodMeta.label}</span>
+        </span>
+        <ChevronDown className="w-3 h-3 text-white/60 shrink-0" />
+      </button>
 
       <div className="flex items-center gap-1.5">
-        <label className="flex-1 min-w-0 h-7 px-2.5 rounded-lg bg-black/15 hover:bg-black/22 border border-white/12 flex items-center gap-1.5 text-[11px] font-medium text-white transition-colors cursor-pointer">
-          <MapPin className="w-3 h-3 text-[#FCD34D] shrink-0" />
-          <select
-            value={CITIES.some((c) => c.id === city.id) ? city.id : '__gps__'}
-            onChange={(e) => {
-              if (e.target.value !== '__gps__') onChangeCity(e.target.value);
-            }}
-            aria-label="Pilih lokasi kota"
-            className="flex-1 min-w-0 bg-transparent text-white text-[11px] font-medium focus:outline-none cursor-pointer [&>option]:text-[#1C2B25]"
-          >
-            {!CITIES.some((c) => c.id === city.id) && (
-              <option value="__gps__">{city.name} (GPS)</option>
-            )}
-            <optgroup label="Indonesia" className="text-[#1C2B25]">
-              {CITIES.filter((c) => c.country === 'Indonesia').map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </optgroup>
-            <optgroup label="Malaysia" className="text-[#1C2B25]">
-              {CITIES.filter((c) => c.country === 'Malaysia').map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </optgroup>
-          </select>
-        </label>
+        <button
+          type="button"
+          onClick={() => setShowLocationModal(true)}
+          className="flex-1 min-w-0 h-7 px-2.5 rounded-lg bg-black/15 hover:bg-black/22 border border-white/12 flex items-center justify-between gap-1.5 text-[11px] font-medium text-white transition-colors cursor-pointer"
+        >
+          <span className="inline-flex items-center gap-1.5 min-w-0 truncate">
+            <MapPin className="w-3 h-3 text-[#FCD34D] shrink-0" />
+            <span className="truncate">{city.name}</span>
+          </span>
+          <ChevronDown className="w-3 h-3 text-white/60 shrink-0" />
+        </button>
 
         {onDetectGpsCity && (
           <button
@@ -403,6 +398,20 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
           })}
         </div>
       </div>
+
+      <PrayerMethodModal
+        open={showMethodModal}
+        onClose={() => setShowMethodModal(false)}
+        method={method}
+        onSelectMethod={onChangeMethod}
+      />
+      <PrayerLocationModal
+        open={showLocationModal}
+        onClose={() => setShowLocationModal(false)}
+        activeCity={city}
+        onSelectCity={onChangeCity}
+        onDetectGpsCity={(detected) => onDetectGpsCity?.(detected)}
+      />
     </section>
   );
 };

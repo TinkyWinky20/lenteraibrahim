@@ -1,5 +1,5 @@
 import type { CityInfo, PrayerMethod, PrayerTimesData } from '../types';
-import { HIJRI_MONTHS_ID } from '../data/constants';
+import { HIJRI_MONTHS_ID, getPrayerMethodMeta } from '../data/constants';
 
 export interface MonthlyImsakiyahDay {
   day: number;
@@ -72,7 +72,7 @@ export async function fetchPrayerTimes(
   method: PrayerMethod,
   date = new Date()
 ): Promise<PrayerTimesData> {
-  const methodCode = method === 'kemenag' ? 20 : 3;
+  const methodCode = getPrayerMethodMeta(method).aladhanCode;
   const dd = String(date.getDate()).padStart(2, '0');
   const mm = String(date.getMonth() + 1).padStart(2, '0');
   const yyyy = date.getFullYear();
@@ -123,7 +123,7 @@ export async function fetchMonthlyImsakiyah(
   month = new Date().getMonth() + 1,
   year = new Date().getFullYear()
 ): Promise<MonthlyImsakiyahDay[]> {
-  const methodCode = method === 'kemenag' ? 20 : 3;
+  const methodCode = getPrayerMethodMeta(method).aladhanCode;
   const cacheKey = `lentera_aladhan_cal_${city.name.toLowerCase()}_${methodCode}_${year}_${month}`;
 
   try {
@@ -193,7 +193,7 @@ export async function fetchMonthlyImsakiyah(
 export async function reverseGeocodeCity(
   lat: number,
   lon: number
-): Promise<{ cityName: string; countryName: 'Indonesia' | 'Malaysia' }> {
+): Promise<{ cityName: string; countryName: 'Indonesia' | 'Malaysia' | 'Singapura' }> {
   const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${encodeURIComponent(
     String(lat)
   )}&lon=${encodeURIComponent(String(lon))}`;
@@ -219,7 +219,9 @@ export async function reverseGeocodeCity(
       addr.state ||
       'Lokasi GPS';
     const rawCountry = String(addr.country ?? '').toLowerCase();
-    const countryName: 'Indonesia' | 'Malaysia' = rawCountry.includes('malaysia')
+    const countryName: 'Indonesia' | 'Malaysia' | 'Singapura' = rawCountry.includes('singapore') || rawCountry.includes('singapura')
+      ? 'Singapura'
+      : rawCountry.includes('malaysia')
       ? 'Malaysia'
       : 'Indonesia';
     return { cityName: cityName.replace(/^(Kota|Kabupaten)\s+/i, '').trim() || cityName, countryName };
