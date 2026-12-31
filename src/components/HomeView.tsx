@@ -245,21 +245,21 @@ export const HomeView: React.FC<HomeViewProps> = ({
       />
 
       {/* Double-Framed Unified Menu Ibadah & Belajar Card */}
-      <div className="bg-[#F7F1E5]/70 p-2.5 rounded-2xl border border-[#E6DEC8]">
+      <div className="home-menu-panel bg-[#F7F1E5]/70 p-2.5 rounded-2xl border border-[#E6DEC8]">
         <section
           aria-label="Menu Ibadah & Belajar"
-          className="rounded-xl bg-[#FCF9F2] p-4 sm:p-5 shadow-[0_2px_12px_rgba(68,54,32,0.03)]"
+          className="home-menu-body rounded-xl bg-[#FCF9F2] p-4 sm:p-5 shadow-[0_2px_12px_rgba(68,54,32,0.03)]"
         >
-          <div className="mb-4">
+          <div className="home-menu-heading mb-4">
             <h2 className="text-base font-extrabold text-[#1C2B25] leading-tight">
-              Menu Ibadah &amp; Belajar
+              <span className="hidden lg:inline">Menu </span>Ibadah &amp; Belajar
             </h2>
-            <p className="text-[11.5px] text-[#6E675C] mt-0.5">
+            <p className="hidden lg:block text-[11.5px] text-[#6E675C] mt-0.5">
               Pilih fitur untuk mulai belajar Al-Qur&apos;an, hadits, atau berdzikir.
             </p>
           </div>
 
-          <div className="home-menu-grid grid grid-cols-3 lg:grid-cols-5 gap-x-3 gap-y-5 sm:gap-x-4 sm:gap-y-6">
+          <div className="home-menu-grid grid grid-cols-4 lg:grid-cols-5 gap-x-3 gap-y-5 sm:gap-x-4 sm:gap-y-6">
             {menuCards.map((card) => {
               const Icon = card.icon;
               return (
@@ -271,6 +271,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                       ? onNavigate(card.targetPage)
                       : onOpenComingSoon(card.title)
                   }
+                  aria-label={card.title + " · " + card.subtitle}
                   className="home-menu-item group flex flex-col items-center text-center cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1B5E4B] rounded-2xl"
                 >
                   <div className="relative">

@@ -236,7 +236,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <button
             type="button"
             onClick={onCloseMobile}
-            className="absolute right-0 top-0 w-11 h-11 rounded-lg flex items-center justify-center text-[#56655D] hover:bg-[#EFE9DA] cursor-pointer"
+            className="absolute right-0 top-0 w-9 h-9 rounded-lg border border-[#DFD5C0] bg-[#FCF9F2] flex items-center justify-center text-[#56655D] hover:bg-[#EFE9DA] cursor-pointer"
             aria-label="Tutup menu"
           >
             <X className="w-4 h-4" />
@@ -275,14 +275,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     type="button"
                     onClick={() => handleEntryClick(item)}
                     aria-current={active ? 'page' : undefined}
-                    className={`w-full flex items-center gap-2.5 px-2.5 py-2 lg:py-1.5 rounded-lg text-left transition-all cursor-pointer ${
+                    className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-left transition-all cursor-pointer ${
                       active
-                        ? 'bg-[#E3EFEA] border border-[#B7D3C5] text-[#1C2B25] shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]'
+                        ? 'bg-[#F3E6CC] border border-b-[3px] border-[#DFCCA6] text-[#1C2B25] shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]'
                         : 'border border-transparent text-[#1C2B25] hover:bg-[#F4EFE6]'
                     }`}
                   >
                     {item.iconKey ? (
-                      <span className="w-9 h-9 lg:w-7 lg:h-7 rounded-lg overflow-hidden shrink-0 shadow-[0_1px_3px_rgba(0,0,0,0.06)]">
+                      <span className="w-8 h-8 lg:w-7 lg:h-7 rounded-lg overflow-hidden shrink-0 shadow-[0_1px_3px_rgba(0,0,0,0.06)]">
                         <img
                           src={MODULE_ICON_PATHS[item.iconKey]}
                           alt={item.label}
@@ -309,7 +309,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           {item.label}
                         </span>
                       </div>
-                      <div className="text-xs lg:text-[10px] text-[#6E675C] truncate mt-0.5">{item.desc}</div>
+                      <div className="text-[11px] lg:text-[10px] text-[#6E675C] truncate mt-0.5">{item.desc}</div>
                     </div>
                   </button>
                 );
@@ -481,7 +481,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <aside ref={drawerRef} className="mobile-drawer relative z-10 w-[320px] max-w-[88vw] h-[100dvh] shadow-2xl border-r border-[#E6DEC8] overflow-hidden bg-[#FCF9F2]">
+          <aside ref={drawerRef} className="mobile-drawer relative z-10 w-[276px] max-w-[85vw] h-[100dvh] shadow-2xl border-r border-[#E6DEC8] overflow-hidden bg-[#FCF9F2]">
             {renderSidebarBody(true)}
           </aside>
         </div>
