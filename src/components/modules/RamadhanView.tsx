@@ -64,31 +64,31 @@ const RAMADHAN_MENU_CARDS: {
   {
     id: 'qadha',
     title: 'Qadha Puasa',
-    iconSrc: '/assets/aistudio/image_69bb6926.png',
+    iconSrc: '/assets/aistudio/image_69bb6926.webp',
     fallbackDesc: 'Catat jadwal & tandai selesai',
   },
   {
     id: 'imsakiyah',
     title: 'Imsakiyah 30 Hari',
-    iconSrc: '/assets/aistudio/image_e9860bac.png',
+    iconSrc: '/assets/aistudio/image_e9860bac.webp',
     fallbackDesc: 'Tabel lengkap 1–30 Ramadhan',
   },
   {
     id: 'khatam',
     title: 'Target Khatam',
-    iconSrc: '/assets/aistudio/image_0056a9ac.png',
+    iconSrc: '/assets/aistudio/image_0056a9ac.webp',
     fallbackDesc: '0/604 halaman (0%)',
   },
   {
     id: 'zakat',
     title: 'Kalkulator Zakat',
-    iconSrc: '/assets/aistudio/image_34514105.png',
+    iconSrc: '/assets/aistudio/image_34514105.webp',
     fallbackDesc: 'Zakat Fitrah, Mal & 8 Asnaf',
   },
   {
     id: 'panduan',
     title: 'Panduan & 10 Malam',
-    iconSrc: '/assets/aistudio/image_a9987364.png',
+    iconSrc: '/assets/aistudio/image_a9987364.webp',
     fallbackDesc: 'Puasa, Tarawih & Lailatul Qadar',
   },
 ];
@@ -567,7 +567,7 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
             >
               <div className="flex items-center gap-2.5">
                 <img
-                  src="/assets/aistudio/image_69bb6926.png"
+                  src="/assets/aistudio/image_69bb6926.webp"
                   alt="Qadha Puasa"
                   referrerPolicy="no-referrer"
                   className="w-10 h-10 rounded-xl border-2 border-[#A7DFC0] object-cover"
@@ -1187,7 +1187,7 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
             <div className="space-y-4">
               <div className="flex items-center gap-2.5">
                 <img
-                  src="/assets/aistudio/image_34514105.png"
+                  src="/assets/aistudio/image_34514105.webp"
                   alt="Zakat Fitrah"
                   referrerPolicy="no-referrer"
                   className="w-10 h-10 rounded-xl border-2 border-[#F0BC8E] object-cover"

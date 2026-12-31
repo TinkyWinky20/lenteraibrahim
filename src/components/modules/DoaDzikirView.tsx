@@ -529,7 +529,7 @@ const DZIKIR_CATEGORIES: DzikirCategoryMeta[] = [
     id: 'pagi',
     title: 'Dzikir Pagi',
     count: 7,
-    iconSrc: '/assets/aistudio/image_3015d1c5.png',
+    iconSrc: '/assets/aistudio/image_3015d1c5.webp',
     bgTint: '#FEF3C7',
     borderTint: '#E5CA77',
     bottomBorderTint: '#CFAF4E',
@@ -539,7 +539,7 @@ const DZIKIR_CATEGORIES: DzikirCategoryMeta[] = [
     id: 'petang',
     title: 'Dzikir Petang',
     count: 7,
-    iconSrc: '/assets/aistudio/image_0c202951.png',
+    iconSrc: '/assets/aistudio/image_0c202951.webp',
     bgTint: '#EEE8FB',
     borderTint: '#C8B8E8',
     bottomBorderTint: '#AE9AD6',
@@ -549,7 +549,7 @@ const DZIKIR_CATEGORIES: DzikirCategoryMeta[] = [
     id: 'sholat',
     title: 'Setelah Sholat',
     count: 7,
-    iconSrc: '/assets/aistudio/image_191cb01e.png',
+    iconSrc: '/assets/aistudio/image_191cb01e.webp',
     bgTint: '#FEE7CE',
     borderTint: '#E5B98A',
     bottomBorderTint: '#CE9B64',
@@ -559,7 +559,7 @@ const DZIKIR_CATEGORIES: DzikirCategoryMeta[] = [
     id: 'wirid',
     title: 'Wirid Harian',
     count: 4,
-    iconSrc: '/assets/aistudio/image_8e4383fd.png',
+    iconSrc: '/assets/aistudio/image_8e4383fd.webp',
     bgTint: '#D6F2EC',
     borderTint: '#8ACBBF',
     bottomBorderTint: '#65B1A3',
@@ -883,7 +883,7 @@ export const DzikirView: React.FC<DzikirViewProps> = ({
               <div className="flex items-start justify-between gap-3">
                 <span className="w-14 h-14 rounded-2xl border-2 border-b-4 border-[#90C4E0] border-b-[#6DA6C6] bg-[#CBEAF8] overflow-hidden shrink-0 flex items-center justify-center shadow-[inset_0_2px_0_rgba(255,255,255,0.75)]">
                   <img
-                    src="/assets/aistudio/image_2f7b27e5.png"
+                    src="/assets/aistudio/image_2f7b27e5.webp"
                     alt="Tasbih Digital"
                     className="w-full h-full object-cover"
                   />

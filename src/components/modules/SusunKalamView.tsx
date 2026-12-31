@@ -714,7 +714,7 @@ export const SusunKalamView: React.FC<SusunKalamViewProps> = ({
                 >
                   <div className="w-11 h-11 rounded-xl overflow-hidden mx-auto mb-1.5 bg-[#D6EAF8] shadow-xs transition-transform group-hover:scale-105">
                     <img
-                      src="/assets/aistudio/image_52107385.png"
+                      src="/assets/aistudio/image_52107385.webp"
                       alt="Audio Tilawah"
                       className="w-full h-full object-cover scale-[1.06]"
                     />
@@ -725,7 +725,7 @@ export const SusunKalamView: React.FC<SusunKalamViewProps> = ({
                 <div className="text-center">
                   <div className="w-11 h-11 rounded-xl overflow-hidden mx-auto mb-1.5 bg-[#FADBD8] shadow-xs">
                     <img
-                      src="/assets/aistudio/image_640026db.png"
+                      src="/assets/aistudio/image_640026db.webp"
                       alt="3 Kesempatan"
                       className="w-full h-full object-cover scale-[1.06]"
                     />
@@ -736,7 +736,7 @@ export const SusunKalamView: React.FC<SusunKalamViewProps> = ({
                 <div className="text-center">
                   <div className="w-11 h-11 rounded-xl overflow-hidden mx-auto mb-1.5 bg-[#FEF3C7] shadow-xs">
                     <img
-                      src="/assets/aistudio/image_63ba0dd7.png"
+                      src="/assets/aistudio/image_63ba0dd7.webp"
                       alt="Bantuan Kata"
                       className="w-full h-full object-cover scale-[1.06]"
                     />
@@ -818,7 +818,7 @@ export const SusunKalamView: React.FC<SusunKalamViewProps> = ({
                       </span>
                     )}
                     <img
-                      src="/assets/aistudio/image_161b2a5d.png"
+                      src="/assets/aistudio/image_161b2a5d.webp"
                       alt="Mode Tebak Kata"
                       className="h-16 w-auto mx-auto mb-2 object-contain"
                     />
@@ -847,7 +847,7 @@ export const SusunKalamView: React.FC<SusunKalamViewProps> = ({
                       </span>
                     )}
                     <img
-                      src="/assets/aistudio/image_9e8640a5.png"
+                      src="/assets/aistudio/image_9e8640a5.webp"
                       alt="Mode Susun Ayat"
                       className="h-16 w-auto mx-auto mb-2 object-contain"
                     />

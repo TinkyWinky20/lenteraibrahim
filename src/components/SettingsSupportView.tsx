@@ -6,17 +6,14 @@ import {
   CheckCircle2,
   Cloud,
   Copy,
-  CreditCard,
   Globe,
   Heart,
   Palette,
-  QrCode,
   Share2,
   ShieldCheck,
   Trash2,
 } from 'lucide-react';
 import { CITIES, PRAYER_METHODS } from '../data/constants';
-import { isFirebaseConfigured } from '../services/firebaseAdapter';
 import type { PastelTheme, PrayerMethod, UiLanguage, UserProgress, UserSettings } from '../types';
 import { ModalBase } from './AppModals';
 
@@ -46,7 +43,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 }) => {
   const [confirmReset, setConfirmReset] = useState(false);
   const { settings } = progress;
-  const firebaseReady = isFirebaseConfigured();
 
   const handleLanguageChange = (lang: UiLanguage) => {
     const autoMethod: PrayerMethod = lang === 'ms' ? 'jakim' : 'kemenag';
@@ -115,7 +111,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <label className="block text-xs font-semibold text-[#56655D] mb-1">Kota</label>
             <select
               value={settings.cityId}
-              onChange={(e) => onUpdateSettings({ cityId: e.target.value })}
+              onChange={(e) => {
+                const picked = CITIES.find((c) => c.id === e.target.value);
+                const autoMethod: PrayerMethod =
+                  picked && (picked.country === 'Malaysia' || picked.country === 'Singapura')
+                    ? 'jakim'
+                    : 'kemenag';
+                onUpdateSettings({ cityId: e.target.value, method: autoMethod });
+              }}
               className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#E6DEC8] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#1B5E4B]"
             >
               {CITIES.map((c) => (
@@ -233,16 +236,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </label>
       </section>
 
-      {/* Cloud Sync Readiness */}
+      {/* Local Profile & Data */}
       <section className="rounded-2xl bg-[#FCF9F2] border border-[#E6DEC8] p-5 space-y-3">
         <div className="flex items-start gap-3">
           <Cloud className="w-5 h-5 text-[#1B5E4B] shrink-0 mt-0.5" />
           <div className="space-y-1 flex-1">
-            <h2 className="text-sm font-extrabold text-[#1C2B25]">Penyimpanan &amp; Sinkronisasi Cloud</h2>
+            <h2 className="text-sm font-extrabold text-[#1C2B25]">Profil &amp; Penyimpanan Data</h2>
             <p className="text-xs text-[#56655D] leading-relaxed">
-              {firebaseReady
-                ? 'Firebase Auth & Firestore siap digunakan untuk sinkronisasi lintas perangkat.'
-                : 'Mode tamu aktif: XP, level, penanda bacaan, riwayat dzikir, jadwal qadha, dan posisi panduan tersimpan aman di localStorage. Arsitektur adapter Firebase Auth & Firestore sudah siap dipasang.'}
+              XP, level, penanda bacaan, riwayat dzikir, jadwal qadha, dan posisi panduan tersimpan otomatis dan aman langsung di perangkat ini.
             </p>
           </div>
         </div>
@@ -251,7 +252,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           onClick={onOpenLogin}
           className="px-4 py-2 rounded-xl bg-[#1B5E4B] hover:bg-[#154A3B] text-white text-xs font-bold cursor-pointer"
         >
-          Kelola Akun
+          Kelola Profil
         </button>
       </section>
 
@@ -359,65 +360,6 @@ export const SupportView: React.FC<{ onToast: (msg: string) => void; onBack: () 
         <p className="text-sm text-white/85 leading-relaxed">
           Lentera Ibrahim dibangun untuk memudahkan membaca Al-Qur&apos;an, berdzikir, dan mempelajari ilmu Islam harian tanpa biaya berlangganan maupun pop-up iklan.
         </p>
-      </div>
-
-      {/* Donation Info Placeholders */}
-      <div className="rounded-3xl bg-[#FCF9F2] border border-[#E6DEC8] p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 className="text-base font-extrabold text-[#1C2B25]">Saluran Dukungan Operasional (Opsional)</h3>
-            <p className="text-xs text-[#56655D]">
-              Nomor di bawah merupakan contoh/placeholder — silakan ganti dengan data resmi sebelum dipublikasikan.
-            </p>
-          </div>
-          <span className="px-2.5 py-1 rounded-full bg-[#FEF9C3] border border-[#FDE047] text-[10px] font-extrabold text-[#854D0E]">
-            Placeholder Info
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-          <div className="rounded-2xl bg-[#F4EFE6] border border-[#E6DEC8] p-4 space-y-2.5">
-            <div className="flex items-center gap-2 text-[#1B5E4B]">
-              <CreditCard className="w-4 h-4" />
-              <span className="text-xs font-extrabold">Transfer Bank (Contoh)</span>
-            </div>
-            <div>
-              <div className="text-[11px] text-[#56655D]">Bank Syariah Indonesia (BSI)</div>
-              <div className="text-lg font-extrabold text-[#1C2B25] tabular-nums tracking-wide">
-                7000 0000 0000
-              </div>
-              <div className="text-xs text-[#56655D]">a.n. Lentera Ibrahim (Placeholder)</div>
-            </div>
-            <button
-              type="button"
-              onClick={() => handleCopy('700000000000', 'Nomor rekening contoh')}
-              className="w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-white border border-[#E6DEC8] hover:bg-[#EFE9DA] text-xs font-bold text-[#1C2B25] cursor-pointer"
-            >
-              <Copy className="w-3.5 h-3.5" /> Salin Nomor Rekening
-            </button>
-          </div>
-
-          <div className="rounded-2xl bg-[#F4EFE6] border border-[#E6DEC8] p-4 space-y-2.5">
-            <div className="flex items-center gap-2 text-[#1B5E4B]">
-              <QrCode className="w-4 h-4" />
-              <span className="text-xs font-extrabold">E-Wallet / QRIS (Contoh)</span>
-            </div>
-            <div>
-              <div className="text-[11px] text-[#56655D]">DANA / GoPay / ShopeePay</div>
-              <div className="text-lg font-extrabold text-[#1C2B25] tabular-nums tracking-wide">
-                0800 0000 0000
-              </div>
-              <div className="text-xs text-[#56655D]">QRIS: Slot gambar resmi (Placeholder)</div>
-            </div>
-            <button
-              type="button"
-              onClick={() => handleCopy('080000000000', 'Nomor e-wallet contoh')}
-              className="w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-white border border-[#E6DEC8] hover:bg-[#EFE9DA] text-xs font-bold text-[#1C2B25] cursor-pointer"
-            >
-              <Copy className="w-3.5 h-3.5" /> Salin Nomor E-Wallet
-            </button>
-          </div>
-        </div>
       </div>
 
       {/* Prayer & Share Card */}

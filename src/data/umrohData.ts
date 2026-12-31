@@ -17,12 +17,12 @@ export interface UmrohSubMenuCard {
 }
 
 export const UMROH_ICON_PATHS = {
-  counter: '/assets/aistudio/image_d6b0729c.png',
-  manasik: '/assets/aistudio/image_f2d8c382.png',
-  doa: '/assets/aistudio/image_05fd6ba4.png',
-  checklist: '/assets/aistudio/image_0bad8cde.png',
-  ziarah: '/assets/aistudio/image_b0d7acb6.png',
-  darurat: '/assets/aistudio/image_b3d9a6af.png',
+  counter: '/assets/aistudio/image_d6b0729c.webp',
+  manasik: '/assets/aistudio/image_f2d8c382.webp',
+  doa: '/assets/aistudio/image_05fd6ba4.webp',
+  checklist: '/assets/aistudio/image_0bad8cde.webp',
+  ziarah: '/assets/aistudio/image_b0d7acb6.webp',
+  darurat: '/assets/aistudio/image_b3d9a6af.webp',
 } as const;
 
 export const UMROH_SUBMENU_CARDS: UmrohSubMenuCard[] = [

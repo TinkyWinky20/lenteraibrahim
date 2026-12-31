@@ -32,6 +32,7 @@ interface HomeViewProps {
   onChangeCity: (cityId: string) => void;
   onDetectGpsCity: (detected: CityInfo) => void;
   onChangeMethod: (method: PrayerMethod) => void;
+  onRetryPrayer?: () => void;
   onOpenCalendar: () => void;
   onOpenLogin: () => void;
   onNavigate: (page: PageId, context?: { surahNumber?: number }) => void;
@@ -60,6 +61,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onChangeCity,
   onDetectGpsCity,
   onChangeMethod,
+  onRetryPrayer,
   onOpenCalendar,
   onOpenLogin,
   onNavigate,
@@ -230,6 +232,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
         onChangeCity={onChangeCity}
         onDetectGpsCity={onDetectGpsCity}
         onChangeMethod={onChangeMethod}
+        onRetryPrayer={onRetryPrayer}
         onOpenCalendar={onOpenCalendar}
         onOpenLogin={onOpenLogin}
         onOpenProfile={() => onNavigate('profil')}

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   Calendar,
   MapPin,
-  LogIn,
+  User,
   LocateFixed,
   ChevronRight,
   SlidersHorizontal,
@@ -13,6 +13,8 @@ import {
   Sunset,
   MoonStar,
   ChevronDown,
+  AlertTriangle,
+  RefreshCw,
 } from 'lucide-react';
 import { getPrayerMethodMeta } from '../data/constants';
 import { PRAYER_ORDER, reverseGeocodeCity } from '../services/prayerApi';
@@ -28,6 +30,7 @@ interface PrayerBannerProps {
   onChangeCity: (cityId: string) => void;
   onDetectGpsCity?: (detected: CityInfo) => void;
   onChangeMethod: (method: PrayerMethod) => void;
+  onRetryPrayer?: () => void;
   onOpenCalendar: () => void;
   onOpenLogin: () => void;
   onOpenProfile: () => void;
@@ -96,6 +99,7 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
   onChangeCity,
   onDetectGpsCity,
   onChangeMethod,
+  onRetryPrayer,
   onOpenCalendar,
   onOpenLogin,
   onOpenProfile,
@@ -236,8 +240,8 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
           onClick={onOpenLogin}
           className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EAB308] hover:bg-[#FACC15] text-[#1C2B25] text-[11px] font-extrabold transition-colors cursor-pointer shrink-0"
         >
-          <LogIn className="w-3 h-3" />
-          Login
+          <User className="w-3 h-3" />
+          Profil
         </button>
       )}
     </div>
@@ -398,6 +402,28 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
           })}
         </div>
       </div>
+
+      {prayerData.isFallback && !loading && (
+        <div
+          role="alert"
+          className="relative z-10 flex flex-wrap items-center justify-between gap-2 px-4 py-2 bg-[#7C2D12]/85 border-t border-white/15 text-[11.5px] font-semibold text-[#FEF3C7]"
+        >
+          <span className="inline-flex items-center gap-1.5">
+            <AlertTriangle className="w-3.5 h-3.5 text-[#FCD34D] shrink-0" />
+            <span>Jadwal perkiraan, gagal terhubung</span>
+          </span>
+          {onRetryPrayer && (
+            <button
+              type="button"
+              onClick={onRetryPrayer}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FCD34D] hover:bg-[#FDE68A] text-[#1C2B25] text-[11px] font-extrabold transition-colors cursor-pointer shrink-0"
+            >
+              <RefreshCw className="w-3 h-3" />
+              Coba lagi
+            </button>
+          )}
+        </div>
+      )}
 
       <PrayerMethodModal
         open={showMethodModal}

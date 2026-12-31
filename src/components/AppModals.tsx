@@ -25,7 +25,6 @@ import {
 } from '../data/constants';
 import type { CityInfo, PrayerMethod, PrayerTimesData, UserAccount } from '../types';
 import { getLocalHijriDate, reverseGeocodeCity } from '../services/prayerApi';
-import { isFirebaseConfigured } from '../services/firebaseAdapter';
 
 interface ModalBaseProps {
   open: boolean;
@@ -613,7 +612,6 @@ export const LoginModal: React.FC<{
 }> = ({ open, onClose, user, onSignIn, onSignOut }) => {
   const [name, setName] = useState(user.provider === 'guest' && user.name !== 'Tamu' ? user.name : '');
   const [email, setEmail] = useState(user.email);
-  const firebaseReady = isFirebaseConfigured();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -623,15 +621,13 @@ export const LoginModal: React.FC<{
   };
 
   return (
-    <ModalBase open={open} onClose={onClose} title={user.name !== 'Tamu' ? 'Akun & Sinkronisasi' : 'Masuk ke Lentera Ibrahim'}>
+    <ModalBase open={open} onClose={onClose} title="Profil Lentera Ibrahim">
       <div className="rounded-2xl bg-[#E3EFEA] border border-[#B7D7C8] p-4 mb-5 flex items-start gap-3">
         <Cloud className="w-5 h-5 text-[#1B5E4B] shrink-0 mt-0.5" />
         <div className="text-xs text-[#1C2B25] leading-relaxed">
-          <p className="font-bold">
-            {firebaseReady ? 'Firebase Auth & Firestore Aktif' : 'Mode Tamu Otomatis (Siap Sinkronisasi Firebase)'}
-          </p>
+          <p className="font-bold">Profil Lokal di Perangkat</p>
           <p className="text-[#43524B] mt-0.5">
-            Progres belajar, XP, penanda bacaan, dan jadwal qadha saat ini disimpan aman di perangkat Anda (localStorage) dan siap disinkronkan ke cloud saat akun Firebase dihubungkan.
+            Progres belajar, XP, penanda bacaan, dan jadwal qadha tersimpan aman di perangkat ini agar bisa Anda lanjutkan kapan saja tanpa wajib membuat akun.
           </p>
         </div>
       </div>

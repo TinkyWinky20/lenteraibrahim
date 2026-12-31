@@ -1,6 +1,6 @@
 import type { CityInfo, LevelTier, BadgeItem, PrayerMethod } from '../types';
 
-export const BRAND_LOGO_PATH = '/assets/aistudio/Lentera_Ibrahim_63f0a979.png';
+export const BRAND_LOGO_PATH = '/assets/aistudio/Lentera_Ibrahim_63f0a979.webp';
 
 export interface PrayerMethodMeta {
   id: PrayerMethod;
@@ -285,7 +285,7 @@ export const CHANGELOG_ITEMS = [
       'Mushaf Al-Qur\'an digital dengan terjemahan Bahasa Indonesia, penanda bacaan, dan kontrol ukuran huruf Arab.',
       'Iqra & Tajwid interaktif, 9 kategori Doa Harian, Dzikir Pagi/Petang & Tasbih Digital, serta Kuis Hadits.',
       'Panduan Ramadhan (Imsakiyah, Khatam & Qadha), Arah Kiblat dengan Ka\'bah 3D, Panduan Umroh, Sholat & Jenazah.',
-      'Mode tamu otomatis di localStorage yang siap disinkronkan ke Firebase Auth & Firestore.',
+      'Progres belajar, XP, dan penanda bacaan tersimpan otomatis di perangkat ini tanpa wajib membuat akun.',
     ],
   },
 ];

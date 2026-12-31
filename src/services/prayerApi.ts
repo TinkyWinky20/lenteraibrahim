@@ -63,9 +63,8 @@ function cleanTime(raw: string): string {
 }
 
 /**
- * Fetch daily prayer times & Hijri date via AlAdhan `timingsByCity` API.
- * - method=20 for Indonesia (Kemenag RI)
- * - method=3 for Malaysia (JAKIM reference)
+ * Fetch daily prayer times & Hijri date via AlAdhan API.
+ * Uses latitude/longitude (`timings`) for GPS-detected locations and `timingsByCity` for city list selections.
  */
 export async function fetchPrayerTimes(
   city: CityInfo,
@@ -77,9 +76,14 @@ export async function fetchPrayerTimes(
   const mm = String(date.getMonth() + 1).padStart(2, '0');
   const yyyy = date.getFullYear();
 
-  const url = `https://api.aladhan.com/v1/timingsByCity/${dd}-${mm}-${yyyy}?city=${encodeURIComponent(
-    city.name
-  )}&country=${encodeURIComponent(city.country)}&method=${methodCode}`;
+  const isGps = city.id.startsWith('gps-');
+  const url = isGps
+    ? `https://api.aladhan.com/v1/timings/${dd}-${mm}-${yyyy}?latitude=${encodeURIComponent(
+        String(city.lat)
+      )}&longitude=${encodeURIComponent(String(city.lng))}&method=${methodCode}`
+    : `https://api.aladhan.com/v1/timingsByCity/${dd}-${mm}-${yyyy}?city=${encodeURIComponent(
+        city.name
+      )}&country=${encodeURIComponent(city.country)}&method=${methodCode}`;
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 5500);
@@ -114,7 +118,7 @@ export async function fetchPrayerTimes(
 }
 
 /**
- * Fetch monthly Imsakiyah schedule via AlAdhan `calendarByCity` API.
+ * Fetch monthly Imsakiyah schedule via AlAdhan API (`calendar` for GPS coords, `calendarByCity` otherwise).
  * Cached per city/method/month/year in localStorage.
  */
 export async function fetchMonthlyImsakiyah(
@@ -124,7 +128,11 @@ export async function fetchMonthlyImsakiyah(
   year = new Date().getFullYear()
 ): Promise<MonthlyImsakiyahDay[]> {
   const methodCode = getPrayerMethodMeta(method).aladhanCode;
-  const cacheKey = `lentera_aladhan_cal_${city.name.toLowerCase()}_${methodCode}_${year}_${month}`;
+  const isGps = city.id.startsWith('gps-');
+  const locKey = isGps
+    ? `gps_${city.lat.toFixed(2)}_${city.lng.toFixed(2)}`
+    : city.name.toLowerCase();
+  const cacheKey = `lentera_aladhan_cal_${locKey}_${methodCode}_${year}_${month}`;
 
   try {
     const cached = localStorage.getItem(cacheKey);
@@ -136,9 +144,13 @@ export async function fetchMonthlyImsakiyah(
     // ignore
   }
 
-  const url = `https://api.aladhan.com/v1/calendarByCity/${year}/${month}?city=${encodeURIComponent(
-    city.name
-  )}&country=${encodeURIComponent(city.country)}&method=${methodCode}`;
+  const url = isGps
+    ? `https://api.aladhan.com/v1/calendar/${year}/${month}?latitude=${encodeURIComponent(
+        String(city.lat)
+      )}&longitude=${encodeURIComponent(String(city.lng))}&method=${methodCode}`
+    : `https://api.aladhan.com/v1/calendarByCity/${year}/${month}?city=${encodeURIComponent(
+        city.name
+      )}&country=${encodeURIComponent(city.country)}&method=${methodCode}`;
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 6500);

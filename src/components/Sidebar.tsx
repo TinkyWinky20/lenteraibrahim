@@ -4,7 +4,6 @@ import {
   User,
   Settings,
   Download,
-  LogIn,
   LogOut,
   X,
   Menu,
@@ -262,7 +261,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     ) : (
                       <span className="w-9 h-9 rounded-xl bg-[#EDE9FE] border border-b-2 border-[#C4B5FD] p-1 flex items-center justify-center shrink-0 shadow-[0_1px_3px_rgba(0,0,0,0.06)]">
                         <img
-                          src="/assets/aistudio/image_d99f08dc.png"
+                          src="/assets/aistudio/image_d99f08dc.webp"
                           alt="Beranda"
                           loading="eager"
                           draggable={false}
@@ -309,8 +308,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <button
             type="button"
             onClick={handleMiddleQuickBtn}
-            title="Login / Profil"
-            aria-label="Login atau Profil"
+            title="Profil"
+            aria-label="Profil"
             className={`h-9 rounded-xl border-2 border-b-4 flex items-center justify-center transition-all duration-100 active:translate-y-[2px] active:border-b-2 cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] ${
               activePage === 'profil'
                 ? 'ring-2 ring-[#2563EB] ring-offset-1 ring-offset-[#FCF9F2]'
@@ -413,8 +412,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
             onClick={onOpenLogin}
             className="w-full inline-flex items-center justify-center gap-1.5 btn-3d-green text-xs py-2 px-3 cursor-pointer"
           >
-            <LogIn className="w-3.5 h-3.5" />
-            Login
+            <User className="w-3.5 h-3.5" />
+            Profil
           </button>
         )}
       </div>

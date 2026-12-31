@@ -57,7 +57,7 @@ const HARAKAT_OPTIONS: { id: HarakatMode; label: string }[] = [
   { id: 'sukun', label: 'Sukun' },
 ];
 
-// Hotspot percentages mapped accurately onto the wooden numbered circles in /assets/aistudio/image_73264e05.png
+// Hotspot percentages mapped accurately onto the wooden numbered circles in /assets/aistudio/image_73264e05.webp
 const MAP_NODE_POSITIONS: { jilid: number; left: string; top: string; sizeClass: string }[] = [
   { jilid: 6, left: '50%', top: '29.2%', sizeClass: 'w-14 h-14 sm:w-16 sm:h-16' },
   { jilid: 5, left: '29%', top: '40.5%', sizeClass: 'w-14 h-14 sm:w-16 sm:h-16' },
@@ -719,7 +719,7 @@ export const IqraView: React.FC<IqraViewProps> = ({
           <div className="lg:col-span-5">
             <div className="relative w-full rounded-2xl lg:rounded-3xl overflow-hidden border border-[#E6DEC8] shadow-sm bg-[#CBE9F3]">
               <img
-                src="/assets/aistudio/image_73264e05.png"
+                src="/assets/aistudio/image_73264e05.webp"
                 alt="Peta Belajar Iqro Jilid 1 sampai 6"
                 referrerPolicy="no-referrer"
                 className="w-full h-auto block select-none"

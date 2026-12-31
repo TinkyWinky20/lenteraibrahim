@@ -15,7 +15,7 @@ export default defineConfig(() => {
         includeAssets: [
           'favicon-64x64.png',
           'apple-touch-icon.png',
-          'assets/aistudio/Lentera_Ibrahim_63f0a979.png',
+          'assets/aistudio/Lentera_Ibrahim_63f0a979.webp',
         ],
         manifest: {
           id: '/',
@@ -50,9 +50,23 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
-          maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+          globPatterns: ['**/*.{js,css,html,woff,woff2}'],
+          maximumFileSizeToCacheInBytes: 2 * 1024 * 1024,
           runtimeCaching: [
+            {
+              urlPattern: ({ request }) => request.destination === 'image',
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'lentera-images-cache',
+                expiration: {
+                  maxEntries: 80,
+                  maxAgeSeconds: 60 * 60 * 24 * 30,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
               handler: 'CacheFirst',

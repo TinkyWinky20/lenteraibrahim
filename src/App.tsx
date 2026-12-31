@@ -1,7 +1,6 @@
-import { useEffect, useState, useCallback } from 'react';
+import { lazy, Suspense, useEffect, useState, useCallback } from 'react';
 import { Sidebar } from './components/Sidebar';
 import { HomeView } from './components/HomeView';
-import { ProfileView } from './components/ProfileView';
 import { PASTEL_THEMES, SettingsView, SupportView } from './components/SettingsSupportView';
 import { ResultPopup3D } from './components/ResultPopup3D';
 import {
@@ -11,18 +10,6 @@ import {
   InstallGuideModal,
   LoginModal,
 } from './components/AppModals';
-import { SusunKalamView } from './components/modules/SusunKalamView';
-import { QuranView } from './components/modules/QuranView';
-import { IqraView } from './components/modules/IqraView';
-import { DoaView, DzikirView } from './components/modules/DoaDzikirView';
-import { HaditsLibraryView } from './components/modules/HaditsLibraryView';
-import { KiblatView } from './components/modules/KiblatView';
-import { RamadhanView } from './components/modules/RamadhanView';
-import { UmrohGuideView } from './components/modules/UmrohView';
-import { SholatGuideView } from './components/modules/SholatGuideView';
-import { KisahNabiView } from './components/modules/KisahNabiView';
-import { KisahSahabatView } from './components/modules/KisahSahabatView';
-import { JenazahGuideView } from './components/modules/JenazahGuideView';
 import { CITIES, computeLevelFromXp, getPrayerMethodMeta } from './data/constants';
 import {
   addDzikirCount,
@@ -43,6 +30,67 @@ import type {
   UserProgress,
   UserSettings,
 } from './types';
+
+const ProfileView = lazy(() =>
+  import('./components/ProfileView').then((m) => ({ default: m.ProfileView }))
+);
+const SusunKalamView = lazy(() =>
+  import('./components/modules/SusunKalamView').then((m) => ({ default: m.SusunKalamView }))
+);
+const QuranView = lazy(() =>
+  import('./components/modules/QuranView').then((m) => ({ default: m.QuranView }))
+);
+const IqraView = lazy(() =>
+  import('./components/modules/IqraView').then((m) => ({ default: m.IqraView }))
+);
+const DoaView = lazy(() =>
+  import('./components/modules/DoaDzikirView').then((m) => ({ default: m.DoaView }))
+);
+const DzikirView = lazy(() =>
+  import('./components/modules/DoaDzikirView').then((m) => ({ default: m.DzikirView }))
+);
+const HaditsLibraryView = lazy(() =>
+  import('./components/modules/HaditsLibraryView').then((m) => ({ default: m.HaditsLibraryView }))
+);
+const KiblatView = lazy(() =>
+  import('./components/modules/KiblatView').then((m) => ({ default: m.KiblatView }))
+);
+const RamadhanView = lazy(() =>
+  import('./components/modules/RamadhanView').then((m) => ({ default: m.RamadhanView }))
+);
+const UmrohGuideView = lazy(() =>
+  import('./components/modules/UmrohView').then((m) => ({ default: m.UmrohGuideView }))
+);
+const SholatGuideView = lazy(() =>
+  import('./components/modules/SholatGuideView').then((m) => ({ default: m.SholatGuideView }))
+);
+const KisahNabiView = lazy(() =>
+  import('./components/modules/KisahNabiView').then((m) => ({ default: m.KisahNabiView }))
+);
+const KisahSahabatView = lazy(() =>
+  import('./components/modules/KisahSahabatView').then((m) => ({ default: m.KisahSahabatView }))
+);
+const JenazahGuideView = lazy(() =>
+  import('./components/modules/JenazahGuideView').then((m) => ({ default: m.JenazahGuideView }))
+);
+
+function getLocalDateKey(d = new Date()): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function getDefaultMethodForCountry(country: CityInfo['country']): PrayerMethod {
+  return country === 'Malaysia' || country === 'Singapura' ? 'jakim' : 'kemenag';
+}
+
+const ModuleLoadingFallback = () => (
+  <div className="min-h-[320px] rounded-2xl bg-[#FCF9F2] border border-[#E6DEC8] flex flex-col items-center justify-center gap-3 p-8 text-center">
+    <div className="w-8 h-8 rounded-full border-[3px] border-[#1F6352]/20 border-t-[#1F6352] animate-spin" />
+    <p className="text-xs font-bold text-[#56655D]">Memuat halaman...</p>
+  </div>
+);
 
 export default function App() {
   const [progress, setProgress] = useState<UserProgress>(() => loadProgress());
@@ -92,6 +140,8 @@ export default function App() {
   const city = customGpsCity ?? CITIES.find((c) => c.id === progress.settings.cityId) ?? CITIES[0];
   const [prayerData, setPrayerData] = useState<PrayerTimesData>(() => getFallbackPrayerTimes(city));
   const [loadingPrayer, setLoadingPrayer] = useState(false);
+  const [prayerDateKey, setPrayerDateKey] = useState(() => getLocalDateKey());
+  const [prayerRetryTick, setPrayerRetryTick] = useState(0);
 
   // Active pastel background color
   const activeTheme =
@@ -114,11 +164,28 @@ export default function App() {
     document.documentElement.setAttribute('data-arabic-font', font);
   }, [progress.settings.quranPrefs.arabicFont]);
 
+  // Watch for date rollover (midnight or returning to tab on a new day)
+  useEffect(() => {
+    const syncDateKey = () => {
+      const next = getLocalDateKey();
+      setPrayerDateKey((prev) => (prev === next ? prev : next));
+    };
+    const intervalId = window.setInterval(syncDateKey, 30000);
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') syncDateKey();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, []);
+
   // Fetch real-time Aladhan prayer times
   useEffect(() => {
     let cancelled = false;
     setLoadingPrayer(true);
-    fetchPrayerTimes(city, progress.settings.method)
+    fetchPrayerTimes(city, progress.settings.method, new Date())
       .then((data) => {
         if (!cancelled) setPrayerData(data);
       })
@@ -128,7 +195,7 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [city, progress.settings.method]);
+  }, [city, progress.settings.method, prayerDateKey, prayerRetryTick]);
 
   const navigate = (page: PageId, ctx?: { surahNumber?: number }) => {
     setContextSurah(ctx?.surahNumber ?? null);
@@ -316,17 +383,29 @@ export default function App() {
               isInstalled={isInstalled}
               onChangeCity={(cityId) => {
                 setCustomGpsCity(null);
-                updateSettings({ cityId });
                 const picked = CITIES.find((c) => c.id === cityId);
-                if (picked) showToast(`Lokasi diubah ke ${picked.name}`);
+                if (picked) {
+                  const autoMethod = getDefaultMethodForCountry(picked.country);
+                  updateSettings({ cityId, method: autoMethod });
+                  showToast(`Lokasi diubah ke ${picked.name} · ${getPrayerMethodMeta(autoMethod).label}`);
+                } else {
+                  updateSettings({ cityId });
+                }
               }}
               onDetectGpsCity={(detected) => {
                 setCustomGpsCity(detected);
+                const autoMethod = getDefaultMethodForCountry(detected.country);
+                updateSettings({ method: autoMethod });
                 showToast(`Lokasi GPS terdeteksi: ${detected.name}`);
               }}
               onChangeMethod={(method: PrayerMethod) => {
                 updateSettings({ method });
                 showToast(`Metode jadwal: ${getPrayerMethodMeta(method).label}`);
+              }}
+              onRetryPrayer={() => {
+                setPrayerDateKey(getLocalDateKey());
+                setPrayerRetryTick((t) => t + 1);
+                showToast('Memuat ulang jadwal sholat...');
               }}
               onOpenCalendar={() => setShowCalendar(true)}
               onOpenLogin={() => setShowLogin(true)}
@@ -337,6 +416,7 @@ export default function App() {
             />
           )}
 
+          <Suspense fallback={<ModuleLoadingFallback />}>
           {activePage === 'susun-kalam' && (
             <SusunKalamView
               progress={progress}
@@ -648,6 +728,7 @@ export default function App() {
               onBack={() => navigate('beranda')}
             />
           )}
+          </Suspense>
 
           {activePage === 'pengaturan' && (
             <SettingsView

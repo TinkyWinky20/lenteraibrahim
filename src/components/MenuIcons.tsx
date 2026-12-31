@@ -17,20 +17,20 @@ export type CustomIconKey =
   | 'kisah-sahabat';
 
 export const MODULE_ICON_PATHS: Record<CustomIconKey, string> = {
-  'susun-kalam': '/icons/susun-kalam.png',
-  quran: '/icons/alquran.png',
-  iqra: '/icons/iqra.png',
-  doa: '/icons/doa.png',
-  dzikir: '/icons/dzikir.png',
-  'kuis-hadits': '/icons/hadits.png',
-  ramadhan: '/icons/ramadhan.png',
-  kiblat: '/icons/kiblat.png',
-  umroh: '/icons/umroh.png',
-  sholat: '/icons/sholat.png',
-  jenazah: '/icons/jenazah.png',
-  support: '/icons/support.png',
-  'kisah-nabi': '/icons/kisah-nabi.png',
-  'kisah-sahabat': '/icons/kisah-sahabat.png',
+  'susun-kalam': '/icons/susun-kalam.webp',
+  quran: '/icons/alquran.webp',
+  iqra: '/icons/iqra.webp',
+  doa: '/icons/doa.webp',
+  dzikir: '/icons/dzikir.webp',
+  'kuis-hadits': '/icons/hadits.webp',
+  ramadhan: '/icons/ramadhan.webp',
+  kiblat: '/icons/kiblat.webp',
+  umroh: '/icons/umroh.webp',
+  sholat: '/icons/sholat.webp',
+  jenazah: '/icons/jenazah.webp',
+  support: '/icons/support.webp',
+  'kisah-nabi': '/icons/kisah-nabi.webp',
+  'kisah-sahabat': '/icons/kisah-sahabat.webp',
 };
 
 interface IconImgProps {

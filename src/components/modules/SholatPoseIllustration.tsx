@@ -3,19 +3,19 @@ import type { SholatPoseKey } from '../../data/sholatData';
 
 /** Local 3D character assets attached by the user */
 const SHOLAT_POSE_ASSETS: Record<Exclude<SholatPoseKey, 'jenazah-laki' | 'jenazah-perempuan'>, string> = {
-  takbir: '/assets/aistudio/takbiratulihram_a04241f1.png',
-  berdiri: '/assets/aistudio/bersedekap_3d2ccdf9.png',
-  rukuk: '/assets/aistudio/rukuk_fcb7327c.png',
-  itidal: '/assets/aistudio/itidal_3bfd4038.png',
-  sujud: '/assets/aistudio/sujud_c50835d2.png',
-  duduk: '/assets/aistudio/duduk_928f7765.png',
-  'tasyahud-akhir': '/assets/aistudio/tasyahud_151de18c.png',
-  salam: '/assets/aistudio/salam_1b934520.png',
-  'jenazah-salam': '/assets/aistudio/jenazah3_4e40c792.png',
+  takbir: '/assets/aistudio/takbiratulihram_a04241f1.webp',
+  berdiri: '/assets/aistudio/bersedekap_3d2ccdf9.webp',
+  rukuk: '/assets/aistudio/rukuk_fcb7327c.webp',
+  itidal: '/assets/aistudio/itidal_3bfd4038.webp',
+  sujud: '/assets/aistudio/sujud_c50835d2.webp',
+  duduk: '/assets/aistudio/duduk_928f7765.webp',
+  'tasyahud-akhir': '/assets/aistudio/tasyahud_151de18c.webp',
+  salam: '/assets/aistudio/salam_1b934520.webp',
+  'jenazah-salam': '/assets/aistudio/jenazah3_4e40c792.webp',
 };
 
-const JENAZAH_TAKBIR_ASSET = '/assets/aistudio/jenazah1_03ab7e4d.png';
-const JENAZAH_SEDEKAP_ASSET = '/assets/aistudio/jenazah2_9273a5b8.png';
+const JENAZAH_TAKBIR_ASSET = '/assets/aistudio/jenazah1_03ab7e4d.webp';
+const JENAZAH_SEDEKAP_ASSET = '/assets/aistudio/jenazah2_9273a5b8.webp';
 
 /** Pastel 2D Prayer Guide Book SVG for "Bacaan & Gerakan Dasar Sholat" card */
 export const SholatBookSvg: React.FC<{ className?: string }> = ({ className = 'w-12 h-12' }) => (
