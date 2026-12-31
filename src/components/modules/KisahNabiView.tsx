@@ -195,7 +195,7 @@ export const KisahNabiView: React.FC<KisahNabiViewProps> = ({ onToast, onBack })
 
   const handleToggleStorySpeech = (text: string) => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      onToast('Browser Anda belum mendukung fitur bacakan cerita.');
+      onToast('Perangkat ini belum dapat membacakan cerita.');
       return;
     }
     if (isSpeakingStory) {
@@ -227,7 +227,7 @@ export const KisahNabiView: React.FC<KisahNabiViewProps> = ({ onToast, onBack })
 
   const handleToggleMurottal = () => {
     if (!dalilData?.audioUrl) {
-      onToast('Audio murottal belum tersedia saat offline.');
+      onToast('Murottal belum tersedia tanpa internet.');
       return;
     }
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {

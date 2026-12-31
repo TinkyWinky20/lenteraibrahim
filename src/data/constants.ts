@@ -280,12 +280,12 @@ export const CHANGELOG_ITEMS = [
     date: 'Rilis Perdana',
     title: 'Selamat datang di Lentera Ibrahim',
     highlights: [
-      'Jadwal sholat real-time dari API Aladhan (Kemenag RI & JAKIM) dengan pilihan kota Indonesia & Malaysia.',
-      'Permainan hafalan Susun Kalam untuk surah-surah pilihan Juz 30 lengkap dengan popup bintang 3D, konfeti, dan XP.',
+      'Jadwal sholat berdasarkan kota dan metode perhitungan pilihan Anda.',
+      'Susun Kalam untuk berlatih menghafal ayat.',
       'Mushaf Al-Qur\'an digital dengan terjemahan Bahasa Indonesia, penanda bacaan, dan kontrol ukuran huruf Arab.',
       'Iqra & Tajwid interaktif, 9 kategori Doa Harian, Dzikir Pagi/Petang & Tasbih Digital, serta Kuis Hadits.',
-      'Panduan Ramadhan (Imsakiyah, Khatam & Qadha), Arah Kiblat dengan Ka\'bah 3D, Panduan Umroh, Sholat & Jenazah.',
-      'Progres belajar, XP, dan penanda bacaan tersimpan otomatis di perangkat ini tanpa wajib membuat akun.',
+      'Panduan Ramadhan (Imsakiyah, Khatam & Qadha), Arah Kiblat, Panduan Umroh, Sholat & Jenazah.',
+      'Riwayat belajar dan penanda bacaan tersimpan di perangkat tanpa perlu akun.',
     ],
   },
 ];

@@ -259,7 +259,7 @@ export const JenazahGuideView: React.FC<JenazahGuideViewProps> = ({
           <ArrowLeft className="w-3.5 h-3.5" /> Kembali
         </button>
 
-        <h1 className="text-lg sm:text-xl font-extrabold text-[#1F2937] text-center flex-1 min-w-[180px]">
+        <h1 className="text-lg sm:text-xl font-extrabold text-[#1F2937] text-center flex-1 min-w-0">
           Panduan Pengurusan Jenazah
         </h1>
 

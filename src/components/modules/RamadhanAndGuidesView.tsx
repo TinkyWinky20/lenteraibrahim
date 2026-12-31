@@ -136,7 +136,7 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
     const isDuplicate = progress.qadhaList.some((q) => q.date === qadhaDate);
     if (isDuplicate) {
       setQadhaError('Tanggal tersebut sudah tercatat dalam daftar qadha Anda.');
-      onToast('Tanggal qadha duplikat tidak dapat ditambahkan');
+      onToast('Tanggal qadha sudah tercatat');
       return;
     }
     const ok = onAddQadha(qadhaDate, qadhaNote.trim() || 'Qadha Puasa Ramadhan');
@@ -285,7 +285,7 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
           <div className="pt-3 border-t border-[#E6DEC8] space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="text-xs font-bold text-[#1C2B25]">
-                Kalender Imsakiyah Sebulan (AlAdhan calendarByCity)
+                Kalender imsakiyah sebulan
               </div>
               <button
                 type="button"

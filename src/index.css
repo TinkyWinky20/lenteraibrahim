@@ -278,3 +278,64 @@
 .pb-safe {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
+
+/* Calm, readable application shell. Keep the original emerald and sand palette. */
+.app-shell {
+  min-height: 100dvh;
+  background-image: none;
+}
+.app-main { min-width: 0; }
+.app-content { padding-bottom: max(2.5rem, env(safe-area-inset-bottom)); }
+.quran-surah-card { min-height: 80px; min-width: 0; }
+.quran-surah-arabic { max-width: 42%; min-width: 0; line-height: 1.8; overflow-wrap: anywhere; }
+.app-shell :is(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid #1B5E4B;
+  outline-offset: 2px;
+}
+.app-shell :is(.btn-3d-green, .btn-3d-gold, .btn-3d-cream, .card-3d-tactile) {
+  border-width: 1px;
+  box-shadow: 0 1px 3px rgba(28,43,37,.08);
+}
+.app-shell :is(.btn-3d-green, .btn-3d-gold, .btn-3d-cream, .card-3d-tactile):active {
+  transform: none;
+  border-bottom-width: 1px;
+}
+.app-shell .btn-3d-gold { background-image: none; background-color: #EAB308; }
+.app-shell .card-3d-tactile:hover { transform: none; }
+@supports (overflow: clip) {
+  body { overflow-x: clip; }
+}
+
+@media (max-width: 1023px) {
+  .mobile-app-bar { box-shadow: 0 2px 8px rgba(28,43,37,.04); }
+  .mobile-drawer .sidebar-body {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+  .mobile-drawer nav { flex: 0 0 auto; overflow: visible; padding-right: 0; }
+  .mobile-drawer .sidebar-footer button { min-height: 44px; }
+  .mobile-drawer nav button { min-height: 48px; }
+  .app-content :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea) {
+    font-size: 16px;
+    max-width: 100%;
+  }
+  .quran-surah-card { min-height: 84px; }
+  .home-menu-item { min-height: 116px; }
+}
+@media (max-width: 639px) {
+  .app-content > div { min-width: 0; }
+  .app-content h1 { overflow-wrap: break-word; }
+  .home-menu-grid { gap: 10px; }
+  .home-menu-item { justify-content: center; }
+  .prayer-mobile button { min-height: 36px; }
+  .quran-surah-arabic { max-width: 40%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell *, .app-shell *::before, .app-shell *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

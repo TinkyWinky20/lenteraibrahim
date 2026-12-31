@@ -222,7 +222,7 @@ const GUIDE_DATA: Record<GuideTab, GuideAccordionItem[]> = {
     {
       id: 'itikaf',
       title: "Panduan I'tikaf & Amalan 10 Malam Terakhir",
-      summary: 'Checklist ringkas meraih keberkahan puncak Ramadhan.',
+      summary: 'Daftar amalan sepuluh malam terakhir.',
       points: [
         "I'tikaf: Berdiam diri di masjid dengan niat mendekatkan diri kepada Allah, baik sehari penuh maupun beberapa jam di malam hari.",
         'Perbanyak tilawah Al-Qur’an, sholat tahajud, taubat & istighfar, serta sedekah rutin setiap malam (agar pasti bertepatan dengan Lailatul Qadar).',
@@ -1657,7 +1657,7 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
                         className={`w-2 h-2 rounded-full absolute top-1 right-1 ${
                           isActive ? 'bg-[#FDE68A]' : 'bg-[#1F6352]'
                         }`}
-                        aria-label="Checklist selesai"
+                        aria-label="Amalan selesai"
                       />
                     )}
                   </button>
@@ -1736,7 +1736,7 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
               type="text"
               value={newChecklistLabel}
               onChange={(e) => setNewChecklistLabel(e.target.value)}
-              placeholder="Tambah checklist sendiri (misal: Sholat Dhuha)..."
+              placeholder="Tambah amalan sendiri (misal: Sholat Dhuha)..."
               className="flex-1 px-3.5 py-2.5 rounded-xl bg-white border-2 border-[#E2D8C3] text-xs font-medium text-[#1C2B25] placeholder:text-[#8A948D] focus:outline-none focus:border-[#1F6352]"
             />
             <button

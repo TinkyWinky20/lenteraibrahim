@@ -115,7 +115,7 @@ export const KisahSahabatView: React.FC<KisahSahabatViewProps> = ({ onToast, onB
 
   const handleToggleStorySpeech = (text: string) => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      onToast('Browser Anda belum mendukung fitur bacakan kisah.');
+      onToast('Perangkat ini belum dapat membacakan kisah.');
       return;
     }
     if (isSpeakingStory) {
@@ -142,7 +142,7 @@ export const KisahSahabatView: React.FC<KisahSahabatViewProps> = ({ onToast, onB
 
   const handleToggleHaditsAudio = (arabicText: string) => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      onToast('Browser Anda belum mendukung audio teks Arab.');
+      onToast('Bacaan suara Arab belum tersedia di perangkat ini.');
       return;
     }
     if (isSpeakingHadits) {

@@ -172,7 +172,7 @@ export const KiblatView: React.FC<KiblatViewProps> = ({ city, onToast, onBack })
 
   const handleDetectGps = () => {
     if (!navigator.geolocation) {
-      onToast('Perangkat tidak mendukung GPS');
+      onToast('Lokasi tidak tersedia di perangkat ini');
       return;
     }
     setGpsLoading(true);
@@ -197,11 +197,11 @@ export const KiblatView: React.FC<KiblatViewProps> = ({ city, onToast, onBack })
           accuracy: acc,
         });
         setGpsLoading(false);
-        onToast(`GPS Presisi aktif: ${geo.label} (±${acc}m)`);
+        onToast(`Lokasi ditemukan: ${geo.label} (±${acc}m)`);
       },
       () => {
         setGpsLoading(false);
-        onToast('Izin GPS ditolak, menggunakan koordinat kota terpilih');
+        onToast('Lokasi tidak diizinkan. Menggunakan kota pilihan.');
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
     );
@@ -210,7 +210,7 @@ export const KiblatView: React.FC<KiblatViewProps> = ({ city, onToast, onBack })
   const handleToggleSensor = async () => {
     if (sensorActive) {
       setSensorActive(false);
-      onToast('Sensor kompas dimatikan (Mode Manual)');
+      onToast('Kompas beralih ke penggunaan manual');
       return;
     }
     // iOS 13+ permission flow
@@ -221,7 +221,7 @@ export const KiblatView: React.FC<KiblatViewProps> = ({ city, onToast, onBack })
       try {
         const state = await doe.requestPermission();
         if (state !== 'granted') {
-          onToast('Izin sensor kompas ditolak. Gunakan Tab Peta Satelit.');
+          onToast('Kompas tidak diizinkan. Gunakan peta satelit.');
           return;
         }
       } catch {
@@ -262,7 +262,7 @@ export const KiblatView: React.FC<KiblatViewProps> = ({ city, onToast, onBack })
             </span>
             <span className="text-white/60">•</span>
             <span className="text-white">
-              Sumber: {coords.source === 'gps' ? 'GPS Presisi' : 'Kota Terpilih'}
+              Sumber: {coords.source === 'gps' ? 'Lokasi saat ini' : 'Kota pilihan'}
             </span>
           </div>
         </div>
@@ -275,11 +275,11 @@ export const KiblatView: React.FC<KiblatViewProps> = ({ city, onToast, onBack })
         >
           {gpsLoading ? (
             <>
-              <Loader2 className="w-4 h-4 animate-spin" /> Mendeteksi GPS...
+              <Loader2 className="w-4 h-4 animate-spin" /> Mencari lokasi…
             </>
           ) : (
             <>
-              <LocateFixed className="w-4 h-4" /> Deteksi GPS Presisi
+              <LocateFixed className="w-4 h-4" /> Gunakan lokasi saat ini
             </>
           )}
         </button>
@@ -343,7 +343,7 @@ export const KiblatView: React.FC<KiblatViewProps> = ({ city, onToast, onBack })
         {[
           {
             id: 'kompas' as QiblaTab,
-            label: "Kompas & Ka'bah 3D",
+            label: "Kompas kiblat",
             icon: Compass,
           },
           {
@@ -381,7 +381,7 @@ export const KiblatView: React.FC<KiblatViewProps> = ({ city, onToast, onBack })
         {tab === 'kompas' && (
           <div className="flex flex-col items-center gap-6">
             {/* High-Precision Compass Stage */}
-            <div className="relative w-72 h-72 sm:w-[340px] sm:h-[340px] flex items-center justify-center">
+            <div className="relative w-full max-w-72 aspect-square sm:max-w-[340px] flex items-center justify-center">
               {/* Fixed Top Lubber Marker (direction phone is facing) */}
               <div className="absolute -top-2 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center">
                 <div
@@ -643,7 +643,7 @@ export const KiblatView: React.FC<KiblatViewProps> = ({ city, onToast, onBack })
 
                 <div className="rounded-2xl bg-[#F4EFE6] border border-[#E2D8C3] p-4 space-y-1.5">
                   <div className="text-xs font-extrabold uppercase tracking-wider text-[#1F6352]">
-                    Panduan Matahari Real-Time
+                    Panduan arah matahari
                   </div>
                   <p className="text-sm text-[#1C2B25] leading-relaxed">
                     Matahari saat ini berada di sudut{' '}

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   Heart,
   User,
@@ -55,7 +55,7 @@ const NAV_GROUPS: { heading: string; items: NavEntry[] }[] = [
         id: 'susun-kalam',
         targetPage: 'susun-kalam',
         label: 'Susun Kalam',
-        desc: 'Game hafalan ayat',
+        desc: 'Latihan hafalan ayat',
         iconKey: 'susun-kalam',
       },
       {
@@ -109,7 +109,7 @@ const NAV_GROUPS: { heading: string; items: NavEntry[] }[] = [
         id: 'kiblat',
         targetPage: 'kiblat',
         label: 'Arah Kiblat',
-        desc: "Kompas & Ka'bah 3D",
+        desc: "Kompas & peta arah kiblat",
         iconKey: 'kiblat',
       },
       {
@@ -123,14 +123,14 @@ const NAV_GROUPS: { heading: string; items: NavEntry[] }[] = [
         id: 'sholat',
         targetPage: 'sholat',
         label: 'Panduan Sholat',
-        desc: 'Wajib, Sunnah & Insidental',
+        desc: 'Wajib dan sunnah',
         iconKey: 'sholat',
       },
       {
         id: 'jenazah',
         targetPage: 'jenazah',
         label: 'Panduan Jenazah',
-        desc: 'Mandikan s/d Kuburkan',
+        desc: 'Memandikan hingga memakamkan',
         iconKey: 'jenazah',
       },
     ],
@@ -170,6 +170,38 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onInstallClick,
   isInstalled,
 }) => {
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    drawerRef.current?.querySelector<HTMLButtonElement>('button')?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onCloseMobile();
+      if (event.key !== 'Tab') return;
+      const buttons = drawerRef.current?.querySelectorAll<HTMLElement>('button:not([disabled]), a[href]');
+      if (!buttons?.length) return;
+      const first = buttons[0], last = buttons[buttons.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault(); last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault(); first.focus();
+      }
+    };
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const onResize = () => { if (desktop.matches) onCloseMobile(); };
+    document.addEventListener('keydown', onKey);
+    desktop.addEventListener('change', onResize);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', onKey);
+      desktop.removeEventListener('change', onResize);
+      if (!desktop.matches) menuButtonRef.current?.focus();
+    };
+  }, [mobileOpen, onCloseMobile]);
+
   const tier = computeLevelFromXp(progress.xp);
   const isSignedIn = progress.user.name !== 'Tamu';
 
@@ -197,14 +229,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
   };
 
   const renderSidebarBody = (isDrawer = false) => (
-    <div className="flex flex-col h-full overflow-hidden bg-[#FCF9F2] p-3.5">
+    <div className="sidebar-body flex flex-col h-full overflow-hidden bg-[#FCF9F2] p-3.5">
       {/* Bagian Atas (Fixed): Logo asli */}
       <div className="relative shrink-0 pb-2.5 flex items-center justify-center">
         {isDrawer && (
           <button
             type="button"
             onClick={onCloseMobile}
-            className="absolute right-0 top-0 w-7 h-7 rounded-lg flex items-center justify-center text-[#56655D] hover:bg-[#EFE9DA] cursor-pointer"
+            className="absolute right-0 top-0 w-11 h-11 rounded-lg flex items-center justify-center text-[#56655D] hover:bg-[#EFE9DA] cursor-pointer"
             aria-label="Tutup menu"
           >
             <X className="w-4 h-4" />
@@ -242,14 +274,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     key={item.id}
                     type="button"
                     onClick={() => handleEntryClick(item)}
-                    className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-left transition-all cursor-pointer ${
+                    aria-current={active ? 'page' : undefined}
+                    className={`w-full flex items-center gap-2.5 px-2.5 py-2 lg:py-1.5 rounded-lg text-left transition-all cursor-pointer ${
                       active
-                        ? 'bg-[#F3E6CC] border border-b-[3px] border-[#DFCCA6] text-[#1C2B25] shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]'
+                        ? 'bg-[#E3EFEA] border border-[#B7D3C5] text-[#1C2B25] shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]'
                         : 'border border-transparent text-[#1C2B25] hover:bg-[#F4EFE6]'
                     }`}
                   >
                     {item.iconKey ? (
-                      <span className="w-7 h-7 rounded-lg overflow-hidden shrink-0 shadow-[0_1px_3px_rgba(0,0,0,0.06)]">
+                      <span className="w-9 h-9 lg:w-7 lg:h-7 rounded-lg overflow-hidden shrink-0 shadow-[0_1px_3px_rgba(0,0,0,0.06)]">
                         <img
                           src={MODULE_ICON_PATHS[item.iconKey]}
                           alt={item.label}
@@ -276,7 +309,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           {item.label}
                         </span>
                       </div>
-                      <div className="text-[10px] text-[#6E675C] truncate mt-0.5">{item.desc}</div>
+                      <div className="text-xs lg:text-[10px] text-[#6E675C] truncate mt-0.5">{item.desc}</div>
                     </div>
                   </button>
                 );
@@ -287,14 +320,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </nav>
 
       {/* Bagian Bawah (Fixed / Docked): 3 Quick Nav Buttons + Install + Apa yang Baru + Login/Profil */}
-      <div className="shrink-0 pt-2.5 mt-2 border-t border-[#E6DEC8] space-y-2.5">
+      <div className="sidebar-footer shrink-0 pt-2.5 mt-2 border-t border-[#E6DEC8] space-y-2.5">
         {/* 3 Tombol Navigasi Cepat Pastel 3D */}
         <div className="grid grid-cols-3 gap-2">
           <button
             type="button"
             onClick={() => handleNav('support')}
-            title="Support Us"
-            aria-label="Support Us"
+            title="Dukung kami"
+            aria-label="Dukung kami"
             className={`h-9 rounded-xl border-2 border-b-4 flex items-center justify-center transition-all duration-100 active:translate-y-[2px] active:border-b-2 cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] ${
               activePage === 'support'
                 ? 'ring-2 ring-[#E11D48] ring-offset-1 ring-offset-[#FCF9F2]'
@@ -340,15 +373,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {!isInstalled && (
           <div className="rounded-xl border border-dashed border-[#D6CBB5] bg-[#FAF4E8] p-2.5 space-y-2 text-center">
             <p className="text-[10.5px] leading-snug text-[#5A5246]">
-              Pasang ke layar utama HP, langsung pakai tanpa Play Store.
+              Buka langsung dari layar utama ponsel.
             </p>
             <button
               type="button"
-              onClick={onInstallClick}
+              onClick={() => { onCloseMobile(); onInstallClick(); }}
               className="w-full inline-flex items-center justify-center gap-1.5 btn-3d-gold text-xs py-1.5 px-3 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
-              Install Aplikasi
+              Pasang aplikasi
             </button>
           </div>
         )}
@@ -368,10 +401,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
           <button
             type="button"
-            onClick={onOpenChangelog}
+            onClick={() => { onCloseMobile(); onOpenChangelog(); }}
             className="text-[11px] font-bold text-[#1B5E4B] hover:underline px-1.5 py-0.5 rounded-md cursor-pointer shrink-0"
           >
-            Log
+            Lihat
           </button>
         </div>
 
@@ -399,7 +432,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               type="button"
               onClick={onSignOut}
-              title="Keluar ke mode tamu"
+              title="Keluar dari profil"
               aria-label="Keluar"
               className="w-7 h-7 rounded-lg flex items-center justify-center text-[#56655D] hover:bg-[#E6DEC8] hover:text-rose-600 transition-colors cursor-pointer shrink-0"
             >
@@ -409,7 +442,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         ) : (
           <button
             type="button"
-            onClick={onOpenLogin}
+            onClick={() => { onCloseMobile(); onOpenLogin(); }}
             className="w-full inline-flex items-center justify-center gap-1.5 btn-3d-green text-xs py-2 px-3 cursor-pointer"
           >
             <User className="w-3.5 h-3.5" />
@@ -428,24 +461,26 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </aside>
 
       {/* Mobile Top App Bar (NO bottom navigation bar!) */}
-      <header className="lg:hidden sticky top-0 z-40 h-14 bg-[#FCF9F2]/95 backdrop-blur-md border-b border-[#E6DEC8] px-3.5 flex items-center justify-between">
+      <header className="mobile-app-bar lg:hidden sticky top-0 z-40 h-14 bg-[#FCF9F2] border-b border-[#E6DEC8] px-4 flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={onOpenMobile}
-          className="w-9 h-9 rounded-xl border border-[#E6DEC8] bg-white/80 hover:bg-[#EFE9DA] flex items-center justify-center text-[#1C2B25] cursor-pointer shrink-0"
+          ref={menuButtonRef}
+          className="w-11 h-11 rounded-lg hover:bg-[#EFE9DA] flex items-center justify-center text-[#1C2B25] cursor-pointer shrink-0"
           aria-label="Buka menu"
+          aria-expanded={mobileOpen}
         >
           <Menu className="w-4.5 h-4.5" />
         </button>
 
-        <span className="font-bold tracking-wide text-sm text-[#1F2937] uppercase select-none">
-          LENTERA IBRAHIM
+        <span className="font-bold tracking-tight text-base text-[#1B5E4B] select-none text-center">
+          Lentera Ibrahim
         </span>
 
         <button
           type="button"
           onClick={() => handleNav('beranda')}
-          className="h-9 flex items-center justify-center cursor-pointer shrink-0"
+          className="w-11 h-11 flex items-center justify-center cursor-pointer shrink-0"
           aria-label="Beranda Lentera Ibrahim"
         >
           <img
@@ -458,13 +493,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Mobile Slide-Over Drawer (same 3-part fixed/scrollable structure) */}
       {mobileOpen && (
-        <div className="lg:hidden fixed inset-0 z-50 flex">
+        <div className="lg:hidden fixed inset-0 z-50 flex" role="dialog" aria-modal="true" aria-label="Menu navigasi">
           <div
             className="fixed inset-0 bg-[#0D211B]/50 backdrop-blur-xs"
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <aside className="relative z-10 w-[276px] max-w-[85vw] h-[100dvh] shadow-2xl border-r border-[#E6DEC8] overflow-hidden bg-[#FCF9F2]">
+          <aside ref={drawerRef} className="mobile-drawer relative z-10 w-[320px] max-w-[88vw] h-[100dvh] shadow-2xl border-r border-[#E6DEC8] overflow-hidden bg-[#FCF9F2]">
             {renderSidebarBody(true)}
           </aside>
         </div>

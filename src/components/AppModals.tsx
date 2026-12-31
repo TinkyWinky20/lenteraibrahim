@@ -54,10 +54,10 @@ export const ModalBase: React.FC<ModalBaseProps> = ({
       onClick={onClose}
     >
       <div
-        className={`w-full ${maxWidth} max-h-[90vh] flex flex-col rounded-3xl bg-[#FCF9F2] border-2 border-[#E2D8C3] shadow-xl overflow-hidden animate-popup-spring`}
+        className={`w-full ${maxWidth} max-h-[90dvh] flex flex-col rounded-2xl bg-[#FCF9F2] border border-[#E2D8C3] shadow-xl overflow-hidden animate-popup-spring`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-3 px-6 py-4 border-b border-[#E6DEC8]">
+        <div className="flex items-start justify-between gap-3 px-4 sm:px-6 py-4 border-b border-[#E6DEC8]">
           <div className="flex items-center gap-3 min-w-0">
             {icon && <div className="shrink-0">{icon}</div>}
             <div className="min-w-0">
@@ -74,13 +74,13 @@ export const ModalBase: React.FC<ModalBaseProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center rounded-xl text-[#56655D] hover:bg-[#EFE9DA] transition-colors cursor-pointer shrink-0"
+            className="w-11 h-11 sm:w-8 sm:h-8 flex items-center justify-center rounded-xl text-[#56655D] hover:bg-[#EFE9DA] transition-colors cursor-pointer shrink-0"
             aria-label="Tutup"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
-        <div className="p-5 sm:p-6 overflow-y-auto custom-scroll">{children}</div>
+        <div className="p-4 sm:p-6 overflow-y-auto custom-scroll">{children}</div>
       </div>
     </div>
   );
@@ -625,9 +625,9 @@ export const LoginModal: React.FC<{
       <div className="rounded-2xl bg-[#E3EFEA] border border-[#B7D7C8] p-4 mb-5 flex items-start gap-3">
         <Cloud className="w-5 h-5 text-[#1B5E4B] shrink-0 mt-0.5" />
         <div className="text-xs text-[#1C2B25] leading-relaxed">
-          <p className="font-bold">Profil Lokal di Perangkat</p>
+          <p className="font-bold">Profil di perangkat ini</p>
           <p className="text-[#43524B] mt-0.5">
-            Progres belajar, XP, penanda bacaan, dan jadwal qadha tersimpan aman di perangkat ini agar bisa Anda lanjutkan kapan saja tanpa wajib membuat akun.
+            Riwayat belajar dan penanda bacaan tersimpan di perangkat ini. Anda tidak perlu membuat akun untuk menggunakannya.
           </p>
         </div>
       </div>
@@ -636,7 +636,7 @@ export const LoginModal: React.FC<{
         <div className="space-y-4">
           <div className="rounded-2xl bg-[#F4EFE6] border border-[#E6DEC8] p-4">
             <div className="text-sm font-bold text-[#1C2B25]">{user.name}</div>
-            <div className="text-xs text-[#56655D] mt-0.5">{user.email || 'Profil lokal perangkat'}</div>
+            <div className="text-xs text-[#56655D] mt-0.5">{user.email || 'Profil di perangkat ini'}</div>
           </div>
           <button
             type="button"
@@ -646,7 +646,7 @@ export const LoginModal: React.FC<{
             }}
             className="w-full py-2.5 rounded-xl text-sm font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors cursor-pointer"
           >
-            Keluar ke Mode Tamu
+            Keluar dari profil
           </button>
         </div>
       ) : (
@@ -694,7 +694,7 @@ export const InstallGuideModal: React.FC<{ open: boolean; onClose: () => void; i
       <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-[#E3EFEA] border border-[#B7D7C8]">
         <Smartphone className="w-7 h-7 text-[#1B5E4B] shrink-0" />
         <p className="text-xs leading-relaxed text-[#1C2B25]">
-          Pasang langsung ke layar utama HP atau desktop agar lebih cepat dibuka dan tetap bisa diakses saat koneksi lemah.
+          Pasang Lentera Ibrahim agar bisa dibuka langsung dari layar utama.
         </p>
       </div>
 
@@ -712,7 +712,7 @@ export const InstallGuideModal: React.FC<{ open: boolean; onClose: () => void; i
         <ol className="space-y-3 list-decimal list-inside">
           <li>Buka menu browser (ikon titik tiga di Chrome/Edge).</li>
           <li>Pilih <strong>Pasang aplikasi</strong> atau <strong>Tambahkan ke layar utama</strong>.</li>
-          <li>Konfirmasi pemasangan, ikon Lentera Ibrahim siap dipakai seperti aplikasi native.</li>
+          <li>Konfirmasi pemasangan. Buka Lentera Ibrahim dari ikon di layar utama.</li>
         </ol>
       )}
     </div>

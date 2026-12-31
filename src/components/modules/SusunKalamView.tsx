@@ -542,7 +542,7 @@ export const SusunKalamView: React.FC<SusunKalamViewProps> = ({
               }}
               className="mt-1 inline-flex items-center px-3.5 py-1.5 rounded-xl bg-[#1F6352] text-white text-xs font-semibold cursor-pointer"
             >
-              Reset Filter
+              Hapus penyaring
             </button>
           </div>
         ) : (
@@ -666,7 +666,7 @@ export const SusunKalamView: React.FC<SusunKalamViewProps> = ({
       <div className="max-w-4xl mx-auto space-y-4">
         {detailLoading || !detail ? (
           <div className="rounded-3xl bg-[#FCF9F2] border border-[#E6DEC8] p-12 text-center text-sm text-[#56655D]">
-            Menyiapkan ayat surah dari AlQuran.cloud...
+            Menyiapkan ayat untuk latihan…
           </div>
         ) : (
           <div className="bg-[#FCF9F2] border border-[#E6DEC8] rounded-3xl overflow-hidden shadow-sm">
@@ -794,7 +794,7 @@ export const SusunKalamView: React.FC<SusunKalamViewProps> = ({
               {/* Bagian PILIH MODE BERMAIN */}
               <div>
                 <div className="text-[11px] font-bold tracking-wider text-gray-500 uppercase mb-2">
-                  PILIH MODE BERMAIN:
+                  Pilih jenis latihan
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <button

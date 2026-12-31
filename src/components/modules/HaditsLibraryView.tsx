@@ -366,7 +366,7 @@ export const HaditsLibraryView: React.FC<HaditsLibraryViewProps> = ({
               </span>
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-white text-[10px] font-extrabold tabular-nums">
                 <CheckCircle2 className="w-3 h-3 text-[#6EE7B7]" />
-                Terverifikasi • {formatNumberId(availableCount)} Hadits
+                {formatNumberId(availableCount)} hadits
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
@@ -423,7 +423,7 @@ export const HaditsLibraryView: React.FC<HaditsLibraryViewProps> = ({
               max={availableCount}
               value={jumpInput}
               onChange={(e) => setJumpInput(e.target.value)}
-              placeholder={`Go to No. (1–${availableCount})`}
+              placeholder={`Nomor hadits (1–${availableCount})`}
               className="flex-1 md:w-44 px-3 py-2.5 rounded-xl bg-white border-2 border-[#E2D8C3] text-xs font-semibold text-[#1C2B25] placeholder:text-[#8A948D] focus:outline-none focus:border-[#1F6352] tabular-nums"
             />
             <button
@@ -464,7 +464,7 @@ export const HaditsLibraryView: React.FC<HaditsLibraryViewProps> = ({
               onClick={() => setSearchQuery('')}
               className="btn-3d-cream px-4 py-2 text-xs cursor-pointer"
             >
-              Reset Pencarian
+              Hapus pencarian
             </button>
           </div>
         ) : (
@@ -636,7 +636,7 @@ export const HaditsLibraryView: React.FC<HaditsLibraryViewProps> = ({
               </span>
             </div>
             <p className="text-xs sm:text-sm text-[#43524B] leading-relaxed">
-              Uji hafalan lafaz Arab &amp; terjemahan hadits pilihan dalam 3 mode permainan interaktif.
+              Latih hafalan lafaz Arab dan arti hadits pilihan.
             </p>
             {(bestScore > 0 || maxCombo > 0) && (
               <div className="flex items-center gap-3 text-[11px] font-bold text-[#56655D] tabular-nums">

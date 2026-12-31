@@ -187,7 +187,7 @@ function useArabicSpeech(onToast: (msg: string) => void) {
   const toggleSpeak = useCallback(
     (id: string, arabicText: string) => {
       if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-        onToast('Browser Anda belum mendukung pemutar suara Arab.');
+        onToast('Bacaan suara Arab belum tersedia di perangkat ini.');
         return;
       }
       if (speakingId === id) {
@@ -645,7 +645,7 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h1 className="text-xl sm:text-2xl font-extrabold text-[#1C2B25]">
-                Counter Thawaf &amp; Sa&apos;i Interaktif
+                Penghitung thawaf &amp; sa&apos;i
               </h1>
               <p className="text-xs sm:text-sm text-[#56655D]">
                 Hitung 7 putaran dengan getaran lembut &amp; doa dinamis di setiap lintasan.
@@ -1034,7 +1034,7 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
                 onClick={() => navigateSub('counter')}
                 className="btn-3d-gold px-4 py-2.5 text-xs inline-flex items-center gap-1.5 cursor-pointer"
               >
-                Buka Counter Thawaf &amp; Sa&apos;i <ArrowRight className="w-3.5 h-3.5" />
+                Buka Penghitung thawaf &amp; sa&apos;i <ArrowRight className="w-3.5 h-3.5" />
               </button>
             )}
           </div>
@@ -1902,7 +1902,7 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-base font-extrabold text-[#1C2B25]">
-                Counter Thawaf &amp; Sa&apos;i
+                Penghitung thawaf &amp; sa&apos;i
               </h2>
               <p className="text-xs text-[#56655D]">Tersinkron dengan mode layar penuh.</p>
             </div>
@@ -1962,7 +1962,7 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
               type="button"
               onClick={resetCounter}
               className="btn-3d-cream px-3 py-2.5 text-xs cursor-pointer"
-              aria-label="Reset putaran"
+              aria-label="Ulang hitungan putaran"
             >
               <RotateCcw className="w-4 h-4" />
             </button>

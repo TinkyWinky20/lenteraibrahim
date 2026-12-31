@@ -97,6 +97,7 @@ export default function App() {
   const [activePage, setActivePage] = useState<PageId>('beranda');
   const [contextSurah, setContextSurah] = useState<number | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const closeMobile = useCallback(() => setMobileOpen(false), []);
 
   // Modals
   const [showLogin, setShowLogin] = useState(false);
@@ -330,7 +331,7 @@ export default function App() {
             (b) => !(b.surahNumber === item.surahNumber && b.ayahNumber === item.ayahNumber)
           )
         : [item, ...prev.bookmarks];
-      showToast(exists ? 'Bookmark dihapus' : 'Ayat disimpan ke bookmark');
+      showToast(exists ? 'Penanda dihapus' : 'Ayat ditandai');
       return { ...prev, bookmarks };
     });
   };
@@ -345,24 +346,24 @@ export default function App() {
 
   return (
     <div
-      className="min-h-screen paper-grid-bg text-[#1C2B25] transition-colors duration-300"
+      className="app-shell min-h-screen text-[#1C2B25] transition-colors duration-300"
       style={{ backgroundColor: activeTheme.bg }}
     >
-      <div className="lg:max-w-[1260px] lg:mx-auto lg:px-4 lg:py-3 lg:flex lg:items-start lg:gap-4">
+      <div className="lg:max-w-[1440px] lg:mx-auto lg:px-5 lg:py-4 lg:flex lg:items-start lg:gap-5">
         <Sidebar
           activePage={activePage}
           onNavigate={navigate}
           progress={progress}
           mobileOpen={mobileOpen}
           onOpenMobile={() => setMobileOpen(true)}
-          onCloseMobile={() => setMobileOpen(false)}
+          onCloseMobile={closeMobile}
           onOpenLogin={() => setShowLogin(true)}
           onSignOut={() => {
             setProgress((prev) => ({
               ...prev,
               user: { name: 'Tamu', email: '', provider: 'guest' },
             }));
-            showToast('Beralih ke mode tamu');
+            showToast('Anda telah keluar dari profil');
           }}
           onOpenChangelog={() => setShowChangelog(true)}
           onOpenComingSoon={(title) => setComingSoonTitle(title)}
@@ -371,8 +372,8 @@ export default function App() {
         />
 
         {/* Main Content Area */}
-        <main className="flex-1 min-w-0 min-h-screen">
-          <div className="px-3.5 sm:px-5 lg:px-0 py-3 lg:py-0 pb-10">
+        <main className="app-main flex-1 min-w-0 min-h-screen">
+          <div className="app-content px-4 sm:px-6 lg:px-0 pt-4 lg:pt-0 pb-10">
           {activePage === 'beranda' && (
             <HomeView
               prayerData={prayerData}
@@ -396,7 +397,7 @@ export default function App() {
                 setCustomGpsCity(detected);
                 const autoMethod = getDefaultMethodForCountry(detected.country);
                 updateSettings({ method: autoMethod });
-                showToast(`Lokasi GPS terdeteksi: ${detected.name}`);
+                showToast(`Lokasi ditemukan: ${detected.name}`);
               }}
               onChangeMethod={(method: PrayerMethod) => {
                 updateSettings({ method });
@@ -737,7 +738,7 @@ export default function App() {
               onOpenLogin={() => setShowLogin(true)}
               onResetAll={() => {
                 setProgress(resetAllProgress());
-                showToast('Seluruh progres lokal telah direset');
+                showToast('Riwayat belajar telah dihapus');
               }}
               onToast={showToast}
               onBack={() => navigate('beranda')}
@@ -783,7 +784,7 @@ export default function App() {
             ...prev,
             user: { name: 'Tamu', email: '', provider: 'guest' },
           }));
-          showToast('Beralih ke mode tamu');
+          showToast('Anda telah keluar dari profil');
         }}
       />
       <InstallGuideModal

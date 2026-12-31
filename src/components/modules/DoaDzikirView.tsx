@@ -785,7 +785,7 @@ export const DzikirView: React.FC<DzikirViewProps> = ({
     onUpdateDzikirState({ tasbihCount: 0 });
     setCelebrateBanner(false);
     setConfirmResetTasbihOpen(false);
-    onToast('Hitungan tasbih direset ke 0000');
+    onToast('Hitungan tasbih kembali ke nol');
   };
 
   const handleAddCustomPreset = (e: React.FormEvent) => {
@@ -890,7 +890,7 @@ export const DzikirView: React.FC<DzikirViewProps> = ({
                 </span>
 
                 <span className="badge-3d-new px-3 py-1 rounded-full text-[10px] font-extrabold tracking-wider uppercase whitespace-nowrap">
-                  TASBIH 3D
+                  TASBIH
                 </span>
               </div>
 
@@ -899,7 +899,7 @@ export const DzikirView: React.FC<DzikirViewProps> = ({
                   Tasbih Digital
                 </h2>
                 <p className="text-xs text-gray-500 mt-1.5 leading-relaxed">
-                  Counter wirid bebas (33x / 99x / 100x) dengan alat tasbih 3D, tambah dzikir sendiri, dan riwayat harian.
+                  Hitung dzikir sesuai target dan lihat riwayat harian.
                 </p>
               </div>
             </div>
@@ -1105,7 +1105,7 @@ export const DzikirView: React.FC<DzikirViewProps> = ({
           <div className="flex flex-col items-center pt-2 pb-1 space-y-4">
             <div className="relative select-none">
               {/* Outer 3D Shield Body */}
-              <div className="relative w-[240px] sm:w-[258px] rounded-[46px] rounded-b-[72px] p-5 pb-6 bg-gradient-to-b from-[#25745F] via-[#1C5C4B] to-[#134236] border-4 border-[#D4AF37] shadow-[0_10px_0_#0E352B,0_20px_30px_rgba(14,53,43,0.28),inset_0_2px_0_rgba(255,255,255,0.22)] flex flex-col items-center gap-4">
+              <div className="relative w-full max-w-[240px] sm:w-[258px] rounded-[46px] rounded-b-[72px] p-5 pb-6 bg-gradient-to-b from-[#25745F] via-[#1C5C4B] to-[#134236] border-4 border-[#D4AF37] shadow-[0_10px_0_#0E352B,0_20px_30px_rgba(14,53,43,0.28),inset_0_2px_0_rgba(255,255,255,0.22)] flex flex-col items-center gap-4">
                 {/* Gloss top strip */}
                 <div
                   aria-hidden="true"
@@ -1140,7 +1140,7 @@ export const DzikirView: React.FC<DzikirViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setConfirmResetTasbihOpen(true)}
-                    aria-label="Reset hitungan tasbih"
+                    aria-label="Ulang hitungan tasbih"
                     title="Ulang dari nol"
                     className="w-8 h-8 rounded-full bg-gradient-to-b from-[#F5D26A] to-[#C89615] border-2 border-[#9B7209] text-[#1F2937] shadow-[0_3px_0_#7D5A05] active:translate-y-[2px] active:shadow-[0_1px_0_#7D5A05] flex items-center justify-center transition-all cursor-pointer"
                   >
@@ -1204,7 +1204,7 @@ export const DzikirView: React.FC<DzikirViewProps> = ({
               onClick={handleConfirmResetTasbih}
               className="btn-3d-green flex-1 py-2.5 text-xs cursor-pointer"
             >
-              Ya, Reset
+              Ya, ulangi
             </button>
           </div>
         </ModalBase>
@@ -1386,7 +1386,7 @@ export const DzikirView: React.FC<DzikirViewProps> = ({
           className="btn-3d-cream px-3.5 py-2 text-xs inline-flex items-center gap-1.5 cursor-pointer"
         >
           <RotateCcw className="w-3.5 h-3.5" />
-          <span>Reset Hitungan</span>
+          <span>Ulang hitungan</span>
         </button>
       </div>
 
@@ -1548,7 +1548,7 @@ export const DzikirView: React.FC<DzikirViewProps> = ({
       <ModalBase
         open={confirmResetSessionOpen}
         onClose={() => setConfirmResetSessionOpen(false)}
-        title={`Reset Hitungan ${catMeta.title}?`}
+        title={`Ulang hitungan ${catMeta.title}?`}
         maxWidth="max-w-sm"
       >
         <p className="text-xs sm:text-sm text-[#43524B] leading-relaxed mb-5">
@@ -1568,7 +1568,7 @@ export const DzikirView: React.FC<DzikirViewProps> = ({
             onClick={() => handleResetCategorySession(catMeta.id, catMeta.title)}
             className="btn-3d-green flex-1 py-2.5 text-xs cursor-pointer"
           >
-            Ya, Reset
+            Ya, ulangi
           </button>
         </div>
       </ModalBase>

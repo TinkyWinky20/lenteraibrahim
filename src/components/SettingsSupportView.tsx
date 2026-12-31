@@ -225,7 +225,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <label className="flex items-center justify-between gap-3 pt-3 border-t border-[#E6DEC8] cursor-pointer">
           <div>
             <div className="text-sm font-semibold text-[#1C2B25]">Animasi Konfeti</div>
-            <div className="text-xs text-[#56655D]">Tampilkan konfeti emas pada popup hasil 3D.</div>
+            <div className="text-xs text-[#56655D]">Tampilkan animasi saat latihan selesai.</div>
           </div>
           <input
             type="checkbox"
@@ -243,7 +243,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <div className="space-y-1 flex-1">
             <h2 className="text-sm font-extrabold text-[#1C2B25]">Profil &amp; Penyimpanan Data</h2>
             <p className="text-xs text-[#56655D] leading-relaxed">
-              XP, level, penanda bacaan, riwayat dzikir, jadwal qadha, dan posisi panduan tersimpan otomatis dan aman langsung di perangkat ini.
+              Riwayat belajar, penanda bacaan, dzikir, dan qadha tersimpan di perangkat ini.
             </p>
           </div>
         </div>
@@ -257,23 +257,23 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       </section>
 
       {/* Reset Progress */}
-      <section className="rounded-2xl bg-rose-50/70 border border-rose-200 p-5 flex items-center justify-between gap-4">
+      <section className="rounded-2xl bg-rose-50/70 border border-rose-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-sm font-extrabold text-rose-800">Reset Progres Lokal</h2>
-          <p className="text-xs text-rose-700/85">Menghapus XP, level, bookmark, riwayat dzikir, dan jadwal qadha di perangkat ini.</p>
+          <h2 className="text-sm font-extrabold text-rose-800">Hapus riwayat belajar</h2>
+          <p className="text-xs text-rose-700/85">Menghapus poin, penanda bacaan, riwayat dzikir, dan jadwal qadha di perangkat ini.</p>
         </div>
         <button
           type="button"
           onClick={() => setConfirmReset(true)}
           className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shrink-0 cursor-pointer"
         >
-          <Trash2 className="w-3.5 h-3.5" /> Reset
+          <Trash2 className="w-3.5 h-3.5" /> Hapus
         </button>
       </section>
 
-      <ModalBase open={confirmReset} onClose={() => setConfirmReset(false)} title="Konfirmasi Reset Data" maxWidth="max-w-sm">
+      <ModalBase open={confirmReset} onClose={() => setConfirmReset(false)} title="Hapus riwayat belajar?" maxWidth="max-w-sm">
         <p className="text-sm text-[#43524B] leading-relaxed mb-5">
-          Semua progres lokal (XP, level, bookmark, riwayat dzikir, dan jadwal qadha) akan dikembalikan ke awal. Tindakan ini tidak dapat dibatalkan.
+          Poin, penanda bacaan, riwayat dzikir, dan jadwal qadha akan dihapus dari perangkat ini. Tindakan ini tidak dapat dibatalkan.
         </p>
         <div className="flex gap-2.5">
           <button
@@ -291,7 +291,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             }}
             className="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold cursor-pointer"
           >
-            Ya, Reset
+            Ya, hapus
           </button>
         </div>
       </ModalBase>
@@ -341,10 +341,9 @@ export const SupportView: React.FC<{ onToast: (msg: string) => void; onBack: () 
           <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Beranda
         </button>
         <div className="flex items-center gap-3 mt-1">
-          <CustomModuleIcon iconKey="support" alt="Support" className="w-11 h-11 rounded-2xl shadow-xs" />
+          <CustomModuleIcon iconKey="support" alt="Dukung Lentera Ibrahim" className="w-11 h-11 rounded-2xl shadow-xs" />
           <div>
             <h1 className="text-2xl font-extrabold text-[#1C2B25] tracking-tight leading-tight">Dukung Lentera Ibrahim</h1>
-            <p className="text-sm text-[#56655D]">Komitmen kami: Gratis Tanpa Iklan &amp; Langganan untuk seluruh umat.</p>
           </div>
         </div>
       </div>
@@ -355,10 +354,10 @@ export const SupportView: React.FC<{ onToast: (msg: string) => void; onBack: () 
           <ShieldCheck className="w-4 h-4" /> Gratis Tanpa Iklan &amp; Langganan
         </div>
         <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight">
-          Menjaga Ibadah Tetap Tenang Tanpa Gangguan Iklan
+          Teman ibadah tanpa iklan
         </h2>
         <p className="text-sm text-white/85 leading-relaxed">
-          Lentera Ibrahim dibangun untuk memudahkan membaca Al-Qur&apos;an, berdzikir, dan mempelajari ilmu Islam harian tanpa biaya berlangganan maupun pop-up iklan.
+          Baca Al-Qur&apos;an, berdzikir, dan belajar Islam setiap hari tanpa berlangganan.
         </p>
       </div>
 

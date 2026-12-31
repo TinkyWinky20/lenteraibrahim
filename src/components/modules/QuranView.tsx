@@ -92,8 +92,8 @@ export const QuranView: React.FC<QuranViewProps> = ({
       .then((data) => {
         if (!cancelled) setSurahs(data);
       })
-      .catch((err) => {
-        if (!cancelled) setListError(err instanceof Error ? err.message : 'Gagal memuat daftar surah.');
+      .catch(() => {
+        if (!cancelled) setListError('Daftar surah belum dapat dibuka. Periksa koneksi, lalu coba lagi.');
       })
       .finally(() => {
         if (!cancelled) setListLoading(false);
@@ -125,8 +125,8 @@ export const QuranView: React.FC<QuranViewProps> = ({
             : 0;
         setFocusIdx(lastMatch);
       })
-      .catch((err) => {
-        if (!cancelled) setDetailError(err instanceof Error ? err.message : 'Gagal memuat isi surah.');
+      .catch(() => {
+        if (!cancelled) setDetailError('Surah belum dapat dibuka. Periksa koneksi, lalu coba lagi.');
       })
       .finally(() => {
         if (!cancelled) setDetailLoading(false);
@@ -228,9 +228,9 @@ export const QuranView: React.FC<QuranViewProps> = ({
           <div className="flex items-center gap-3 mt-1">
             <CustomModuleIcon iconKey="quran" alt="Al-Qur'an" className="w-11 h-11 rounded-2xl shadow-xs" />
             <div>
-              <h1 className="text-2xl font-extrabold text-[#1C2B25] tracking-tight leading-tight">Al-Qur&apos;an Digital</h1>
+              <h1 className="text-xl sm:text-2xl font-bold text-[#1C2B25] tracking-tight leading-tight">Al-Qur&apos;an</h1>
               <p className="text-sm text-[#56655D]">
-                114 surah lengkap dari AlQuran.cloud ({progress.settings.language === 'ms' ? 'Terjemahan Melayu' : 'Terjemahan Indonesia'}) dengan audio Islamic Network CDN &amp; cache offline.
+                Baca 114 surah, dengarkan murottal, dan pahami terjemahannya.
               </p>
             </div>
           </div>
@@ -268,7 +268,8 @@ export const QuranView: React.FC<QuranViewProps> = ({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari nama surah, nomor (1–114), atau arti..."
+              placeholder="Cari nama atau nomor surah"
+              aria-label="Cari surah"
               className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#FCF9F2] border border-[#E6DEC8] text-sm focus:outline-none focus:ring-2 focus:ring-[#1B5E4B]"
             />
           </div>
@@ -290,7 +291,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
 
         {/* List Content */}
         {listLoading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          <div className="quran-surah-grid grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-3">
             {Array.from({ length: 9 }).map((_, i) => (
               <div key={i} className="h-24 rounded-2xl bg-[#FCF9F2] border border-[#E6DEC8] animate-pulse" />
             ))}
@@ -307,31 +308,37 @@ export const QuranView: React.FC<QuranViewProps> = ({
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          <div className="quran-surah-grid grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-3">
             {filteredSurahs.map((s) => (
               <button
                 key={s.nomor}
                 type="button"
                 onClick={() => setActiveSurahNum(s.nomor)}
-                className="group rounded-2xl bg-[#FCF9F2] border border-[#E6DEC8] hover:border-[#1B5E4B]/60 p-4 flex items-center justify-between gap-3 text-left transition-all hover:-translate-y-0.5 hover:shadow-sm cursor-pointer"
+                className="quran-surah-card group rounded-xl bg-[#FCF9F2] border border-[#E6DEC8] hover:border-[#1B5E4B]/60 px-3 py-3 sm:px-4 flex items-center justify-between gap-2.5 text-left transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1B5E4B]"
               >
-                <div className="flex items-center gap-3 min-w-0">
-                  <span className="w-10 h-10 rounded-xl bg-[#E3EFEA] group-hover:bg-[#1B5E4B] group-hover:text-white text-[#1B5E4B] font-extrabold text-xs tabular-nums flex items-center justify-center shrink-0 transition-colors">
+                <div className="flex flex-1 items-center gap-2.5 min-w-0">
+                  <span className="w-9 h-9 rounded-xl bg-[#E3EFEA] group-hover:bg-[#1B5E4B] group-hover:text-white text-[#1B5E4B] font-extrabold text-xs tabular-nums flex items-center justify-center shrink-0 transition-colors">
                     {s.nomor}
                   </span>
                   <div className="min-w-0">
-                    <div className="text-sm font-extrabold text-[#1C2B25] truncate">{s.namaLatin}</div>
-                    <div className="text-[11px] text-[#56655D] truncate">
+                    <div className="text-sm font-bold text-[#1C2B25] leading-snug break-words">{s.namaLatin}</div>
+                    <div className="text-xs text-[#56655D] leading-relaxed">
                       {s.arti} · {s.jumlahAyat} ayat
                     </div>
                     <div className="text-[10px] font-semibold text-[#7A877F]">{s.tempatTurun}</div>
                   </div>
                 </div>
-                <span className="font-arabic text-2xl text-[#1B5E4B] shrink-0">{s.nama}</span>
+                <span className="quran-surah-arabic font-arabic text-[1.35rem] sm:text-2xl text-[#1B5E4B] text-right">{s.nama}</span>
               </button>
             ))}
           </div>
         )}
+        {!listLoading && !listError && filteredSurahs.length === 0 && (
+          <p className="py-8 text-center text-sm text-[#56655D]">Surah tidak ditemukan. Coba nama atau nomor lain.</p>
+        )}
+        <p className="text-xs text-[#6E675C] leading-relaxed px-1">
+          Sumber bacaan: <a href="https://alquran.cloud/" target="_blank" rel="noopener noreferrer" className="underline">Al Quran Cloud</a>. Murottal: Mishary Rashid Alafasy (Islamic Network).
+        </p>
       </div>
     );
   }
@@ -342,7 +349,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
   return (
     <div className="space-y-4 pb-24">
       {/* Compact Sticky Reading Header */}
-      <div className="sticky top-14 lg:top-0 z-20 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-3 bg-[#F4EFE6]/95 backdrop-blur-md border-b border-[#E6DEC8] flex items-center justify-between gap-2">
+      <div className="sticky top-14 lg:top-0 z-20 -mx-4 sm:-mx-6 lg:mx-0 px-4 sm:px-6 lg:px-3 py-3 bg-[#F4EFE6]/95 backdrop-blur-md border-b border-[#E6DEC8] flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
           <button
             type="button"
@@ -399,7 +406,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
       {/* Loading / Error */}
       {detailLoading ? (
         <div className="rounded-3xl bg-[#FCF9F2] border border-[#E6DEC8] p-12 text-center text-sm font-medium text-[#56655D]">
-          Memuat ayat multi-edisi dari AlQuran.cloud...
+          Menyiapkan bacaan surah…
         </div>
       ) : detailError || !detail ? (
         <div className="rounded-3xl bg-rose-50 border border-rose-200 p-8 text-center space-y-3">
@@ -500,7 +507,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
                             })
                           }
                           className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-[#F4EFE6] text-[#1B5E4B] cursor-pointer"
-                          aria-label="Simpan bookmark"
+                          aria-label="Simpan penanda ayat"
                         >
                           {isBookmarked ? <BookmarkCheck className="w-4 h-4 fill-[#1B5E4B]" /> : <Bookmark className="w-4 h-4" />}
                         </button>
@@ -692,7 +699,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
 
       {/* Mushaf Bottom Quick Action Panel */}
       {prefs.readMode === 'mushaf' && selectedMushafAyah && (
-        <div className="fixed bottom-4 left-4 right-4 lg:left-1/2 lg:right-auto lg:-translate-x-1/2 lg:w-[min(940px,calc(100vw-320px))] z-30 rounded-2xl bg-[#FCF9F2] border-2 border-[#1B5E4B] shadow-2xl p-4 space-y-2.5 animate-popup-spring">
+        <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 right-4 lg:left-1/2 lg:right-auto lg:-translate-x-1/2 lg:w-[min(940px,calc(100vw-320px))] z-30 rounded-2xl bg-[#FCF9F2] border-2 border-[#1B5E4B] shadow-2xl p-4 space-y-2.5 animate-popup-spring">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <div className="text-xs font-extrabold text-[#1B5E4B]">
@@ -756,10 +763,10 @@ export const QuranView: React.FC<QuranViewProps> = ({
           onClick={() => setShowSettings(false)}
         >
           <div
-            className="w-full max-w-md rounded-3xl bg-[#FCF9F2] border border-[#E6DEC8] shadow-2xl overflow-hidden animate-popup-spring"
+            className="w-full max-w-md max-h-[90dvh] flex flex-col rounded-2xl bg-[#FCF9F2] border border-[#E6DEC8] shadow-xl overflow-hidden animate-popup-spring"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-5 py-4 border-b border-[#E6DEC8] flex items-center justify-between">
+            <div className="shrink-0 px-4 sm:px-5 py-4 border-b border-[#E6DEC8] flex items-center justify-between">
               <h3 className="text-base font-extrabold text-[#1C2B25]">Pengaturan Bacaan</h3>
               <button
                 type="button"
@@ -771,14 +778,14 @@ export const QuranView: React.FC<QuranViewProps> = ({
               </button>
             </div>
 
-            <div className="p-5 space-y-5">
+            <div className="p-4 sm:p-5 space-y-5 overflow-y-auto custom-scroll">
               {/* Jenis Mushaf */}
               <div className="space-y-2">
-                <div className="text-xs font-bold text-[#56655D]">Jenis Mushaf (AlQuran.cloud)</div>
+                <div className="text-xs font-bold text-[#56655D]">Jenis mushaf</div>
                 <div className="grid grid-cols-2 gap-2">
                   {([
-                    { id: 'utsmani', label: 'Utsmani (quran-uthmani)' },
-                    { id: 'kemenag', label: 'Sederhana (quran-simple)' },
+                    { id: 'utsmani', label: 'Utsmani' },
+                    { id: 'kemenag', label: 'Sederhana' },
                   ] as const).map((opt) => (
                     <button
                       key={opt.id}
@@ -860,8 +867,8 @@ export const QuranView: React.FC<QuranViewProps> = ({
               <div className="space-y-3 pt-2 border-t border-[#E6DEC8]">
                 {[
                   { key: 'showTajwid' as const, label: 'Pewarnaan Tajwid', desc: 'Sorot Ghunnah, Qalqalah, Mad & Nun Sukun' },
-                  { key: 'showLatin' as const, label: 'Bacaan Latin', desc: 'Tampilkan transliterasi ayat' },
-                  { key: 'showTranslation' as const, label: 'Terjemahan Indonesia', desc: 'Tampilkan arti Bahasa Indonesia' },
+                  { key: 'showLatin' as const, label: 'Bacaan Latin', desc: 'Tampilkan bacaan dengan huruf Latin' },
+                  { key: 'showTranslation' as const, label: 'Terjemahan', desc: 'Tampilkan arti ayat' },
                 ].map((t) => (
                   <label key={t.key} className="flex items-center justify-between gap-3 cursor-pointer">
                     <div>

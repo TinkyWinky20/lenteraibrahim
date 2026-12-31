@@ -86,7 +86,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ progress, onNavigate, 
           </div>
           <div>
             <div className="text-xs text-[#FDE68A] font-semibold">
-              {progress.user.name} · {progress.user.provider === 'guest' ? 'Mode Tamu Lokal' : 'Tersinkron Cloud'}
+              {progress.user.name} · {progress.user.name === 'Tamu' ? 'Tamu' : 'Profil perangkat ini'}
             </div>
             <h2 className="text-xl sm:text-2xl font-extrabold mt-0.5">{tier.title}</h2>
             <p className="text-xs text-white/80 mt-0.5">{tier.description}</p>

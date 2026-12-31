@@ -168,7 +168,7 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
       <button
         type="button"
         onClick={onOpenCalendar}
-        className="w-full h-7 px-2.5 rounded-lg bg-black/15 hover:bg-black/22 border border-white/12 flex items-center justify-between gap-2 text-[11px] font-medium text-white transition-colors cursor-pointer"
+        className="w-full h-9 lg:h-7 px-2.5 rounded-lg bg-black/15 hover:bg-black/22 border border-white/12 flex items-center justify-between gap-2 text-[11px] font-medium text-white transition-colors cursor-pointer"
       >
         <span className="inline-flex items-center gap-1.5 min-w-0 truncate">
           <Calendar className="w-3 h-3 text-[#FCD34D] shrink-0" />
@@ -180,7 +180,7 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
       <button
         type="button"
         onClick={() => setShowMethodModal(true)}
-        className="w-full h-7 px-2.5 rounded-lg bg-black/15 hover:bg-black/22 border border-white/12 flex items-center justify-between gap-2 text-[11px] font-medium text-white transition-colors cursor-pointer"
+        className="w-full h-9 lg:h-7 px-2.5 rounded-lg bg-black/15 hover:bg-black/22 border border-white/12 flex items-center justify-between gap-2 text-[11px] font-medium text-white transition-colors cursor-pointer"
       >
         <span className="inline-flex items-center gap-1.5 min-w-0 truncate">
           <SlidersHorizontal className="w-3 h-3 text-[#FCD34D] shrink-0" />
@@ -193,7 +193,7 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
         <button
           type="button"
           onClick={() => setShowLocationModal(true)}
-          className="flex-1 min-w-0 h-7 px-2.5 rounded-lg bg-black/15 hover:bg-black/22 border border-white/12 flex items-center justify-between gap-1.5 text-[11px] font-medium text-white transition-colors cursor-pointer"
+          className="flex-1 min-w-0 h-9 lg:h-7 px-2.5 rounded-lg bg-black/15 hover:bg-black/22 border border-white/12 flex items-center justify-between gap-1.5 text-[11px] font-medium text-white transition-colors cursor-pointer"
         >
           <span className="inline-flex items-center gap-1.5 min-w-0 truncate">
             <MapPin className="w-3 h-3 text-[#FCD34D] shrink-0" />
@@ -207,9 +207,9 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
             type="button"
             onClick={handleAutoDetectGps}
             disabled={detectingGps}
-            title="Deteksi lokasi otomatis via GPS"
-            aria-label="Deteksi lokasi GPS"
-            className="shrink-0 h-7 w-7 rounded-lg bg-black/15 hover:bg-black/25 border border-white/12 text-[#FCD34D] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-60"
+            title="Gunakan lokasi saat ini"
+            aria-label="Gunakan lokasi saat ini"
+            className="shrink-0 h-9 w-9 lg:h-7 lg:w-7 rounded-lg bg-black/15 hover:bg-black/25 border border-white/12 text-[#FCD34D] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-60"
           >
             <LocateFixed className={`w-3 h-3 ${detectingGps ? 'animate-pulse' : ''}`} />
           </button>
@@ -249,7 +249,7 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
 
   return (
     <section
-      aria-label="Jadwal Sholat Real-Time"
+      aria-label="Jadwal sholat hari ini"
       className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#1F6352] via-[#246E5B] to-[#1F6352] text-white shadow-[0_6px_20px_rgba(27,94,75,0.16)]"
     >
       {/* Subtle geometric Islamic star linework (opacity-10) on left & right */}
@@ -343,7 +343,7 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
       </div>
 
       {/* ==================== MOBILE LAYOUT (STACKED 2-TIER + 6-COL SINGLE ROW) ==================== */}
-      <div className="relative z-10 lg:hidden p-4 space-y-3.5">
+      <div className="prayer-mobile relative z-10 lg:hidden p-3.5 sm:p-4 space-y-3.5">
         {/* Greeting bar */}
         {greetingPill}
 
@@ -374,7 +374,7 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
         </div>
 
         {/* Bottom full single row: 6 columns */}
-        <div className="grid grid-cols-6 gap-1 text-center pt-0.5">
+        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center pt-0.5">
           {PRAYER_ORDER.map((item) => {
             const isNext = nextPrayer.key === item.key;
             const Icon = PRAYER_ICONS[item.key] ?? Sun;
@@ -410,7 +410,7 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
         >
           <span className="inline-flex items-center gap-1.5">
             <AlertTriangle className="w-3.5 h-3.5 text-[#FCD34D] shrink-0" />
-            <span>Jadwal perkiraan, gagal terhubung</span>
+            <span>Jadwal sementara; periksa kembali sebelum sholat.</span>
           </span>
           {onRetryPrayer && (
             <button
