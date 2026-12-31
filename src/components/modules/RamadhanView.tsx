@@ -16,10 +16,10 @@ import {
   Share2,
   Trash2,
 } from 'lucide-react';
-import { BRAND_LOGO_PATH } from '../../data/constants';
+import { BRAND_LOGO_PATH, getPrayerMethodMeta } from '../../data/constants';
 import { generateImsakiyahPosterCanvas } from '../../services/imsakiyahPoster';
 import { fetchMonthlyImsakiyah } from '../../services/prayerApi';
-import type { CityInfo, PrayerTimesData, UserProgress } from '../../types';
+import type { CityInfo, PrayerTimesData, PrayerMethod, UserProgress } from '../../types';
 
 type RamadhanPage = 'hub' | 'qadha' | 'imsakiyah' | 'khatam' | 'zakat' | 'panduan';
 type GuideTab = 'puasa' | 'tarawih' | 'sepuluh-malam';
@@ -27,6 +27,7 @@ type GuideTab = 'puasa' | 'tarawih' | 'sepuluh-malam';
 export interface RamadhanViewProps {
   prayerData: PrayerTimesData;
   city: CityInfo;
+  method: PrayerMethod;
   progress: UserProgress;
   onToggleKhatamJuz: (juz: number) => void;
   onChangeKhatamMultiplier: (mult: 1 | 2 | 3) => void;
@@ -263,26 +264,6 @@ interface Imsakiyah30Row {
   isya: string;
 }
 
-function buildFallback30Days(base: PrayerTimesData): Imsakiyah30Row[] {
-  const rows: Imsakiyah30Row[] = [];
-  for (let i = 0; i < 30; i++) {
-    const dt = new Date(2027, 1, 8 + i);
-    const drift = Math.round(Math.sin((i / 30) * Math.PI) * 3);
-    const subuh = addMinutesStr(base.Fajr, 2 - Math.floor(i / 10));
-    const imsak = addMinutesStr(subuh, -10);
-    rows.push({
-      hari: i + 1,
-      tanggal: formatDateId(dt),
-      imsak,
-      subuh,
-      dzuhur: addMinutesStr(base.Dhuhr, 2 + drift),
-      ashar: addMinutesStr(base.Asr, 2 - drift),
-      buka: addMinutesStr(base.Maghrib, 2 + Math.floor(i / 12)),
-      isya: addMinutesStr(base.Isha, 2 + Math.floor(i / 10)),
-    });
-  }
-  return rows;
-}
 
 function computeCountdown(now: Date): { days: number; hours: number; minutes: number } {
   const diffMs = Math.max(0, RAMADHAN_START_1448.getTime() - now.getTime());
@@ -302,6 +283,7 @@ function copyToClipboard(text: string): void {
 export const RamadhanView: React.FC<RamadhanViewProps> = ({
   prayerData,
   city,
+  method,
   progress,
   onToggleKhatamJuz,
   onChangeKhatamMultiplier,
@@ -327,9 +309,7 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
   const [qadhaError, setQadhaError] = useState<string | null>(null);
 
   // Imsakiyah 30 Hari state
-  const [imsakiyahRows, setImsakiyahRows] = useState<Imsakiyah30Row[]>(() =>
-    buildFallback30Days(prayerData)
-  );
+  const [imsakiyahRows, setImsakiyahRows] = useState<Imsakiyah30Row[]>([]);
   const [imsakiyahLoading, setImsakiyahLoading] = useState(false);
   const [exportingAction, setExportingAction] = useState<'download' | 'share' | null>(null);
 
@@ -356,11 +336,12 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
   useEffect(() => {
     if (page !== 'imsakiyah') return;
     let cancelled = false;
+    setImsakiyahRows([]);
     setImsakiyahLoading(true);
 
     Promise.all([
-      fetchMonthlyImsakiyah(city, 'kemenag', 2, 2027),
-      fetchMonthlyImsakiyah(city, 'kemenag', 3, 2027),
+      fetchMonthlyImsakiyah(city, method, 2, 2027),
+      fetchMonthlyImsakiyah(city, method, 3, 2027),
     ])
       .then(([febRows, marRows]) => {
         if (cancelled) return;
@@ -370,18 +351,17 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
 
         const pushRow = (r: (typeof febRows)[number], dayIdx: number) => {
           const dt = new Date(2027, 1, 8 + dayIdx);
-          // Apply +2m Kemenag RI ihtiyat safety margin cleanly
-          const subuh = addMinutesStr(r.fajr, 2);
-          const imsak = addMinutesStr(subuh, -10);
+          const subuh = r.fajr;
+          const imsak = r.imsak;
           combined.push({
             hari: dayIdx + 1,
             tanggal: formatDateId(dt),
             imsak,
             subuh,
-            dzuhur: addMinutesStr(r.dhuhr, 2),
-            ashar: addMinutesStr(r.asr, 2),
-            buka: addMinutesStr(r.maghrib, 2),
-            isya: addMinutesStr(r.isha, 2),
+            dzuhur: r.dhuhr,
+            ashar: r.asr,
+            buka: r.maghrib,
+            isya: r.isha,
           });
         };
 
@@ -391,13 +371,13 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
         if (combined.length >= 29) {
           setImsakiyahRows(combined.slice(0, 30));
         } else {
-          setImsakiyahRows(buildFallback30Days(prayerData));
+          setImsakiyahRows([]);
         }
         setImsakiyahLoading(false);
       })
       .catch(() => {
         if (!cancelled) {
-          setImsakiyahRows(buildFallback30Days(prayerData));
+          setImsakiyahRows([]);
           setImsakiyahLoading(false);
         }
       });
@@ -405,7 +385,7 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [page, city, prayerData]);
+  }, [page, city, method]);
 
   const tracker = progress.ramadhanTracker ?? {
     activeDay: 1,
@@ -745,10 +725,10 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
         ? 'WITA / Waktu Setempat'
         : city.timezone?.includes('Jayapura')
         ? 'WIT / Waktu Setempat'
-        : 'WIB / Waktu Setempat';
+        : city.country === "Indonesia" ? "WIB / Waktu Setempat" : "Waktu setempat";
 
     const buildPosterCanvas = async (): Promise<HTMLCanvasElement> => {
-      return generateImsakiyahPosterCanvas(city.name, imsakiyahRows, tzLabel);
+      return generateImsakiyahPosterCanvas(city.name, imsakiyahRows, tzLabel, getPrayerMethodMeta(method).label);
     };
 
     const triggerDownload = (canvas: HTMLCanvasElement) => {
@@ -828,7 +808,7 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
             <button
               type="button"
               onClick={handleSavePoster}
-              disabled={exportingAction !== null || (imsakiyahLoading && imsakiyahRows.length === 0)}
+              disabled={exportingAction !== null || (imsakiyahLoading || imsakiyahRows.length === 0)}
               className="btn-3d-gold px-4 py-2 text-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {exportingAction === 'download' ? (
@@ -845,7 +825,7 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
             <button
               type="button"
               onClick={handleSharePoster}
-              disabled={exportingAction !== null || (imsakiyahLoading && imsakiyahRows.length === 0)}
+              disabled={exportingAction !== null || (imsakiyahLoading || imsakiyahRows.length === 0)}
               className="btn-3d-cream px-3.5 py-2 text-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {exportingAction === 'share' ? (
@@ -900,7 +880,7 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
                   color: '#FDE68A',
                 }}
               >
-                Kemenag RI (+2m)
+                {getPrayerMethodMeta(method).label}
               </span>
               <span className="text-[11px] font-medium" style={{ color: 'rgba(255,255,255,0.85)' }}>
                 {tzLabel}
@@ -935,6 +915,8 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
                       Memuat jadwal Imsakiyah...
                     </td>
                   </tr>
+                ) : imsakiyahRows.length === 0 ? (
+                  <tr><td colSpan={8} className="px-4 py-10 text-center text-[#56655D]">{city.id === "unconfirmed" ? "Pilih lokasi jadwal sholat di Beranda terlebih dahulu." : "Jadwal belum tersedia. Periksa koneksi dan coba buka kembali."}</td></tr>
                 ) : (
                   imsakiyahRows.map((row, idx) => (
                     <tr
@@ -1523,7 +1505,7 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
             <MoonStar className="w-3.5 h-3.5" /> Menuju Ramadhan 1448 H
           </span>
           <span className="text-[11px] font-medium text-white/80">
-            Hari ini: {prayerData.hijriDay} {prayerData.hijriMonthName} {prayerData.hijriYear} H (Kemenag RI)
+            Hari ini: {prayerData.hijriDay} {prayerData.hijriMonthName} {prayerData.hijriYear} H
           </span>
         </div>
 

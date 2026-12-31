@@ -14,7 +14,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { CITIES, PRAYER_METHODS } from '../data/constants';
-import type { PastelTheme, PrayerMethod, UiLanguage, UserProgress, UserSettings } from '../types';
+import type { CityInfo, PastelTheme, PrayerMethod, UiLanguage, UserProgress, UserSettings } from '../types';
 import { ModalBase } from './AppModals';
 
 export const PASTEL_THEMES: { id: PastelTheme; label: string; bg: string; swatch: string; border: string }[] = [
@@ -27,6 +27,12 @@ export const PASTEL_THEMES: { id: PastelTheme; label: string; bg: string; swatch
 interface SettingsViewProps {
   progress: UserProgress;
   onUpdateSettings: (patch: Partial<UserSettings>) => void;
+  activeCity: CityInfo;
+  activeMethod: PrayerMethod;
+  onSelectCity: (cityId: string) => void;
+  onRequestGps: () => Promise<boolean>;
+  detectingGps: boolean;
+  gpsStatus: string | null;
   onOpenLogin: () => void;
   onResetAll: () => void;
   onToast: (msg: string) => void;
@@ -36,6 +42,7 @@ interface SettingsViewProps {
 export const SettingsView: React.FC<SettingsViewProps> = ({
   progress,
   onUpdateSettings,
+  activeCity, activeMethod, onSelectCity, onRequestGps, detectingGps, gpsStatus,
   onOpenLogin,
   onResetAll,
   onToast,
@@ -45,13 +52,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const { settings } = progress;
 
   const handleLanguageChange = (lang: UiLanguage) => {
-    const autoMethod: PrayerMethod = lang === 'ms' ? 'jakim' : 'kemenag';
-    onUpdateSettings({ language: lang, method: autoMethod });
-    onToast(
-      lang === 'ms'
-        ? 'Bahasa Melayu aktif · Metode sholat otomatis JAKIM'
-        : 'Bahasa Indonesia aktif · Metode sholat otomatis Kemenag RI'
-    );
+    onUpdateSettings({ language: lang });
+    onToast(lang === 'ms' ? 'Bahasa Melayu aktif' : 'Bahasa Indonesia aktif');
   };
 
   return (
@@ -110,31 +112,29 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <div>
             <label className="block text-xs font-semibold text-[#56655D] mb-1">Kota</label>
             <select
-              value={settings.cityId}
-              onChange={(e) => {
-                const picked = CITIES.find((c) => c.id === e.target.value);
-                const autoMethod: PrayerMethod =
-                  picked && (picked.country === 'Malaysia' || picked.country === 'Singapura')
-                    ? 'jakim'
-                    : 'kemenag';
-                onUpdateSettings({ cityId: e.target.value, method: autoMethod });
-              }}
+              value={settings.locationMode === 'auto' ? 'auto' : settings.cityId}
+              onChange={(e) => e.target.value === 'auto' ? void onRequestGps() : onSelectCity(e.target.value)}
               className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#E6DEC8] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#1B5E4B]"
             >
+              <option value="auto">Lokasi otomatis (GPS)</option>
               {CITIES.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name} ({c.country})
                 </option>
               ))}
             </select>
+            <button type="button" className="mt-2 text-xs font-bold text-[#1B5E4B] underline" disabled={detectingGps} onClick={() => void onRequestGps()}>{detectingGps ? 'Mendeteksi lokasi…' : 'Gunakan lokasi perangkat'}</button>
+            <p className="text-xs text-[#56655D] mt-1">{activeCity.id === 'unconfirmed' ? 'Lokasi belum dipilih' : activeCity.name + ' · ' + activeCity.country}</p>
+            {gpsStatus && <p role="status" className="text-xs text-[#8A4720] mt-1">{gpsStatus}</p>}
           </div>
           <div>
             <label className="block text-xs font-semibold text-[#56655D] mb-1">Metode Perhitungan</label>
             <select
-              value={settings.method}
-              onChange={(e) => onUpdateSettings({ method: e.target.value as PrayerMethod })}
+              value={settings.methodAuto === false ? activeMethod : "auto"}
+              onChange={(e) => onUpdateSettings(e.target.value === "auto" ? { methodAuto: true } : { method: e.target.value as PrayerMethod, methodAuto: false })}
               className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#E6DEC8] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#1B5E4B]"
             >
+              <option value="auto">Otomatis sesuai lokasi ({PRAYER_METHODS.find(pm => pm.id === activeMethod)?.shortLabel})</option>
               {PRAYER_METHODS.map((pm) => (
                 <option key={pm.id} value={pm.id}>
                   {pm.label}

@@ -34,11 +34,12 @@ export const PRAYER_METHODS: PrayerMethodMeta[] = [
   },
   {
     id: 'jakim',
-    label: 'JAKIM / MUIS',
-    shortLabel: 'JAKIM / MUIS',
-    desc: 'Malaysia & Singapura • Subuh 20°, Isya 18°',
+    label: 'JAKIM Malaysia',
+    shortLabel: 'JAKIM Malaysia',
+    desc: 'Malaysia • Subuh 20°, Isya 18°',
     aladhanCode: 17,
   },
+  { id: 'muis', label: 'MUIS Singapura', shortLabel: 'MUIS', desc: 'Singapura', aladhanCode: 11 },
   {
     id: 'diyanet',
     label: 'Diyanet',

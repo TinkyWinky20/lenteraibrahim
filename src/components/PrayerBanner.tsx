@@ -17,7 +17,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { getPrayerMethodMeta } from '../data/constants';
-import { PRAYER_ORDER, reverseGeocodeCity } from '../services/prayerApi';
+import { PRAYER_ORDER, getZonedClock } from '../services/prayerApi';
 import type { CityInfo, PrayerMethod, PrayerTimesData, UserAccount } from '../types';
 import { PrayerLocationModal, PrayerMethodModal } from './AppModals';
 
@@ -28,7 +28,9 @@ interface PrayerBannerProps {
   user: UserAccount;
   loading: boolean;
   onChangeCity: (cityId: string) => void;
-  onDetectGpsCity?: (detected: CityInfo) => void;
+  onRequestGps: () => Promise<boolean>;
+  gpsStatus: string | null;
+  detectingGps: boolean;
   onChangeMethod: (method: PrayerMethod) => void;
   onRetryPrayer?: () => void;
   onOpenCalendar: () => void;
@@ -45,9 +47,8 @@ function getGreeting(hour: number): string {
 
 function getFriendlyNextPrayer(
   timings: PrayerTimesData,
-  now: Date
+  currentSec: number
 ): { key: string; label: string; time: string; relativeText: string } {
-  const currentSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
   const candidates = PRAYER_ORDER.filter((p) => p.key !== 'Sunrise');
 
   let chosen = { key: 'Fajr', label: 'Subuh', time: timings.Fajr, diffSec: 0 };
@@ -97,7 +98,9 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
   user,
   loading,
   onChangeCity,
-  onDetectGpsCity,
+  onRequestGps,
+  gpsStatus,
+  detectingGps,
   onChangeMethod,
   onRetryPrayer,
   onOpenCalendar,
@@ -105,57 +108,23 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
   onOpenProfile,
 }) => {
   const [now, setNow] = useState(() => new Date());
-  const [detectingGps, setDetectingGps] = useState(false);
   const [showMethodModal, setShowMethodModal] = useState(false);
   const [showLocationModal, setShowLocationModal] = useState(false);
   const methodMeta = getPrayerMethodMeta(method);
-
-  const handleAutoDetectGps = () => {
-    if (!navigator.geolocation || !onDetectGpsCity) return;
-    setDetectingGps(true);
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        const lat = pos.coords.latitude;
-        const lng = pos.coords.longitude;
-        const geo = await reverseGeocodeCity(lat, lng);
-        setDetectingGps(false);
-        onDetectGpsCity({
-          id: `gps-${geo.cityName.toLowerCase().replace(/\s+/g, '-')}`,
-          name: geo.cityName,
-          region: 'Terdeteksi GPS',
-          country: geo.countryName,
-          countryCode:
-            geo.countryName === 'Singapura'
-              ? 'SG'
-              : geo.countryName === 'Malaysia'
-              ? 'MY'
-              : 'ID',
-          lat,
-          lng,
-          timezone:
-            geo.countryName === 'Singapura'
-              ? 'Asia/Singapore'
-              : geo.countryName === 'Malaysia'
-              ? 'Asia/Kuala_Lumpur'
-              : 'Asia/Jakarta',
-        });
-      },
-      () => {
-        setDetectingGps(false);
-      }
-    );
-  };
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(new Date()), 1000);
     return () => window.clearInterval(id);
   }, []);
 
-  const nextPrayer = getFriendlyNextPrayer(prayerData, now);
-  const greeting = getGreeting(now.getHours());
-  const hh = String(now.getHours()).padStart(2, '0');
-  const mm = String(now.getMinutes()).padStart(2, '0');
+  const clock = getZonedClock(now, city.timezone);
+  const hasSchedule = city.id !== 'unconfirmed' && !loading && !prayerData.isFallback;
+  const nextPrayer = hasSchedule ? getFriendlyNextPrayer(prayerData, clock.hour * 3600 + clock.minute * 60 + clock.second) : { key: '', label: '', time: '', relativeText: loading ? 'Memuat jadwal…' : 'Jadwal belum tersedia' };
+  const greeting = getGreeting(clock.hour);
+  const hh = String(clock.hour).padStart(2, '0');
+  const mm = String(clock.minute).padStart(2, '0');
   const gregorianDate = now.toLocaleDateString('id-ID', {
+    timeZone: city.timezone,
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -168,7 +137,7 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
       <button
         type="button"
         onClick={onOpenCalendar}
-        className="w-full h-9 lg:h-7 px-2.5 rounded-lg bg-black/15 hover:bg-black/22 border border-white/12 flex items-center justify-between gap-2 text-[11px] font-medium text-white transition-colors cursor-pointer"
+        className="prayer-selector w-full h-9 lg:h-7 px-2.5 rounded-lg bg-black/15 hover:bg-black/22 border border-white/12 flex items-center justify-between gap-2 text-[11px] font-medium text-white transition-colors cursor-pointer"
       >
         <span className="inline-flex items-center gap-1.5 min-w-0 truncate">
           <Calendar className="w-3 h-3 text-[#FCD34D] shrink-0" />
@@ -180,11 +149,11 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
       <button
         type="button"
         onClick={() => setShowMethodModal(true)}
-        className="w-full h-9 lg:h-7 px-2.5 rounded-lg bg-black/15 hover:bg-black/22 border border-white/12 flex items-center justify-between gap-2 text-[11px] font-medium text-white transition-colors cursor-pointer"
+        className="prayer-selector w-full h-9 lg:h-7 px-2.5 rounded-lg bg-black/15 hover:bg-black/22 border border-white/12 flex items-center justify-between gap-2 text-[11px] font-medium text-white transition-colors cursor-pointer"
       >
         <span className="inline-flex items-center gap-1.5 min-w-0 truncate">
           <SlidersHorizontal className="w-3 h-3 text-[#FCD34D] shrink-0" />
-          <span className="truncate">{methodMeta.label}</span>
+          <span className="truncate">{city.id === "unconfirmed" ? "Metode otomatis" : methodMeta.label}</span>
         </span>
         <ChevronDown className="w-3 h-3 text-white/60 shrink-0" />
       </button>
@@ -193,52 +162,28 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
         <button
           type="button"
           onClick={() => setShowLocationModal(true)}
-          className="flex-1 min-w-0 h-9 lg:h-7 px-2.5 rounded-lg bg-black/15 hover:bg-black/22 border border-white/12 flex items-center justify-between gap-1.5 text-[11px] font-medium text-white transition-colors cursor-pointer"
+          className="prayer-selector flex-1 min-w-0 h-9 lg:h-7 px-2.5 rounded-lg bg-black/15 hover:bg-black/22 border border-white/12 flex items-center justify-between gap-1.5 text-[11px] font-medium text-white transition-colors cursor-pointer"
         >
           <span className="inline-flex items-center gap-1.5 min-w-0 truncate">
             <MapPin className="w-3 h-3 text-[#FCD34D] shrink-0" />
-            <span className="truncate">{city.name}</span>
+            <span className="truncate">{detectingGps ? "Mencari lokasi…" : city.name}</span>
           </span>
           <ChevronDown className="w-3 h-3 text-white/60 shrink-0" />
         </button>
 
-        {onDetectGpsCity && (
+        {onRequestGps && (
           <button
             type="button"
-            onClick={handleAutoDetectGps}
+            onClick={() => void onRequestGps()}
             disabled={detectingGps}
             title="Gunakan lokasi saat ini"
             aria-label="Gunakan lokasi saat ini"
-            className="shrink-0 h-9 w-9 lg:h-7 lg:w-7 rounded-lg bg-black/15 hover:bg-black/25 border border-white/12 text-[#FCD34D] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-60"
+            className="hidden lg:flex shrink-0 h-9 w-9 lg:h-7 lg:w-7 rounded-lg bg-black/15 hover:bg-black/25 border border-white/12 text-[#FCD34D] items-center justify-center transition-colors cursor-pointer disabled:opacity-60"
           >
             <LocateFixed className={`w-3 h-3 ${detectingGps ? 'animate-pulse' : ''}`} />
           </button>
         )}
       </div>
-    </div>
-  );
-
-  const renderMobileSelectors = () => (
-    <div className="flex items-stretch gap-1.5">
-      <button type="button" onClick={onOpenCalendar} aria-label="Buka kalender Hijriyah"
-        className="min-w-0 flex-1 rounded-lg border border-white/15 bg-black/15 px-1 py-2 text-[11px] font-semibold">
-        Kalender
-      </button>
-      <button type="button" onClick={() => setShowMethodModal(true)} aria-label={`Metode jadwal sholat: ${methodMeta.label}`}
-        className="min-w-0 flex-1 rounded-lg border border-white/15 bg-black/15 px-1 py-2 text-[11px] font-semibold">
-        Metode
-      </button>
-      <button type="button" onClick={() => setShowLocationModal(true)} aria-label={`Ganti lokasi: ${city.name}`}
-        className="min-w-0 flex-1 rounded-lg border border-white/15 bg-black/15 px-1 py-2 text-[11px] font-semibold">
-        Lokasi
-      </button>
-      {onDetectGpsCity && (
-        <button type="button" onClick={handleAutoDetectGps} disabled={detectingGps}
-          title="Gunakan lokasi saat ini" aria-label="Gunakan lokasi saat ini"
-          className="w-9 shrink-0 rounded-lg border border-white/15 bg-black/15 text-[#FCD34D] flex items-center justify-center disabled:opacity-60">
-          <LocateFixed className={`w-4 h-4 ${detectingGps ? 'animate-pulse' : ''}`} />
-        </button>
-      )}
     </div>
   );
 
@@ -358,7 +303,7 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
                     isNext ? 'text-[#FCD34D]' : 'text-white'
                   }`}
                 >
-                  {loading ? '--:--' : prayerData[item.key]}
+                  {hasSchedule ? prayerData[item.key] : '--:--'}
                 </span>
               </div>
             );
@@ -367,18 +312,18 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
       </div>
 
       {/* ==================== MOBILE LAYOUT (STACKED 2-TIER + 6-COL SINGLE ROW) ==================== */}
-      <div className="prayer-mobile relative z-10 lg:hidden p-3.5 sm:p-4 space-y-3">
+      <div className="prayer-mobile relative z-10 lg:hidden p-3.5 sm:p-5 space-y-3.5">
         {/* Greeting bar */}
         {renderGreetingPill(true)}
 
         {/* Top 2 columns: Clock Left, 3 Stacked Selectors Right */}
         <div className="grid grid-cols-12 gap-2.5 items-center">
           <div className="col-span-6 space-y-0.5 min-w-0">
-            <div className="text-xs font-semibold text-[#FCD34D] leading-tight">
+            <div className="text-[11px] font-semibold text-[#FCD34D] leading-snug">
               {prayerData.hijriDay} {prayerData.hijriMonthName} {prayerData.hijriYear} H
             </div>
-            <div className="text-[11px] text-white/80 leading-tight">{gregorianDate}</div>
-            <div className="text-[2rem] sm:text-4xl font-extrabold tracking-tight tabular-nums leading-tight pt-0.5">
+            <div className="text-[10.5px] text-white/80 leading-snug">{gregorianDate}</div>
+            <div className="text-[2.1rem] sm:text-4xl font-extrabold tracking-tight tabular-nums leading-tight pt-0.5">
               {hh}:{mm}
             </div>
             <div className="text-[11px] font-semibold leading-snug">
@@ -387,25 +332,25 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
             </div>
           </div>
 
-          <div className="col-span-6 min-w-0 border-l border-white/15 pl-3 space-y-1">
-            <div className="flex items-start gap-1.5 text-xs font-bold text-white leading-snug">
-              <MapPin className="w-3.5 h-3.5 text-[#FCD34D] shrink-0 mt-0.5" aria-hidden="true" />
-              <span className="min-w-0 break-words">{city.name}</span>
-            </div>
-            <div className="text-[11px] text-white/80 leading-snug break-words">{methodMeta.label}</div>
-          </div>
+          <div className="col-span-6 min-w-0">{renderSelectors()}</div>
         </div>
-        {renderMobileSelectors()}
 
-        {/* Readable prayer times, with the next prayer highlighted. */}
-        <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5 text-center pt-2 border-t border-white/15">
+        {/* Horizontal divider with centered ◇ diamond */}
+        <div className="flex items-center gap-2">
+          <div className="flex-1 h-px bg-white/15" />
+          <span className="w-2.5 h-2.5 rotate-45 border border-[#FCD34D]/60 shrink-0" />
+          <div className="flex-1 h-px bg-white/15" />
+        </div>
+
+        {/* Bottom full single row: 6 columns */}
+        <div className="grid grid-cols-6 gap-1 text-center pt-0.5">
           {PRAYER_ORDER.map((item) => {
             const isNext = nextPrayer.key === item.key;
             const Icon = PRAYER_ICONS[item.key] ?? Sun;
             return (
-              <div key={item.key} className={`rounded-lg px-1.5 py-2 flex flex-col items-center gap-1.5 ${isNext ? 'bg-white/15 ring-1 ring-[#FCD34D]/60' : 'bg-black/10'}`}>
+              <div key={item.key} className="flex flex-col items-center gap-1">
                 <span
-                  className={`text-[11px] font-semibold leading-none ${
+                  className={`text-[10px] font-semibold leading-none ${
                     isNext ? 'text-[#FCD34D]' : 'text-white/80'
                   }`}
                 >
@@ -415,11 +360,11 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
                   className={`w-3.5 h-3.5 ${isNext ? 'text-[#FCD34D]' : 'text-white/65'}`}
                 />
                 <span
-                  className={`text-[13px] font-bold tabular-nums leading-none ${
+                  className={`prayer-time text-[11px] font-extrabold tabular-nums leading-none ${
                     isNext ? 'text-[#FCD34D]' : 'text-white'
                   }`}
                 >
-                  {loading ? '--:--' : prayerData[item.key]}
+                  {hasSchedule ? prayerData[item.key] : '--:--'}
                 </span>
               </div>
             );
@@ -427,14 +372,19 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
         </div>
       </div>
 
-      {prayerData.isFallback && !loading && (
+      {gpsStatus && (
+        <div className="relative z-10 border-t border-white/15 px-3.5 py-2 text-[11px] text-white/90" role="status">
+          {gpsStatus} <button type="button" onClick={() => setShowLocationModal(true)} className="font-bold underline text-[#FCD34D]">Pengaturan lokasi</button>
+        </div>
+      )}
+      {prayerData.isFallback && !loading && city.id !== 'unconfirmed' && (
         <div
           role="alert"
           className="relative z-10 flex flex-wrap items-center justify-between gap-2 px-4 py-2 bg-[#7C2D12]/85 border-t border-white/15 text-[11.5px] font-semibold text-[#FEF3C7]"
         >
           <span className="inline-flex items-center gap-1.5">
             <AlertTriangle className="w-3.5 h-3.5 text-[#FCD34D] shrink-0" />
-            <span>Jadwal sementara; periksa kembali sebelum sholat.</span>
+            <span>Jadwal belum tersedia. Coba muat ulang atau periksa jadwal masjid setempat.</span>
           </span>
           {onRetryPrayer && (
             <button
@@ -460,7 +410,9 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
         onClose={() => setShowLocationModal(false)}
         activeCity={city}
         onSelectCity={onChangeCity}
-        onDetectGpsCity={(detected) => onDetectGpsCity?.(detected)}
+        onRequestGps={onRequestGps}
+        detectingGps={detectingGps}
+        gpsStatus={gpsStatus}
       />
     </section>
   );

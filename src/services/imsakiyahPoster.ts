@@ -92,7 +92,8 @@ function drawFittedText(
 export async function generateImsakiyahPosterCanvas(
   cityName: string,
   rows: ImsakiyahPosterRow[],
-  timezoneLabel = 'Waktu Setempat'
+  timezoneLabel = 'Waktu Setempat',
+  methodLabel = 'Metode setempat'
 ): Promise<HTMLCanvasElement> {
   if (document.fonts?.ready) {
     try {
@@ -185,7 +186,7 @@ export async function generateImsakiyahPosterCanvas(
   );
   drawFittedText(
     ctx,
-    `Metode Kemenag RI (+2 Menit) • ${timezoneLabel}`,
+    `Metode ${methodLabel} • ${timezoneLabel}`,
     240,
     186,
     790,

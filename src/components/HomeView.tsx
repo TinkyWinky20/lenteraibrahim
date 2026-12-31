@@ -30,7 +30,9 @@ interface HomeViewProps {
   progress: UserProgress;
   isInstalled: boolean;
   onChangeCity: (cityId: string) => void;
-  onDetectGpsCity: (detected: CityInfo) => void;
+  onRequestGps: () => Promise<boolean>;
+  gpsStatus: string | null;
+  detectingGps: boolean;
   onChangeMethod: (method: PrayerMethod) => void;
   onRetryPrayer?: () => void;
   onOpenCalendar: () => void;
@@ -59,7 +61,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
   loadingPrayer,
   progress,
   onChangeCity,
-  onDetectGpsCity,
+  onRequestGps,
+  gpsStatus,
+  detectingGps,
   onChangeMethod,
   onRetryPrayer,
   onOpenCalendar,
@@ -144,7 +148,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
     {
       id: 'kiblat',
       title: 'Arah Kiblat',
-      subtitle: `${qiblaDeg}° dari Utara`,
+      subtitle: city.id === "unconfirmed" ? "Tentukan lokasi" : `${qiblaDeg}° dari Utara`,
       icon: KiblatIcon,
       targetPage: 'kiblat',
       tint: 'bg-[#DBEAFE]',
@@ -230,13 +234,66 @@ export const HomeView: React.FC<HomeViewProps> = ({
         user={progress.user}
         loading={loadingPrayer}
         onChangeCity={onChangeCity}
-        onDetectGpsCity={onDetectGpsCity}
+        onRequestGps={onRequestGps}
+        gpsStatus={gpsStatus}
+        detectingGps={detectingGps}
         onChangeMethod={onChangeMethod}
         onRetryPrayer={onRetryPrayer}
         onOpenCalendar={onOpenCalendar}
         onOpenLogin={onOpenLogin}
         onOpenProfile={() => onNavigate('profil')}
       />
+
+      {/* Double-Framed Unified Menu Ibadah & Belajar Card */}
+      <div className="bg-[#F7F1E5]/70 p-2.5 rounded-2xl border border-[#E6DEC8]">
+        <section
+          aria-label="Menu Ibadah & Belajar"
+          className="rounded-xl bg-[#FCF9F2] p-4 sm:p-5 shadow-[0_2px_12px_rgba(68,54,32,0.03)]"
+        >
+          <div className="mb-4">
+            <h2 className="text-base font-extrabold text-[#1C2B25] leading-tight">
+              Menu Ibadah &amp; Belajar
+            </h2>
+            <p className="text-[11.5px] text-[#6E675C] mt-0.5">
+              Pilih fitur untuk mulai belajar Al-Qur&apos;an, hadits, atau berdzikir.
+            </p>
+          </div>
+
+          <div className="home-menu-grid grid grid-cols-3 lg:grid-cols-5 gap-x-3 gap-y-5 sm:gap-x-4 sm:gap-y-6">
+            {menuCards.map((card) => {
+              const Icon = card.icon;
+              return (
+                <button
+                  key={card.id}
+                  type="button"
+                  onClick={() =>
+                    card.targetPage
+                      ? onNavigate(card.targetPage)
+                      : onOpenComingSoon(card.title)
+                  }
+                  className="home-menu-item group flex flex-col items-center text-center cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1B5E4B] rounded-2xl"
+                >
+                  <div className="relative">
+                    <div
+                      className={`home-menu-icon w-14 h-14 sm:w-16 sm:h-16 rounded-2xl ${card.tint} border-2 border-b-4 ${card.border} overflow-hidden shadow-[inset_0_2px_0_rgba(255,255,255,0.7),0_4px_8px_rgba(45,38,25,0.08)] transition-all duration-150 group-hover:-translate-y-1 group-active:translate-y-[2px] group-active:border-b-2`}
+                    >
+                      <Icon className="w-full h-full" alt={card.title} />
+                    </div>
+                  </div>
+
+                  <h3 className="home-menu-title mt-2 text-xs font-bold text-[#1C2B25] leading-snug">
+                    {card.title}
+                  </h3>
+
+                  <p className="home-menu-subtitle mt-0.5 text-[11px] font-medium text-[#6E675C] leading-snug">
+                    {card.subtitle}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      </div>
 
       {progress.quranLastRead && (
         <button
@@ -254,55 +311,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
           <ChevronRight className="w-5 h-5 text-[#1B5E4B] shrink-0" aria-hidden="true" />
         </button>
       )}
-
-      {/* All existing features remain accessible in the compact menu. */}
-      <div className="rounded-2xl border border-[#E6DEC8] bg-[#FCF9F2]">
-        <section
-          aria-label="Menu Ibadah & Belajar"
-          className="rounded-xl p-3.5 sm:p-5"
-        >
-          <div className="mb-4">
-            <h2 className="text-base font-extrabold text-[#1C2B25] leading-tight">
-              Ibadah &amp; Belajar
-            </h2>
-          </div>
-
-          <div className="home-menu-grid grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-4">
-            {menuCards.map((card) => {
-              const Icon = card.icon;
-              return (
-                <button
-                  key={card.id}
-                  type="button"
-                  onClick={() =>
-                    card.targetPage
-                      ? onNavigate(card.targetPage)
-                      : onOpenComingSoon(card.title)
-                  }
-                  aria-label={card.title + ' · ' + card.subtitle}
-                  className="home-menu-item group flex flex-col items-center text-center cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1B5E4B] rounded-xl border border-transparent px-1 py-2 sm:py-3"
-                >
-                  <div className="relative">
-                    <div
-                      className={`home-menu-icon w-12 h-12 sm:w-16 sm:h-16 rounded-xl ${card.tint} border-2 border-b-4 ${card.border} overflow-hidden shadow-[inset_0_2px_0_rgba(255,255,255,0.7),0_4px_8px_rgba(45,38,25,0.08)] transition-all duration-150 group-hover:-translate-y-1 group-active:translate-y-[2px] group-active:border-b-2`}
-                    >
-                      <Icon className="w-full h-full" alt={card.title} />
-                    </div>
-                  </div>
-
-                  <h3 className="home-menu-title mt-2 text-[13px] font-bold text-[#1C2B25] leading-snug">
-                    {card.title}
-                  </h3>
-
-                  <p className="home-menu-subtitle mt-0.5 text-[11px] font-medium text-[#6E675C] leading-snug">
-                    {card.subtitle}
-                  </p>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-      </div>
 
       {/* Compact Soft Mint Daily Card (#DFEFE7) */}
       <section

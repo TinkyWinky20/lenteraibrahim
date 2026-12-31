@@ -460,30 +460,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {renderSidebarBody(false)}
       </aside>
 
-      {/* Compact mobile header. Keep the full navigation in the drawer. */}
-      <header className="mobile-app-bar lg:hidden sticky top-0 z-40 bg-[#FCF9F2] border-b border-[#E6DEC8] px-4 flex items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={() => handleNav('beranda')}
-          className="flex items-center gap-2 min-w-0 text-left cursor-pointer"
-          aria-label="Beranda Lentera Ibrahim"
-        >
-          <img
-            src={BRAND_LOGO_PATH}
-            alt=""
-            className="h-10 w-12 object-contain shrink-0"
-          />
-          <span className="text-base font-extrabold text-[#1B5E4B] tracking-tight truncate">Lentera Ibrahim</span>
-        </button>
-        <button
-          type="button"
-          onClick={onOpenMobile}
-          ref={menuButtonRef}
-          className="w-11 h-11 rounded-xl bg-[#E3EFEA] text-[#1B5E4B] flex items-center justify-center cursor-pointer shrink-0"
-          aria-label="Buka menu"
-          aria-expanded={mobileOpen}
-        >
+      {/* Original three-part mobile navigation, with accessible drawer control. */}
+      <header className="mobile-app-bar lg:hidden sticky top-0 z-40 bg-[#FCF9F2] border-b border-[#E6DEC8] px-3 flex items-center justify-between gap-2">
+        <button type="button" onClick={onOpenMobile} ref={menuButtonRef}
+          className="w-10 h-10 rounded-lg bg-[#E3EFEA] border border-[#C7D9CD] text-[#1B5E4B] flex items-center justify-center shrink-0 cursor-pointer"
+          aria-label="Buka menu" aria-expanded={mobileOpen}>
           <Menu className="w-5 h-5" />
+        </button>
+        <button type="button" onClick={() => handleNav('beranda')} className="min-w-0 text-sm font-extrabold text-[#1B5E4B] tracking-wide truncate" aria-label="Beranda Lentera Ibrahim">LENTERA IBRAHIM</button>
+        <button type="button" onClick={() => handleNav('beranda')} className="w-11 h-11 shrink-0 flex items-center justify-center" aria-label="Logo Lentera Ibrahim">
+          <img src={BRAND_LOGO_PATH} alt="" className="max-h-10 max-w-11 object-contain" />
         </button>
       </header>
 

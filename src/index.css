@@ -327,12 +327,12 @@
 @media (max-width: 639px) {
   .app-content > div { min-width: 0; }
   .app-content h1 { overflow-wrap: break-word; }
-  .home-menu-grid { gap: 7px 5px; }
-  .home-menu-item { justify-content: flex-start; background: transparent; min-height: 91px; }
+  .home-menu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 8px; }
+  .home-menu-item { justify-content: flex-start; background: transparent; min-height: 100px; min-width: 0; }
   .home-menu-item:active { background-color: #EDE8DA; }
-  .home-menu-icon { border-width: 1px; box-shadow: none; }
+  .home-menu-icon { width: 58px; height: 58px; }
   .home-menu-title { font-size: 12px; max-width: 100%; }
-  .home-menu-subtitle { display: none; }
+  .home-menu-subtitle { display: block; font-size: 11px; }
   .mobile-app-bar { height: 60px; }
   .quran-reading-header { top: 60px; }
   .app-content { padding-top: 12px; }
@@ -349,10 +349,18 @@
 }
 
 @media (min-width: 400px) and (max-width: 639px) {
-  .home-menu-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .home-menu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 359px) {
-  .home-menu-grid { gap: 4px 2px; }
+  .home-menu-grid { gap: 16px 4px; }
   .home-menu-title { font-size: 11px; }
-  .home-menu-icon { width: 42px; height: 42px; }
+  .home-menu-icon { width: 50px; height: 50px; }
+}
+
+/* Preserve the original mobile dashboard rhythm at 320–600px. */
+@media (max-width: 639px) {
+  .app-content { padding-left: 12px; padding-right: 12px; }
+  .prayer-mobile .prayer-selector { min-height: 36px; height: auto; padding: 6px 8px; }
+  .prayer-mobile .prayer-selector span { white-space: normal; overflow-wrap: anywhere; }
+  .prayer-mobile .prayer-time { font-size: clamp(10px, 2.7vw, 13px); }
 }

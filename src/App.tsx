@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState, useCallback } from 'react';
+import { lazy, Suspense, useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { Sidebar } from './components/Sidebar';
 import { HomeView } from './components/HomeView';
 import { PASTEL_THEMES, SettingsView, SupportView } from './components/SettingsSupportView';
@@ -17,7 +17,7 @@ import {
   resetAllProgress,
   saveProgress,
 } from './services/storage';
-import { fetchPrayerTimes, getFallbackPrayerTimes } from './services/prayerApi';
+import { fetchPrayerTimes, getFallbackPrayerTimes, getZonedClock, getUnconfirmedCity, getDefaultMethodForCountry, requestDevicePosition, reverseGeocodeCity, distanceKm } from './services/prayerApi';
 import { createLocalSignedInAccount } from './services/firebaseAdapter';
 import { usePWAInstall } from './hooks/usePWAInstall';
 import type {
@@ -74,17 +74,6 @@ const JenazahGuideView = lazy(() =>
   import('./components/modules/JenazahGuideView').then((m) => ({ default: m.JenazahGuideView }))
 );
 
-function getLocalDateKey(d = new Date()): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
-}
-
-function getDefaultMethodForCountry(country: CityInfo['country']): PrayerMethod {
-  return country === 'Malaysia' || country === 'Singapura' ? 'jakim' : 'kemenag';
-}
-
 const ModuleLoadingFallback = () => (
   <div className="min-h-[320px] rounded-2xl bg-[#FCF9F2] border border-[#E6DEC8] flex flex-col items-center justify-center gap-3 p-8 text-center">
     <div className="w-8 h-8 rounded-full border-[3px] border-[#1F6352]/20 border-t-[#1F6352] animate-spin" />
@@ -136,13 +125,91 @@ export default function App() {
     }
   };
 
-  // Active city & prayer timings (supports GPS auto-detected city via Nominatim)
-  const [customGpsCity, setCustomGpsCity] = useState<CityInfo | null>(null);
-  const city = customGpsCity ?? CITIES.find((c) => c.id === progress.settings.cityId) ?? CITIES[0];
-  const [prayerData, setPrayerData] = useState<PrayerTimesData>(() => getFallbackPrayerTimes(city));
-  const [loadingPrayer, setLoadingPrayer] = useState(false);
-  const [prayerDateKey, setPrayerDateKey] = useState(() => getLocalDateKey());
+  const unconfirmedCity = useMemo(getUnconfirmedCity, []);
+  const mode = progress.settings.locationMode ?? 'auto';
+  const city = (mode === 'auto' ? progress.settings.gpsCity : CITIES.find(c => c.id === progress.settings.cityId)) ?? unconfirmedCity;
+  const activeMethod = progress.settings.methodAuto === false ? progress.settings.method : getDefaultMethodForCountry(city.country);
+  const [gpsStatus, setGpsStatus] = useState<string | null>(null);
+  const [detectingGps, setDetectingGps] = useState(false);
+  const gpsToken = useRef(0);
+  const gpsBusy = useRef(false);
+  const latestSettings = useRef(progress.settings);
+  latestSettings.current = progress.settings;
+  const lastGpsAttempt = useRef(0);
+
+  const requestGps = useCallback(async (explicit = false): Promise<boolean> => {
+    if (gpsBusy.current) return false;
+    if (!explicit && latestSettings.current.locationMode === 'manual') return false;
+    const token = ++gpsToken.current;
+    gpsBusy.current = true;
+    lastGpsAttempt.current = Date.now();
+    setDetectingGps(true);
+    setGpsStatus(null);
+    try {
+      const pos = await requestDevicePosition();
+      if (token !== gpsToken.current) return false;
+      const lat = Math.round(pos.coords.latitude * 1000) / 1000;
+      const lng = Math.round(pos.coords.longitude * 1000) / 1000;
+      const old = latestSettings.current.gpsCity;
+      const detected = old && distanceKm(old.lat, old.lng, lat, lng) < 0.8 && old.name !== 'Lokasi GPS' ? old : await reverseGeocodeCity(lat, lng);
+      if (token !== gpsToken.current) return false;
+      setProgress(prev => {
+        const methodAuto = explicit || prev.settings.methodAuto !== false || prev.settings.gpsCity?.country !== detected.country;
+        return { ...prev, settings: { ...prev.settings, locationMode: 'auto', gpsCity: detected, cityId: '', methodAuto, method: methodAuto ? getDefaultMethodForCountry(detected.country) : prev.settings.method } };
+      });
+      if (explicit) showToast(`Lokasi ditemukan: ${detected.name}`);
+      return true;
+    } catch (error) {
+      if (token !== gpsToken.current) return false;
+      const code = (error as GeolocationPositionError | undefined)?.code;
+      const message = code === 1 ? 'Izin lokasi belum diberikan. Izinkan lokasi untuk Lentera Ibrahim atau pilih kota.' :
+        code === 3 ? 'Lokasi belum terdeteksi. Aktifkan GPS dan coba lagi, atau pilih kota.' :
+        'Lokasi belum tersedia. Coba lagi atau pilih kota.';
+      setGpsStatus(latestSettings.current.gpsCity && latestSettings.current.locationMode === 'auto' ? 'Menggunakan lokasi terakhir. ' + message : message);
+      if (explicit) showToast(message);
+      return false;
+    } finally {
+      if (token === gpsToken.current) {
+        gpsBusy.current = false;
+        setDetectingGps(false);
+      }
+    }
+  }, [showToast]);
+
+  const selectCity = useCallback((cityId: string) => {
+    const picked = CITIES.find(c => c.id === cityId);
+    if (!picked) return;
+    gpsToken.current++;
+    gpsBusy.current = false;
+    setDetectingGps(false);
+    setGpsStatus(null);
+    const method = getDefaultMethodForCountry(picked.country);
+    setProgress(prev => ({ ...prev, settings: { ...prev.settings, cityId, gpsCity: null, locationMode: 'manual', method, methodAuto: true } }));
+    showToast(`Lokasi diubah ke ${picked.name} · ${getPrayerMethodMeta(method).label}`);
+  }, [showToast]);
+
+  useEffect(() => {
+    if (mode !== 'auto') return;
+    if (Date.now() - lastGpsAttempt.current > 30000) void requestGps();
+    const refresh = async () => {
+      if (document.visibilityState !== 'visible' || Date.now() - lastGpsAttempt.current < 30000) return;
+      // On resume, recheck previously granted permission without repeating the prompt.
+      try {
+        const p = await navigator.permissions?.query({ name: 'geolocation' });
+        if (p?.state === 'granted' || (!p && latestSettings.current.gpsCity)) void requestGps();
+      } catch { if (latestSettings.current.gpsCity) void requestGps(); }
+    };
+    document.addEventListener('visibilitychange', refresh);
+    const interval = window.setInterval(refresh, 5 * 60 * 1000);
+    return () => { document.removeEventListener('visibilitychange', refresh); window.clearInterval(interval); };
+  }, [mode, requestGps]);
+
+  const [prayerDateKey, setPrayerDateKey] = useState(() => getZonedClock(new Date(), city.timezone).dateKey);
   const [prayerRetryTick, setPrayerRetryTick] = useState(0);
+  const scheduleKey = `${city.id}:${activeMethod}:${getZonedClock(new Date(), city.timezone).dateKey}:${prayerRetryTick}`;
+  const [prayerResult, setPrayerResult] = useState<{key:string; data:PrayerTimesData} | null>(null);
+  const prayerData = prayerResult?.key === scheduleKey ? prayerResult.data : getFallbackPrayerTimes(city);
+  const loadingPrayer = city.id !== 'unconfirmed' && prayerResult?.key !== scheduleKey;
 
   // Active pastel background color
   const activeTheme =
@@ -165,38 +232,22 @@ export default function App() {
     document.documentElement.setAttribute('data-arabic-font', font);
   }, [progress.settings.quranPrefs.arabicFont]);
 
-  // Watch for date rollover (midnight or returning to tab on a new day)
   useEffect(() => {
-    const syncDateKey = () => {
-      const next = getLocalDateKey();
-      setPrayerDateKey((prev) => (prev === next ? prev : next));
-    };
-    const intervalId = window.setInterval(syncDateKey, 30000);
-    const onVisibility = () => {
-      if (document.visibilityState === 'visible') syncDateKey();
-    };
-    document.addEventListener('visibilitychange', onVisibility);
-    return () => {
-      window.clearInterval(intervalId);
-      document.removeEventListener('visibilitychange', onVisibility);
-    };
-  }, []);
+    const syncDateKey = () => setPrayerDateKey(getZonedClock(new Date(), city.timezone).dateKey);
+    syncDateKey();
+    const intervalId = window.setInterval(syncDateKey, 15000);
+    document.addEventListener('visibilitychange', syncDateKey);
+    return () => { window.clearInterval(intervalId); document.removeEventListener('visibilitychange', syncDateKey); };
+  }, [city.timezone]);
 
-  // Fetch real-time Aladhan prayer times
   useEffect(() => {
+    if (city.id === 'unconfirmed') return;
     let cancelled = false;
-    setLoadingPrayer(true);
-    fetchPrayerTimes(city, progress.settings.method, new Date())
-      .then((data) => {
-        if (!cancelled) setPrayerData(data);
-      })
-      .finally(() => {
-        if (!cancelled) setLoadingPrayer(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [city, progress.settings.method, prayerDateKey, prayerRetryTick]);
+    fetchPrayerTimes(city, activeMethod, new Date()).then(data => {
+      if (!cancelled) setPrayerResult({key:scheduleKey, data});
+    });
+    return () => { cancelled = true; };
+  }, [city, activeMethod, scheduleKey, prayerDateKey]);
 
   const navigate = (page: PageId, ctx?: { surahNumber?: number }) => {
     setContextSurah(ctx?.surahNumber ?? null);
@@ -207,7 +258,7 @@ export default function App() {
   const updateSettings = (patch: Partial<UserSettings>) => {
     setProgress((prev) => ({
       ...prev,
-      settings: { ...prev.settings, ...patch },
+      settings: { ...prev.settings, ...patch, ...(patch.method !== undefined && patch.methodAuto === undefined ? { methodAuto: false } : {}) },
     }));
   };
 
@@ -378,33 +429,20 @@ export default function App() {
             <HomeView
               prayerData={prayerData}
               city={city}
-              method={progress.settings.method}
+              method={activeMethod}
               loadingPrayer={loadingPrayer}
               progress={progress}
               isInstalled={isInstalled}
-              onChangeCity={(cityId) => {
-                setCustomGpsCity(null);
-                const picked = CITIES.find((c) => c.id === cityId);
-                if (picked) {
-                  const autoMethod = getDefaultMethodForCountry(picked.country);
-                  updateSettings({ cityId, method: autoMethod });
-                  showToast(`Lokasi diubah ke ${picked.name} · ${getPrayerMethodMeta(autoMethod).label}`);
-                } else {
-                  updateSettings({ cityId });
-                }
-              }}
-              onDetectGpsCity={(detected) => {
-                setCustomGpsCity(detected);
-                const autoMethod = getDefaultMethodForCountry(detected.country);
-                updateSettings({ method: autoMethod });
-                showToast(`Lokasi ditemukan: ${detected.name}`);
-              }}
+              onChangeCity={selectCity}
+              onRequestGps={() => requestGps(true)}
+              detectingGps={detectingGps}
+              gpsStatus={gpsStatus}
               onChangeMethod={(method: PrayerMethod) => {
                 updateSettings({ method });
                 showToast(`Metode jadwal: ${getPrayerMethodMeta(method).label}`);
               }}
               onRetryPrayer={() => {
-                setPrayerDateKey(getLocalDateKey());
+                setPrayerDateKey(getZonedClock(new Date(), city.timezone).dateKey);
                 setPrayerRetryTick((t) => t + 1);
                 showToast('Memuat ulang jadwal sholat...');
               }}
@@ -584,6 +622,7 @@ export default function App() {
               prayerData={prayerData}
               city={city}
               progress={progress}
+              method={activeMethod}
               onToggleKhatamJuz={(juz) =>
                 setProgress((prev) => ({
                   ...prev,
@@ -655,7 +694,14 @@ export default function App() {
           )}
 
           {activePage === 'kiblat' && (
-            <KiblatView city={city} onToast={showToast} onBack={() => navigate('beranda')} />
+            city.id !== 'unconfirmed' ? <KiblatView city={city} onToast={showToast} onBack={() => navigate('beranda')} /> :
+              <section className="rounded-2xl bg-[#FCF9F2] border border-[#E6DEC8] p-5 space-y-3">
+                <h1 className="text-xl font-bold">Arah Kiblat</h1>
+                <p className="text-sm">Tentukan lokasi untuk menghitung arah kiblat yang sesuai.</p>
+                <button className="btn-3d-green px-4 py-2 rounded-xl" disabled={detectingGps} onClick={() => void requestGps(true)}>{detectingGps ? 'Mendeteksi lokasi…' : 'Gunakan lokasi saya'}</button>
+                <button className="block text-sm font-semibold text-[#1B5E4B]" onClick={() => navigate('pengaturan')}>Pilih kota</button>
+                {gpsStatus && <p role="status" className="text-sm">{gpsStatus}</p>}
+              </section>
           )}
 
           {activePage === 'umroh' && (
@@ -735,8 +781,15 @@ export default function App() {
             <SettingsView
               progress={progress}
               onUpdateSettings={updateSettings}
+              activeCity={city}
+              activeMethod={activeMethod}
+              onSelectCity={selectCity}
+              onRequestGps={() => requestGps(true)}
+              detectingGps={detectingGps}
+              gpsStatus={gpsStatus}
               onOpenLogin={() => setShowLogin(true)}
               onResetAll={() => {
+                gpsToken.current++; gpsBusy.current = false; setDetectingGps(false); setGpsStatus(null);
                 setProgress(resetAllProgress());
                 showToast('Riwayat belajar telah dihapus');
               }}

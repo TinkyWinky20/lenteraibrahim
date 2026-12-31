@@ -1,5 +1,5 @@
 import type { CityInfo, PrayerMethod, PrayerTimesData } from '../types';
-import { HIJRI_MONTHS_ID, getPrayerMethodMeta } from '../data/constants';
+import { CITIES, HIJRI_MONTHS_ID, getPrayerMethodMeta } from '../data/constants';
 
 export interface MonthlyImsakiyahDay {
   day: number;
@@ -13,10 +13,30 @@ export interface MonthlyImsakiyahDay {
   isha: string;
 }
 
+/** Time and date consistently follow the selected location, not the browser's wall clock. */
+export function getZonedClock(date: Date, timezone?: string) {
+  const options: Intl.DateTimeFormatOptions = { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' };
+  let parts: Intl.DateTimeFormatPart[];
+  try { parts = new Intl.DateTimeFormat('en-GB', options).formatToParts(date); }
+  catch { parts = new Intl.DateTimeFormat('en-GB', { ...options, timeZone: undefined }).formatToParts(date); }
+  const n = (key: string) => Number(parts.find(p => p.type === key)?.value);
+  const year=n('year'), month=n('month'), day=n('day');
+  return { year, month, day, hour:n('hour'), minute:n('minute'), second:n('second'),
+    dateKey: `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}` };
+}
+
+export function getDefaultMethodForCountry(country: CityInfo['country']): PrayerMethod {
+  return country === 'Malaysia' ? 'jakim' : country === 'Singapura' ? 'muis' : country === 'Indonesia' ? 'kemenag' : 'mwl';
+}
+
+export function getUnconfirmedCity(): CityInfo {
+  return { id: 'unconfirmed', name: 'Pilih lokasi', region: '', country: 'Lainnya', countryCode: '', lat: 0, lng: 0, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' };
+}
+
 /**
  * Approximate Hijri conversion using Intl Islamic calendar (fallback if API unavailable)
  */
-export function getLocalHijriDate(date = new Date()): {
+export function getLocalHijriDate(date = new Date(), timezone?: string): {
   day: number;
   month: number;
   monthName: string;
@@ -24,6 +44,7 @@ export function getLocalHijriDate(date = new Date()): {
 } {
   try {
     const parts = new Intl.DateTimeFormat('en-TN-u-ca-islamic-umalqura', {
+      timeZone: timezone,
       day: 'numeric',
       month: 'numeric',
       year: 'numeric',
@@ -43,13 +64,9 @@ export function getLocalHijriDate(date = new Date()): {
 }
 
 export function getFallbackPrayerTimes(city: CityInfo): PrayerTimesData {
-  const hijri = getLocalHijriDate();
-  const baseByCountry =
-    city.country === 'Malaysia'
-      ? { Fajr: '05:54', Sunrise: '07:12', Dhuhr: '13:18', Asr: '16:39', Maghrib: '19:21', Isha: '20:35' }
-      : { Fajr: '04:58', Sunrise: '06:16', Dhuhr: '12:24', Asr: '15:46', Maghrib: '18:27', Isha: '19:40' };
+  const hijri = getLocalHijriDate(new Date(), city.timezone);
   return {
-    ...baseByCountry,
+    Fajr: '--:--', Sunrise: '--:--', Dhuhr: '--:--', Asr: '--:--', Maghrib: '--:--', Isha: '--:--',
     hijriDay: hijri.day,
     hijriMonth: hijri.month,
     hijriMonthName: hijri.monthName,
@@ -71,20 +88,11 @@ export async function fetchPrayerTimes(
   method: PrayerMethod,
   date = new Date()
 ): Promise<PrayerTimesData> {
+  if (city.id === 'unconfirmed') return getFallbackPrayerTimes(city);
   const methodCode = getPrayerMethodMeta(method).aladhanCode;
-  const dd = String(date.getDate()).padStart(2, '0');
-  const mm = String(date.getMonth() + 1).padStart(2, '0');
-  const yyyy = date.getFullYear();
-
-  const isGps = city.id.startsWith('gps-');
-  const url = isGps
-    ? `https://api.aladhan.com/v1/timings/${dd}-${mm}-${yyyy}?latitude=${encodeURIComponent(
-        String(city.lat)
-      )}&longitude=${encodeURIComponent(String(city.lng))}&method=${methodCode}`
-    : `https://api.aladhan.com/v1/timingsByCity/${dd}-${mm}-${yyyy}?city=${encodeURIComponent(
-        city.name
-      )}&country=${encodeURIComponent(city.country)}&method=${methodCode}`;
-
+  const { day, month, year } = getZonedClock(date, city.timezone);
+  const dd = String(day).padStart(2, '0'), mm = String(month).padStart(2, '0');
+  const url = `https://api.aladhan.com/v1/timings/${dd}-${mm}-${year}?latitude=${encodeURIComponent(city.lat)}&longitude=${encodeURIComponent(city.lng)}&method=${methodCode}`;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 5500);
 
@@ -94,9 +102,9 @@ export async function fetchPrayerTimes(
     const json = await res.json();
     const timings = json?.data?.timings;
     const hijri = json?.data?.date?.hijri;
-    if (!timings?.Fajr) throw new Error('Invalid timings payload');
+    if (!['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'].every(key => /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(cleanTime(timings?.[key])))) throw new Error('Invalid timings payload');
 
-    const monthNumber = Number(hijri?.month?.number ?? getLocalHijriDate(date).month);
+    const monthNumber = Number(hijri?.month?.number ?? getLocalHijriDate(date, city.timezone).month);
     return {
       Fajr: cleanTime(timings.Fajr),
       Sunrise: cleanTime(timings.Sunrise),
@@ -104,10 +112,10 @@ export async function fetchPrayerTimes(
       Asr: cleanTime(timings.Asr),
       Maghrib: cleanTime(timings.Maghrib),
       Isha: cleanTime(timings.Isha),
-      hijriDay: Number(hijri?.day ?? getLocalHijriDate(date).day),
+      hijriDay: Number(hijri?.day ?? getLocalHijriDate(date, city.timezone).day),
       hijriMonth: monthNumber,
       hijriMonthName: HIJRI_MONTHS_ID[(monthNumber - 1 + 12) % 12],
-      hijriYear: String(hijri?.year ?? getLocalHijriDate(date).year),
+      hijriYear: String(hijri?.year ?? getLocalHijriDate(date, city.timezone).year),
       isFallback: false,
     };
   } catch {
@@ -124,15 +132,13 @@ export async function fetchPrayerTimes(
 export async function fetchMonthlyImsakiyah(
   city: CityInfo,
   method: PrayerMethod,
-  month = new Date().getMonth() + 1,
-  year = new Date().getFullYear()
+  month = getZonedClock(new Date(), city.timezone).month,
+  year = getZonedClock(new Date(), city.timezone).year
 ): Promise<MonthlyImsakiyahDay[]> {
+  if (city.id === 'unconfirmed') return [];
   const methodCode = getPrayerMethodMeta(method).aladhanCode;
-  const isGps = city.id.startsWith('gps-');
-  const locKey = isGps
-    ? `gps_${city.lat.toFixed(2)}_${city.lng.toFixed(2)}`
-    : city.name.toLowerCase();
-  const cacheKey = `lentera_aladhan_cal_${locKey}_${methodCode}_${year}_${month}`;
+  const locKey = `${city.lat.toFixed(2)}_${city.lng.toFixed(2)}`;
+  const cacheKey = `lentera_aladhan_cal_v2_${locKey}_${methodCode}_${year}_${month}`;
 
   try {
     const cached = localStorage.getItem(cacheKey);
@@ -144,13 +150,7 @@ export async function fetchMonthlyImsakiyah(
     // ignore
   }
 
-  const url = isGps
-    ? `https://api.aladhan.com/v1/calendar/${year}/${month}?latitude=${encodeURIComponent(
-        String(city.lat)
-      )}&longitude=${encodeURIComponent(String(city.lng))}&method=${methodCode}`
-    : `https://api.aladhan.com/v1/calendarByCity/${year}/${month}?city=${encodeURIComponent(
-        city.name
-      )}&country=${encodeURIComponent(city.country)}&method=${methodCode}`;
+  const url = `https://api.aladhan.com/v1/calendar/${year}/${month}?latitude=${encodeURIComponent(city.lat)}&longitude=${encodeURIComponent(city.lng)}&method=${methodCode}`;
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 6500);
@@ -202,46 +202,48 @@ export async function fetchMonthlyImsakiyah(
  * Reverse geocode coordinates into a readable city/regency name via OpenStreetMap Nominatim:
  * `https://nominatim.openstreetmap.org/reverse?format=json&lat={lat}&lon={lon}`
  */
-export async function reverseGeocodeCity(
-  lat: number,
-  lon: number
-): Promise<{ cityName: string; countryName: 'Indonesia' | 'Malaysia' | 'Singapura' }> {
-  const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${encodeURIComponent(
-    String(lat)
-  )}&lon=${encodeURIComponent(String(lon))}`;
-
+export async function reverseGeocodeCity(lat: number, lng: number): Promise<CityInfo> {
+  // Coordinates remain the source of prayer times even if the address service is offline.
+  const nearest = [...CITIES].sort((a,b) => distanceKm(a.lat,a.lng,lat,lng)-distanceKm(b.lat,b.lng,lat,lng))[0];
+  const nearby = distanceKm(nearest.lat,nearest.lng,lat,lng) < 30 ? nearest : undefined;
+  const deviceZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+  let code = nearby?.countryCode || (['Asia/Kuala_Lumpur','Asia/Kuching'].includes(deviceZone) ? 'MY' : '');
+  let name = nearby?.name || 'Lokasi GPS', region = nearby?.region || '';
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 5500);
-
   try {
-    const res = await fetch(url, {
-      signal: controller.signal,
-      headers: { Accept: 'application/json' },
-    });
-    if (!res.ok) throw new Error('Nominatim reverse geocode failed');
+    const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&accept-language=id`;
+    const res = await fetch(url, { signal: controller.signal, headers: { Accept: 'application/json' } });
+    if (!res.ok) throw new Error('Location lookup failed');
     const json = await res.json();
-    const addr = (json?.address ?? {}) as Record<string, string>;
-    const cityName =
-      addr.city ||
-      addr.town ||
-      addr.municipality ||
-      addr.county ||
-      addr.state_district ||
-      addr.village ||
-      addr.state ||
-      'Lokasi GPS';
-    const rawCountry = String(addr.country ?? '').toLowerCase();
-    const countryName: 'Indonesia' | 'Malaysia' | 'Singapura' = rawCountry.includes('singapore') || rawCountry.includes('singapura')
-      ? 'Singapura'
-      : rawCountry.includes('malaysia')
-      ? 'Malaysia'
-      : 'Indonesia';
-    return { cityName: cityName.replace(/^(Kota|Kabupaten)\s+/i, '').trim() || cityName, countryName };
-  } catch {
-    return { cityName: 'Lokasi GPS', countryName: 'Indonesia' };
-  } finally {
-    clearTimeout(timer);
-  }
+    const addr = json.address || {};
+    code = String(addr.country_code || code).toUpperCase();
+    name = String(addr.city || addr.town || addr.municipality || addr.county || addr.state_district || addr.village || addr.state || name).replace(/^(Kota|Kabupaten)\s+/i, '').trim();
+    region = String(addr.state || region);
+  } catch { /* GPS still works without an address lookup. */ }
+  finally { clearTimeout(timer); }
+  const country: CityInfo['country'] = code === 'MY' ? 'Malaysia' : code === 'SG' ? 'Singapura' : code === 'ID' ? 'Indonesia' : 'Lainnya';
+  const timezone = code === 'MY' ? 'Asia/Kuala_Lumpur' : code === 'SG' ? 'Asia/Singapore' :
+    code === 'ID' ? (nearest.countryCode === 'ID' ? nearest.timezone : lng >= 125 ? 'Asia/Jayapura' : lng >= 115 ? 'Asia/Makassar' : 'Asia/Jakarta') :
+    deviceZone;
+  return { id: 'gps-' + lat.toFixed(3) + '-' + lng.toFixed(3), name, region, country, countryCode: code, lat, lng, timezone };
+}
+
+export function distanceKm(aLat: number, aLng: number, bLat: number, bLng: number): number {
+  const rad = (v:number) => v*Math.PI/180;
+  const a = Math.sin(rad(bLat-aLat)/2)**2+Math.cos(rad(aLat))*Math.cos(rad(bLat))*Math.sin(rad(bLng-aLng)/2)**2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(Math.max(0, 1-a)));
+}
+
+export function requestDevicePosition(): Promise<GeolocationPosition> {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) { reject(new Error('Lokasi tidak tersedia di perangkat ini.')); return; }
+    navigator.geolocation.getCurrentPosition(resolve, error => {
+      if (error.code === 1) { reject(error); return; }
+      // Indoors, the network location can be available before a satellite fix.
+      navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 });
+    }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
+  });
 }
 
 export const PRAYER_ORDER: {

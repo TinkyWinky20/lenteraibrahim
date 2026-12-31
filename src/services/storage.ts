@@ -176,7 +176,10 @@ export function getDefaultProgress(): UserProgress {
     jenazahChecks: [],
     comingSoonNotify: [],
     settings: {
-      cityId: 'tanjungbalai',
+      cityId: '',
+      locationMode: 'auto',
+      gpsCity: null,
+      methodAuto: true,
       method: 'kemenag',
       language: 'id',
       pastelTheme: 'sand',
@@ -240,6 +243,12 @@ export function loadProgress(): UserProgress {
         : undefined,
       dzikirHistory: buildLast7Days(parsed.dzikirHistory ?? []),
     };
+    // Legacy default did not represent a deliberate location selection.
+    if (!parsed.settings?.locationMode) {
+      const legacy = parsed.settings?.cityId;
+      merged.settings.locationMode = legacy && legacy !== 'tanjungbalai' ? 'manual' : 'auto';
+      if (merged.settings.locationMode === 'auto') merged.settings.cityId = '';
+    }
     merged.level = computeLevelFromXp(merged.xp).level;
     return merged;
   } catch {

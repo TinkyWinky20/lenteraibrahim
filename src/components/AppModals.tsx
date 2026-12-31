@@ -24,7 +24,7 @@ import {
   PRAYER_METHODS,
 } from '../data/constants';
 import type { CityInfo, PrayerMethod, PrayerTimesData, UserAccount } from '../types';
-import { getLocalHijriDate, reverseGeocodeCity } from '../services/prayerApi';
+import { getLocalHijriDate } from '../services/prayerApi';
 
 interface ModalBaseProps {
   open: boolean;
@@ -467,10 +467,11 @@ export const PrayerLocationModal: React.FC<{
   onClose: () => void;
   activeCity: CityInfo;
   onSelectCity: (cityId: string) => void;
-  onDetectGpsCity: (detected: CityInfo) => void;
-}> = ({ open, onClose, activeCity, onSelectCity, onDetectGpsCity }) => {
+  onRequestGps: () => Promise<boolean>;
+  detectingGps: boolean;
+  gpsStatus: string | null;
+}> = ({ open, onClose, activeCity, onSelectCity, onRequestGps, detectingGps, gpsStatus }) => {
   const [query, setQuery] = useState('');
-  const [detectingGps, setDetectingGps] = useState(false);
 
   const filteredCities = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -483,41 +484,8 @@ export const PrayerLocationModal: React.FC<{
     );
   }, [query]);
 
-  const handleUseGps = () => {
-    if (!navigator.geolocation) return;
-    setDetectingGps(true);
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        const lat = pos.coords.latitude;
-        const lng = pos.coords.longitude;
-        const geo = await reverseGeocodeCity(lat, lng);
-        setDetectingGps(false);
-        onDetectGpsCity({
-          id: `gps-${geo.cityName.toLowerCase().replace(/\s+/g, '-')}`,
-          name: geo.cityName,
-          region: 'Terdeteksi GPS',
-          country: geo.countryName,
-          countryCode:
-            geo.countryName === 'Singapura'
-              ? 'SG'
-              : geo.countryName === 'Malaysia'
-              ? 'MY'
-              : 'ID',
-          lat,
-          lng,
-          timezone:
-            geo.countryName === 'Singapura'
-              ? 'Asia/Singapore'
-              : geo.countryName === 'Malaysia'
-              ? 'Asia/Kuala_Lumpur'
-              : 'Asia/Jakarta',
-        });
-        onClose();
-      },
-      () => {
-        setDetectingGps(false);
-      }
-    );
+  const handleUseGps = async () => {
+    if (await onRequestGps()) onClose();
   };
 
   return (
@@ -540,8 +508,10 @@ export const PrayerLocationModal: React.FC<{
           className="w-full btn-3d-green py-2.5 px-4 text-xs sm:text-sm inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
         >
           <Navigation className={`w-4 h-4 ${detectingGps ? 'animate-pulse' : ''}`} />
-          {detectingGps ? 'Mendeteksi lokasi GPS...' : 'Gunakan lokasi saya (GPS)'}
+          {detectingGps ? 'Mendeteksi lokasi GPS...' : 'Ikuti lokasi perangkat (GPS)'}
         </button>
+        {gpsStatus && <p role="status" className="text-xs text-[#8A4720] leading-relaxed">{gpsStatus}</p>}
+        {activeCity.id.startsWith('gps-') && <p className="text-xs text-[#1B5E4B] font-semibold">Lokasi otomatis: {activeCity.name}, {activeCity.country}</p>}
 
         <div className="relative">
           <Search className="w-4 h-4 text-[#6E675C] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -596,7 +566,7 @@ export const PrayerLocationModal: React.FC<{
         </div>
 
         <p className="text-[10.5px] text-[#6E675C] leading-relaxed pt-2 border-t border-[#E6DEC8] text-center">
-          Metode perhitungan mengikuti lokasi dan bisa diatur di pengaturan jadwal. Lokasi hanya disimpan di perangkat ini.
+          Pilih GPS agar jadwal mengikuti perangkat, atau pilih kota secara manual. Koordinat digunakan untuk mencari nama kota dan menghitung waktu sholat; pilihan lokasi disimpan di perangkat ini.
         </p>
       </div>
     </ModalBase>

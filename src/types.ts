@@ -22,6 +22,7 @@ export type PrayerMethod =
   | 'mwl'
   | 'umm-al-qura'
   | 'jakim'
+  | 'muis'
   | 'diyanet'
   | 'isna'
   | 'egypt'
@@ -33,7 +34,7 @@ export interface CityInfo {
   id: string;
   name: string;
   region: string;
-  country: 'Indonesia' | 'Malaysia' | 'Singapura';
+  country: 'Indonesia' | 'Malaysia' | 'Singapura' | 'Lainnya';
   countryCode: string;
   lat: number;
   lng: number;
@@ -93,6 +94,9 @@ export interface QuranPrefs {
 
 export interface UserSettings {
   cityId: string;
+  locationMode?: 'auto' | 'manual';
+  gpsCity?: CityInfo | null;
+  methodAuto?: boolean;
   method: PrayerMethod;
   language: UiLanguage;
   pastelTheme: PastelTheme;
