@@ -1,0 +1,124 @@
+/* The children's library: scoped to this module. Shared original paper engine
+   and existing Nabi module styles are deliberately unchanged. */
+.sahabat-library .sahabat-heading { background:transparent; border:0; border-radius:0; padding:3px 0 14px; }
+.sahabat-library .sahabat-heading .nabi-back { flex-shrink:0; width:40px;height:40px;display:grid;place-items:center;background:#fcf7e9;border:1px solid #d9cbb0;border-bottom:3px solid #cfbf9c;border-radius:11px;padding:0; }
+.sahabat-library .sahabat-toolbar { background:#fffaf0; border:1px solid #ddd2b9;border-radius:15px;padding:12px; margin-bottom:17px;display:flex;flex-direction:column;align-items:stretch;gap:10px; }
+.sahabat-library .sahabat-toolbar .nabi-search { flex:0 0 auto; }
+.sahabat-library .sahabat-toolbar .nabi-filters { gap:6px; }
+.sahabat-library .sahabat-shelf { gap:16px; }
+.sahabat-library .sahabat-book { position:relative; display:flex; flex-direction:column; min-width:0; padding:0; border:1px solid color-mix(in srgb,var(--story-color),#222 16%); border-left:7px solid color-mix(in srgb,var(--story-color),#142c24 20%); border-radius:7px 14px 14px 7px; background:var(--story-color); overflow:hidden; text-align:center; box-shadow:0 4px 0 #d4c8ae,0 8px 15px #31251213; transition:transform .2s,box-shadow .2s; cursor:pointer; isolation:isolate; }
+.sahabat-library .sahabat-book::after { content:"";position:absolute;inset:0; pointer-events:none;box-shadow:inset 4px 0 6px #251d2528; }
+.sahabat-library .sahabat-book:hover { transform:translateY(-3px); box-shadow:0 4px 0 #c6b89c,0 10px 18px #31251225; }
+.sahabat-library .sahabat-book:focus-visible { outline:3px solid #c89735;outline-offset:3px; }
+.sahabat-library .sahabat-book-picture { width:100%;aspect-ratio:1.05;overflow:hidden;position:relative;background:#e4c99d; }
+.sahabat-library .sahabat-book-picture img { display:block;width:100%;height:100%;object-fit:cover; }
+.sahabat-library .sahabat-book-status { position:absolute;right:8px;top:8px;background:#fff8db;color:#1d5c4b;width:28px;height:28px;display:grid;place-items:center;border-radius:9px;box-shadow:0 2px 4px #271b1933; }
+.sahabat-library .sahabat-book-name { flex:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:4px; min-width:0; width:100%; padding:10px 10px 8px; background:linear-gradient(155deg,color-mix(in srgb,var(--story-color),#fff 10%),color-mix(in srgb,var(--story-color),#15392f 33%));color:#fff9eb;border-top:2px solid #eacb84; }
+.sahabat-library .sahabat-book-name > span:first-child { font-size:clamp(16px,1.9vw,21px); line-height:1.5;color:#ffdfa0; }
+.sahabat-library .sahabat-book-name h2 { font-weight:850;line-height:1.25;font-size:clamp(13px,1.45vw,17px);overflow-wrap:anywhere; }
+.sahabat-library .sahabat-book-name p { font-size:clamp(11px,1.25vw,13px);line-height:1.4;color:#fff8ed;margin:2px 0 5px; }
+.sahabat-library .sahabat-book-action { border-top:1px solid #ffffff45; padding:7px 0 1px; margin-top:auto;display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;font-size:11px;font-weight:750;color:#fff4cc; }
+.sahabat-reader { background:radial-gradient(ellipse at 28% -10%,#738f77 0,#39665a 33%,#21493d 72%,#163b32); }
+.sahabat-reader .nabi-reader-bar { max-width:1180px; }
+.sahabat-reader .nabi-reader-title span { color:#fff0bb; }
+.sahabat-reader .sahabat-art { position:relative; width:100%;overflow:hidden;background:#ecd8b4;isolation:isolate; }
+.sahabat-reader .sahabat-art img { display:block; width:100%;height:100%; object-fit:cover; transform-origin:50% 40%; }
+.sahabat-reader .sahabat-art-animated img { animation:sahabat-pan 16s ease-in-out .5s infinite alternate; }
+@keyframes sahabat-pan { from {transform:scale(1.001) translate(0,0);} to {transform:scale(1.065) translate(-.9%,-.6%);} }
+.sahabat-reader .sahabat-art-light { position:absolute;inset:0;pointer-events:none;overflow:hidden; }
+.sahabat-reader .sahabat-art-light i { position:absolute; width:5px;height:5px; border-radius:100%;background:#fff7cb;box-shadow:0 0 9px 2px #fff5bf91;opacity:0; animation:sahabat-light 7s ease-in-out infinite; }
+.sahabat-reader .sahabat-art-light i:nth-child(1){left:14%;top:28%;}
+.sahabat-reader .sahabat-art-light i:nth-child(2){left:74%;top:15%; animation-delay:2.3s;}
+.sahabat-reader .sahabat-art-light i:nth-child(3){left:51%;top:34%; animation-delay:4.1s;}
+@keyframes sahabat-light { 0%,100% {transform:translate(0,12px) scale(.7);opacity:0;} 30% {opacity:.64;} 65% {transform:translate(12px,-16px) scale(1.1);opacity:.24;} }
+.sahabat-reader .sahabat-motion-off img, .sahabat-reader.sahabat-motion-off .sahabat-art img, .sahabat-reader .folio-turning .sahabat-art img { animation:none; }
+.sahabat-reader .folio-turning .sahabat-art-light, .sahabat-reader.sahabat-motion-off .sahabat-art-light { display:none; }
+.sahabat-reader .sahabat-jacket { aspect-ratio:.78; border-color:color-mix(in srgb,var(--story-color),#efe0a5 24%); border-left-color:color-mix(in srgb,var(--story-color),#19251b 22%);background:var(--story-color); }
+.sahabat-reader .sahabat-jacket::after { content:none; }
+.sahabat-reader .sahabat-jacket .folio-cover-artwork { inset:0 0 29%; height:71%; }
+.sahabat-reader .sahabat-jacket .sahabat-art { height:100%; }
+.sahabat-reader .sahabat-jacket-heading { z-index:2;inset:12px 12px auto; position:absolute; display:flex;justify-content:space-between;gap:6px;pointer-events:none; font-size:12px;font-weight:800;color:#254b3d; }
+.sahabat-reader .sahabat-jacket-heading span { background:#fff5dce8; padding:6px 9px; border-radius:7px; }
+.sahabat-reader .sahabat-jacket-title { z-index:2;position:relative; margin-top:auto; background:linear-gradient(155deg,color-mix(in srgb,var(--story-color),#fff 6%),color-mix(in srgb,var(--story-color),#1b352d 36%));color:#fff9e9;text-align:center; padding:15px 17px 20px; border-top:3px solid #e8c981; display:flex;align-items:center;flex-direction:column;gap:5px; }
+.sahabat-reader .sahabat-jacket-title .sahabat-arabic { color:#ffe3a5;font-size:clamp(23px,3.2vw,32px);line-height:1.55; font-weight:700; }
+.sahabat-reader .sahabat-jacket-title h1 { font-size:clamp(23px,3.3vw,38px);line-height:1.16; font-weight:850; }
+.sahabat-reader .sahabat-jacket-title p { color:#fff6e8;font-size:clamp(13px,1.7vw,16px);font-weight:650; }
+.sahabat-reader .sahabat-open { display:flex;align-items:center;gap:8px;justify-content:center;border-radius:11px;background:#f5d789;color:#204738;font-weight:850;min-height:43px;padding:8px 18px;margin-top:8px;cursor:pointer; }
+.sahabat-reader .sahabat-picture { background:#f5e5c5;padding:15px; }
+.sahabat-reader .sahabat-picture .sahabat-art { aspect-ratio:1/1.10;border-radius:8px;box-shadow:0 2px 8px #887c4033; }
+.sahabat-reader .sahabat-picture .sahabat-art img { aspect-ratio:auto;border-radius:0;background:transparent; }
+.sahabat-reader .sahabat-page { gap:15px;background:#fffaf0;color:#2b4036;padding:clamp(22px,3vw,38px); }
+.sahabat-reader .sahabat-page-meta { display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:850;color:#99662c;border-bottom:1px solid #e7d9ba;padding-bottom:9px; }
+.sahabat-reader .sahabat-page h1 { color:#215c4b;font-size:clamp(25px,3vw,37px);line-height:1.2;letter-spacing:-.02em; }
+.sahabat-reader .sahabat-story-text { font-family:inherit;font-size:clamp(18px,2vw,23px);line-height:1.85;color:#343f35; }
+.sahabat-reader .sahabat-story-text::first-letter { font-size:2.1em;font-weight:850;color:#2e7963;float:left;line-height:1;margin:4px 7px 0 0; }
+.sahabat-reader .sahabat-detail-trigger { display:flex;align-items:center;gap:7px;font-weight:750;font-size:13px;color:#23634f;min-height:44px;padding:7px 0;text-align:left;cursor:pointer;border-top:1px solid #e3d8bb;margin-top:auto; }
+.sahabat-reader .sahabat-detail-trigger svg:last-child { margin-left:auto;flex-shrink:0; }
+.sahabat-reader .sahabat-page-footer { display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#8c7954; }
+.sahabat-reader .sahabat-lessons { display:grid;gap:10px;padding:0;margin:0;list-style:none; }
+.sahabat-reader .sahabat-lessons li { display:flex;gap:10px;align-items:flex-start;background:#edf4e7;border:1px solid #d7e7cf;border-radius:12px;padding:12px;font-size:clamp(15px,1.5vw,18px);line-height:1.56; }
+.sahabat-reader .sahabat-lessons li > span { flex-shrink:0;color:#2c6b50;padding-top:3px; }
+.sahabat-reader .sahabat-finish { align-self:flex-start; }
+.sahabat-reader .sahabat-controls { justify-content:space-between; }
+.sahabat-reader .sahabat-reader-options { display:flex;gap:6px;align-items:center; }
+.sahabat-reader .sahabat-reader-options button { min-height:36px;font-size:11px; }
+.sahabat-reader .sahabat-detail-panel { position:absolute;z-index:12;right:16px;top:max(70px,env(safe-area-inset-top));bottom:88px;max-width:560px;width:calc(100% - 32px);display:flex;flex-direction:column;background:#fffaf0;color:#324238;border:1px solid #d5c69f;border-radius:16px;box-shadow:0 8px 30px #0d3b2ccc;overflow:hidden; }
+.sahabat-reader .sahabat-detail-header { padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#e7efe2;border-bottom:1px solid #cad5bd; }
+.sahabat-reader .sahabat-detail-header h2 { font-size:18px;font-weight:850;color:#1e5b46; }
+.sahabat-reader .sahabat-detail-header button,.sahabat-reader .sahabat-hadith-header button { flex-shrink:0;min-width:40px;min-height:40px;display:grid;place-items:center;background:#f8f0dd;border:1px solid #dfd0ae;border-radius:9px;cursor:pointer;color:#215743; }
+.sahabat-reader .sahabat-detail-body { overflow:auto;overscroll-behavior:contain;padding:16px;display:flex;flex-direction:column;gap:12px;font-size:14px;line-height:1.7; }
+.sahabat-reader .sahabat-detail-body h3 { font-size:15px;color:#225b46;font-weight:850; }
+.sahabat-reader .sahabat-detail-body ul { padding-left:18px;list-style:disc; }
+.sahabat-reader .sahabat-detail-body li+li{margin-top:6px;}
+.sahabat-reader .sahabat-detail-arabic { color:#1f5b46;font-size:24px;line-height:1.9; }
+.sahabat-reader .sahabat-hadith { background:#f3ead3;border:1px solid #decca5;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:11px;overflow-wrap:anywhere; }
+.sahabat-reader .sahabat-hadith-header { display:flex;justify-content:space-between;align-items:center;gap:8px; }
+.sahabat-reader .sahabat-hadith-header > div { display:flex;gap:5px; flex-shrink:0; }
+.sahabat-reader .sahabat-source-note { color:#70644b;font-size:12px; }
+.sahabat-reader .nabi-notice { z-index:14; }
+@media(max-width:1023px){.sahabat-library .sahabat-shelf{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media(max-width:767px){
+ .sahabat-library .sahabat-heading { padding:2px 0 10px; }
+ .sahabat-library .sahabat-heading .nabi-library-heading { gap:9px; }
+ .sahabat-library .sahabat-heading h1 { font-size:20px; }
+ .sahabat-library .sahabat-heading p { font-size:11px;line-height:1.5; }
+ .sahabat-library .sahabat-toolbar { margin-bottom:12px;padding:9px;gap:8px; }
+ .sahabat-library .sahabat-toolbar .nabi-filters { gap:5px; }
+ .sahabat-library .sahabat-toolbar .nabi-filters button { min-height:30px;padding:5px 8px;font-size:10px; }
+ .sahabat-library .sahabat-shelf { grid-template-columns:repeat(2,minmax(0,1fr));gap:12px; }
+ .sahabat-library .sahabat-book { border-left-width:5px;border-radius:5px 12px 12px 5px; }
+ .sahabat-library .sahabat-book-name { padding:8px 8px 7px; }
+ .sahabat-library .sahabat-book-name h2 { font-size:clamp(12px,3.3vw,16px); }
+ .sahabat-library .sahabat-book-name p { font-size:11px; }
+ .sahabat-reader .nabi-reader-bar { grid-template-columns:42px minmax(0,1fr) 76px; }
+ .sahabat-reader .sahabat-jacket { border:3px solid color-mix(in srgb,var(--story-color),#dcc18d 30%); border-left-width:7px; }
+ .sahabat-reader .sahabat-jacket::before { display:none; }
+ .sahabat-reader .sahabat-jacket .folio-cover-artwork { inset:0 0 27%; height:73%; }
+ .sahabat-reader .sahabat-jacket-heading { inset:11px 10px auto;font-size:11px; }
+ .sahabat-reader .sahabat-jacket-title { padding:12px 12px 16px; }
+ .sahabat-reader .sahabat-jacket-title h1 { font-size:clamp(22px,5.7vw,31px); }
+ .sahabat-reader .sahabat-jacket-title p { font-size:13px; }
+ .sahabat-reader .sahabat-picture { padding:0; }
+ .sahabat-reader .sahabat-picture .sahabat-art { width:100%;height:clamp(165px,35dvh,350px);aspect-ratio:auto;border-radius:0;box-shadow:none; }
+ .sahabat-reader .sahabat-picture .sahabat-art img { height:100%;object-fit:cover;object-position:center;mask-image:none; }
+ .sahabat-reader .sahabat-page { padding:14px clamp(13px,4vw,21px) 19px;gap:12px; }
+ .sahabat-reader .sahabat-page h1 { font-size:clamp(21px,5.3vw,27px); }
+ .sahabat-reader .sahabat-story-text { font-size:clamp(16px,4.1vw,20px);line-height:1.7; }
+ .sahabat-reader .sahabat-page-meta { font-size:11px;padding-bottom:8px; }
+ .sahabat-reader .sahabat-page-footer { display:none; }
+ .sahabat-reader .sahabat-lessons { gap:8px; }
+ .sahabat-reader .sahabat-lessons li { padding:10px;font-size:14px; }
+ .sahabat-reader .sahabat-detail-trigger { font-size:11px;min-height:40px; }
+ .sahabat-reader .sahabat-reader-options { justify-content:center;gap:8px;margin:0 0 5px; }
+ .sahabat-reader .sahabat-reader-options button { min-height:26px;padding:4px 8px;font-size:10px;border-radius:7px; }
+ .sahabat-reader .sahabat-detail-panel { top:max(54px,env(safe-area-inset-top));right:9px;bottom:82px;width:calc(100% - 18px); }
+}
+@media(prefers-reduced-motion:reduce){
+ .sahabat-library .sahabat-book { transition:none; }
+ .sahabat-reader .sahabat-art img { animation:none !important; }
+ .sahabat-reader .sahabat-art-light { display:none; }
+}
+/* Keep small cover text readable over every one of the warm jacket colors. */
+.sahabat-library .sahabat-book-name,
+.sahabat-reader .sahabat-jacket-title { background:linear-gradient(155deg,color-mix(in srgb,var(--story-color),#142e27 32%),color-mix(in srgb,var(--story-color),#142e27 47%)); }
+@media(max-width:767px){ .sahabat-reader .sahabat-reader-options button { min-height:32px;padding:5px 11px; } }

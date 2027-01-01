@@ -1,613 +1,292 @@
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { ArrowLeft, BookOpen, Bookmark, Check, ChevronLeft, ChevronRight, Copy, Search, Square, Volume2, X } from 'lucide-react';
+import { KISAH_20_SAHABAT, SAHABAT_CATEGORY_META, type KisahSahabatItem, type SahabatCategory } from '../../data/kisahSahabatData';
+import { SAHABAT_BOOKS, sahabatArt } from '../../data/sahabatStorybook';
 import { useUiText } from '../../services/UiLanguageContext';
-import React, { useEffect, useMemo, useState } from 'react';
-import {
-  ArrowLeft,
-  BookOpen,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Copy,
-  Search,
-  Square,
-  Star,
-  Users,
-  Volume2,
-} from 'lucide-react';
-import {
-  KISAH_20_SAHABAT,
-  SAHABAT_CATEGORY_META,
-  type KisahSahabatItem,
-  type SahabatCategory,
-} from '../../data/kisahSahabatData';
+import { ProphetBookFlip, type ProphetBookFlipRef } from './ProphetBookFlip';
+import './kisah-nabi.css';
+import './prophet-book-flip.css';
+import './kisah-sahabat.css';
 
-interface KisahSahabatViewProps {
-  onToast: (msg: string) => void;
-  onBack: () => void;
+interface Props { onToast: (msg: string) => void; onBack: () => void }
+type Filter = 'all' | 'unread' | 'read' | SahabatCategory;
+type Position = Record<number,number>;
+type Speech = 'story' | 'hadith' | null;
+const READ_KEY = 'lentera_kisah_sahabat_read_v1';
+const POS_KEY = 'lentera_kisah_sahabat_position_v1';
+const LAST_PAGE = 3, TOTAL_PAGES = 5;
+const load = (key: string): unknown => { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch { return null; } };
+const save = (key: string, value: unknown) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+const validPage = (page: unknown): page is number => Number.isInteger(page) && (page as number) >= 0 && (page as number) <= LAST_PAGE;
+const getPage = (id: number, page: number) => sahabatArt(id, page === LAST_PAGE ? 2 : page);
+const loaded = new Map<string, Promise<void>>();
+function warm(src: string) {
+  let promise = loaded.get(src);
+  if (!promise) {
+    const image = new Image();
+    image.src = src;
+    promise = image.decode().catch(() => { loaded.delete(src); });
+    loaded.set(src, promise);
+    if (loaded.size > 16) loaded.delete(loaded.keys().next().value!);
+  }
+  return promise;
+}
+function warmNearby(id: number, page: number) {
+  void warm(getPage(id, page));
+  if (page < LAST_PAGE) void warm(getPage(id,page+1));
+  if (page > -1) void warm(getPage(id,page-1));
+}
+function Art({ id, page, alt, className = '', animated = false }: {id:number;page:number;alt:string;className?:string;animated?:boolean}) {
+  return <div className={`sahabat-art ${className} ${animated ? 'sahabat-art-animated' : ''}`}>
+    <img src={getPage(id,page)} alt={alt} draggable={false} decoding="sync"/>
+    {animated && <div className="sahabat-art-light" aria-hidden="true"><i/><i/><i/></div>}
+  </div>;
 }
 
-const READ_STORAGE_KEY = 'lentera_kisah_sahabat_read_v1';
-
-const CATEGORY_MAP = new Map(SAHABAT_CATEGORY_META.map((c) => [c.id, c]));
-
-export const KisahSahabatView: React.FC<KisahSahabatViewProps> = ({ onToast, onBack }) => {
-  const uiText = useUiText();
-  const [readIds, setReadIds] = useState<number[]>(() => {
-    try {
-      const raw = localStorage.getItem(READ_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as number[];
-        if (Array.isArray(parsed)) return parsed;
-      }
-    } catch {
-      // ignore
-    }
-    return [];
+export const KisahSahabatView: React.FC<Props> = ({onToast,onBack}) => {
+  const t = useUiText();
+  const [readIds,setReadIds] = useState<number[]>(() => {
+    const v = load(READ_KEY);
+    return Array.isArray(v) ? [...new Set(v.filter((id): id is number => Number.isInteger(id) && id >= 1 && id <= 20))] : [];
   });
+  const [positions,setPositions] = useState<Position>(() => {
+    const v = load(POS_KEY);
+    return v && typeof v === 'object' && !Array.isArray(v) ? v as Position : {};
+  });
+  const [query,setQuery] = useState('');
+  const [filter,setFilter] = useState<Filter>('all');
+  const [selectedId,setSelectedId] = useState<number|null>(null);
+  const [page,setPage] = useState(-1);
+  const [busy,setBusy] = useState(false);
+  const [details,setDetails] = useState(false);
+  const [speaking,setSpeaking] = useState<Speech>(null);
+  const [notice,setNotice] = useState('');
+  const [motion,setMotion] = useState(true);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const flipRef = useRef<ProphetBookFlipRef>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const opener = useRef<HTMLElement|null>(null);
+  const request = useRef(0);
+  const speechVersion = useRef(0);
+  const detailClose = useRef<HTMLButtonElement>(null);
+  const lastDetailTrigger = useRef<HTMLElement|null>(null);
+  const active = KISAH_20_SAHABAT.find(s=>s.id===selectedId);
+  const open = !!active;
+  const story = active ? SAHABAT_BOOKS[active.id] : null;
+  const isRead = !!active && readIds.includes(active.id);
+  const next = active ? KISAH_20_SAHABAT.find(s=>s.id===active.id+1) : undefined;
+  const cover = page === -1;
+  const reflection = page === LAST_PAGE;
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [activeCategory, setActiveCategory] = useState<'Semua' | SahabatCategory>('Semua');
-  const [selectedId, setSelectedId] = useState<number | null>(null);
-  const [pageIdx, setPageIdx] = useState(0);
-
-  // Speech synthesis states
-  const [isSpeakingStory, setIsSpeakingStory] = useState(false);
-  const [isSpeakingHadits, setIsSpeakingHadits] = useState(false);
-  const [copiedHadits, setCopiedHadits] = useState(false);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(READ_STORAGE_KEY, JSON.stringify(readIds));
-    } catch {
-      // ignore
-    }
-  }, [readIds]);
-
-  const stopAllSpeech = () => {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-    }
-    setIsSpeakingStory(false);
-    setIsSpeakingHadits(false);
-  };
-
-  useEffect(() => {
-    return () => {
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
+  useEffect(()=>save(READ_KEY,readIds),[readIds]);
+  useEffect(()=>save(POS_KEY,positions),[positions]);
+  useEffect(()=>{
+    if (!notice) return;
+    const timer = window.setTimeout(()=>setNotice(''),4200);
+    return ()=>window.clearTimeout(timer);
+  },[notice]);
+  useLayoutEffect(()=>{
+    if (!open || !dialogRef.current) return;
+    const dialog=dialogRef.current;
+    const previousOverflow=document.body.style.overflow;
+    document.body.style.overflow='hidden';
+    dialog.showModal();
+    return ()=>{
+      if(dialog.open) dialog.close();
+      document.body.style.overflow=previousOverflow;
+      opener.current?.focus({preventScroll:true});
     };
-  }, []);
+  },[open]);
+  useLayoutEffect(()=>{scrollRef.current?.scrollTo({top:0,behavior:'instant'});},[selectedId,page]);
+  useLayoutEffect(()=>{if(details) detailClose.current?.focus();},[details]);
+  useEffect(()=>{if(active) warmNearby(active.id,page);},[selectedId,page]);
+  useEffect(()=>()=>{request.current++; speechVersion.current++; if('speechSynthesis' in window) window.speechSynthesis.cancel();},[]);
 
-  const activeSahabat: KisahSahabatItem | null = useMemo(
-    () => (selectedId ? KISAH_20_SAHABAT.find((s) => s.id === selectedId) ?? null : null),
-    [selectedId]
-  );
-
-  const openBook = (item: KisahSahabatItem) => {
-    stopAllSpeech();
-    setCopiedHadits(false);
-    setSelectedId(item.id);
-    setPageIdx(0);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  const announce=(message:string)=>{if(open) setNotice(t(message)); else onToast(t(message));};
+  const stopSpeech=()=>{
+    speechVersion.current++;
+    if('speechSynthesis' in window) window.speechSynthesis.cancel();
+    setSpeaking(null);
   };
-
-  const closeBook = () => {
-    stopAllSpeech();
-    setCopiedHadits(false);
-    setSelectedId(null);
-    setPageIdx(0);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  const speak=(text:string, mode:Exclude<Speech,null>)=>{
+    if(speaking===mode) {stopSpeech();return;}
+    if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance==='undefined') {announce(mode==='story'?'Perangkat ini belum dapat membacakan cerita.':'Bacaan suara Arab belum tersedia di perangkat ini.');return;}
+    stopSpeech();
+    const version=++speechVersion.current;
+    try {
+      const utterance=new SpeechSynthesisUtterance(text);
+      utterance.lang=mode==='story'?'id-ID':'ar-SA';
+      utterance.rate=mode==='story'?.88:.85;
+      const voice=window.speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith(mode==='story'?'id':'ar'));
+      if(voice) utterance.voice=voice;
+      utterance.onend=()=>{if(speechVersion.current===version) setSpeaking(null);};
+      utterance.onerror=()=>{if(speechVersion.current===version){setSpeaking(null);announce('Suara tidak dapat diputar. Periksa suara perangkat.');}};
+      setSpeaking(mode);
+      window.speechSynthesis.speak(utterance);
+    }catch{setSpeaking(null);announce('Suara tidak dapat diputar.');}
   };
-
-  const toggleRead = (id: number, forceDone = false) => {
-    setReadIds((prev) => {
-      if (forceDone) {
-        if (prev.includes(id)) return prev;
-        onToast('Biografi ditandai selesai dibaca');
-        return [...prev, id];
-      }
-      if (prev.includes(id)) {
-        onToast('Tanda selesai dibatalkan');
-        return prev.filter((x) => x !== id);
-      }
-      onToast('Biografi ditandai selesai dibaca');
-      return [...prev, id];
+  const toggleRead=(id:number,force=false)=>{
+    const done=readIds.includes(id);
+    if(force && done) return;
+    setReadIds(prev=>done ? prev.filter(x=>x!==id) : [...prev.filter(x=>x!==id),id]);
+    announce(done?'Tanda selesai dibatalkan':'Kisah ditandai selesai dibaca');
+  };
+  const position=(id:number)=>validPage(positions[id]) ? positions[id] : -1;
+  const openBook=async(item:KisahSahabatItem)=>{
+    const ticket=++request.current;
+    const start=readIds.includes(item.id)?-1:position(item.id);
+    if(!open) opener.current=document.activeElement as HTMLElement;
+    warmNearby(item.id,start);
+    let timer:ReturnType<typeof setTimeout>|undefined;
+    await Promise.race([warm(getPage(item.id,start)), new Promise<void>(resolve=>{timer=setTimeout(resolve,850);})]);
+    clearTimeout(timer);
+    if(ticket!==request.current) return;
+    stopSpeech();setDetails(false);setNotice('');setBusy(false);setSelectedId(item.id);setPage(start);
+  };
+  const closeBook=()=>{
+    request.current++; stopSpeech();setDetails(false);setNotice('');setBusy(false);setSelectedId(null);setPage(-1);
+  };
+  const go=(target:number)=>{
+    if(busy || details || target===page || target < -1 || target>LAST_PAGE) return;
+    flipRef.current?.turnTo(target);
+  };
+  const commit=(target:number)=>{
+    setPage(target);
+    if(active && target>=0) setPositions(prev=>({...prev,[active.id]:target}));
+  };
+  const showDetail=()=>{
+    lastDetailTrigger.current=document.activeElement as HTMLElement;
+    setDetails(true);
+  };
+  const hideDetail=()=>{
+    if(speaking==='hadith') stopSpeech();
+    setDetails(false);
+    lastDetailTrigger.current?.focus({preventScroll:true});
+  };
+  const finish=()=>{
+    if(!active) return;
+    toggleRead(active.id,true);
+    if(next) void openBook(next); else closeBook();
+  };
+  const copyHadith=async(item:KisahSahabatItem)=>{
+    const h=item.haditsTerkait;
+    try{
+      await navigator.clipboard.writeText(`${h.arab}\n${h.latin}\n"${h.arti}"\n(${h.perawi} — terkait ${item.nama})`);
+      announce('Hadits / riwayat berhasil disalin');
+    }catch{announce('Tidak dapat menyalin. Tekan dan tahan teks untuk menyalin.');}
+  };
+  const filtered=useMemo(()=>{
+    const q=query.trim().toLowerCase();
+    return KISAH_20_SAHABAT.filter(s=>{
+      if(filter==='read' && !readIds.includes(s.id)) return false;
+      if(filter==='unread' && readIds.includes(s.id)) return false;
+      if(filter!=='all' && filter!=='read' && filter!=='unread' && s.kategori!==filter) return false;
+      return !q || [s.nama,s.namaArab,s.gelar,s.kategori,s.asalKabilah,SAHABAT_BOOKS[s.id].theme,...s.keistimewaan,...s.halamanCerita].some(v=>v.toLowerCase().includes(q));
     });
-  };
+  },[query,filter,readIds]);
 
-  const handleToggleStorySpeech = (text: string) => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      onToast('Perangkat ini belum dapat membacakan kisah.');
-      return;
-    }
-    if (isSpeakingStory) {
-      stopAllSpeech();
-      return;
-    }
-    try {
-      stopAllSpeech();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = 'id-ID';
-      utter.rate = 0.96;
-      const voices = window.speechSynthesis.getVoices();
-      const idVoice = voices.find((v) => v.lang.toLowerCase().startsWith('id'));
-      if (idVoice) utter.voice = idVoice;
-      utter.onend = () => setIsSpeakingStory(false);
-      utter.onerror = () => setIsSpeakingStory(false);
-      setIsSpeakingStory(true);
-      window.speechSynthesis.speak(utter);
-    } catch {
-      setIsSpeakingStory(false);
-      onToast('Gagal membacakan kisah.');
-    }
-  };
-
-  const handleToggleHaditsAudio = (arabicText: string) => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      onToast('Bacaan suara Arab belum tersedia di perangkat ini.');
-      return;
-    }
-    if (isSpeakingHadits) {
-      stopAllSpeech();
-      return;
-    }
-    try {
-      stopAllSpeech();
-      const utter = new SpeechSynthesisUtterance(arabicText);
-      utter.lang = 'ar-SA';
-      utter.rate = 0.85;
-      const voices = window.speechSynthesis.getVoices();
-      const arVoice = voices.find((v) => v.lang.toLowerCase().startsWith('ar'));
-      if (arVoice) utter.voice = arVoice;
-      utter.onend = () => setIsSpeakingHadits(false);
-      utter.onerror = () => setIsSpeakingHadits(false);
-      setIsSpeakingHadits(true);
-      window.speechSynthesis.speak(utter);
-    } catch {
-      setIsSpeakingHadits(false);
-      onToast('Gagal memutar bacaan hadits.');
-    }
-  };
-
-  const handleCopyHadits = async (item: KisahSahabatItem) => {
-    const { arab, latin, arti, perawi } = item.haditsTerkait;
-    const text = `${arab}\n${latin}\n"${arti}"\n(${perawi} — terkait ${item.nama})`;
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      // ignore
-    }
-    setCopiedHadits(true);
-    onToast('Hadits / riwayat berhasil disalin');
-    window.setTimeout(() => setCopiedHadits(false), 1800);
-  };
-
-  const filteredList = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return KISAH_20_SAHABAT.filter((s) => {
-      if (activeCategory !== 'Semua' && s.kategori !== activeCategory) return false;
-      if (!q) return true;
-      return (
-        s.nama.toLowerCase().includes(q) ||
-        s.gelar.toLowerCase().includes(q) ||
-        s.kategori.toLowerCase().includes(q) ||
-        s.asalKabilah.toLowerCase().includes(q) ||
-        s.keistimewaan.some((k) => k.toLowerCase().includes(q)) ||
-        s.halamanCerita.some((p) => p.toLowerCase().includes(q))
-      );
-    });
-  }, [searchQuery, activeCategory]);
-
-  // ---------------- TINGKAT 2: BUKU TERBUKA 2 HALAMAN ----------------
-  if (activeSahabat) {
-    const totalPages = activeSahabat.halamanCerita.length;
-    const safePage = Math.min(pageIdx, totalPages - 1);
-    const isLastPage = safePage === totalPages - 1;
-    const isRead = readIds.includes(activeSahabat.id);
-    const nextSahabat = KISAH_20_SAHABAT.find((s) => s.id === activeSahabat.id + 1) ?? null;
-    const catMeta = CATEGORY_MAP.get(activeSahabat.kategori);
-    const pageText = activeSahabat.halamanCerita[safePage] ?? '';
-    const speechText = isLastPage
-      ? `${pageText} Pelajaran dan keteladanan: ${activeSahabat.hikmah.join('. ')}`
-      : pageText;
-
-    const goPage = (next: number) => {
-      stopAllSpeech();
-      setPageIdx(next);
-    };
-
-    const handleFinishAndNext = () => {
-      toggleRead(activeSahabat.id, true);
-      if (nextSahabat) {
-        openBook(nextSahabat);
-      } else {
-        closeBook();
-      }
-    };
-
-    return (
-      <div className="max-w-6xl mx-auto space-y-3">
-        {/* Bar Navigasi Atas */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5 mb-3">
-          <button
-            type="button"
-            onClick={closeBook}
-            className="btn-3d-cream px-3.5 py-2 text-xs inline-flex items-center gap-1.5 cursor-pointer"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />{uiText(" Kembali ke Daftar Sahabat")}</button>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => handleToggleStorySpeech(speechText)}
-              className={`px-3.5 py-2 text-xs inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-                isSpeakingStory ? 'btn-3d-gold' : 'btn-3d-cream'
-              }`}
-            >
-              {isSpeakingStory ? (
-                <>
-                  <Square className="w-3.5 h-3.5 fill-current" /> Hentikan
-                </>
-              ) : (
-                <>
-                  <Volume2 className="w-3.5 h-3.5" /> Bacakan Kisah
-                </>
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => toggleRead(activeSahabat.id)}
-              className={`px-3.5 py-2 text-xs inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-                isRead ? 'btn-3d-green' : 'btn-3d-cream'
-              }`}
-            >
-              <Check className="w-3.5 h-3.5" />
-              {isRead ? 'Sudah Dibaca' : 'Tandai Selesai'}
-            </button>
-          </div>
+  const renderSide=(index:number,side:'left'|'right'|'mobile',interactive:boolean)=>{
+    if(!active || !story) return null;
+    const isCover=index<0, isReflection=index===LAST_PAGE;
+    if(isCover){
+      if(side==='left') return <div className="folio-blank"/>;
+      return <section className="folio-coverface sahabat-jacket" style={{'--story-color':story.color} as React.CSSProperties}>
+        <button type="button" className="folio-cover-artwork" onClick={()=>go(0)} aria-label={t('Buka buku')+' '+active.nama} tabIndex={interactive?0:-1}>
+          <Art id={active.id} page={0} alt={'Ilustrasi sampul '+active.nama} animated={interactive && motion}/>
+        </button>
+        <div className="sahabat-jacket-heading"><span>{t('Kisah Sahabat')}</span><span>{String(active.id).padStart(2,'0')}</span></div>
+        <div className="sahabat-jacket-title">
+          <span className="sahabat-arabic font-arabic" lang="ar" dir="rtl">{active.namaArab}</span>
+          <h1>{active.nama}</h1>
+          <p>{story.theme}</p>
+          <button type="button" className="sahabat-open" onClick={()=>go(0)}>{t('Buka buku')} <ChevronRight size={19}/></button>
         </div>
-
-        {/* Wadah Buku Terbuka 2 Halaman */}
-        <div className="bg-[#FDFBF7] border-2 border-[#D8CEBA] border-b-4 rounded-3xl shadow-md overflow-hidden">
-          <div className="grid grid-cols-1 lg:grid-cols-2">
-            {/* HALAMAN KIRI: Profil, Keistimewaan & Hadits Terkait */}
-            <div className="p-5 sm:p-6 lg:border-r lg:border-[#E2D8C3] lg:shadow-[inset_-12px_0_20px_-15px_rgba(0,0,0,0.08)]">
-              <div className="border border-[#E6DEC8] rounded-2xl p-5 bg-[#F8F3E8]/60 h-full flex flex-col justify-between gap-4">
-                <div className="space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span
-                      className="px-3 py-1 rounded-full text-[10px] font-extrabold tracking-wider uppercase border"
-                      style={{
-                        backgroundColor: catMeta?.bg ?? '#FEF3C7',
-                        borderColor: catMeta?.border ?? '#E5CA6A',
-                        color: catMeta?.text ?? '#92400E',
-                      }}
-                    >
-                      {activeSahabat.kategori}
-                    </span>
-                    <span className="text-[11px] font-extrabold text-[#6E675C] tabular-nums">
-                      BIOGRAFI #{String(activeSahabat.id).padStart(2, '0')}
-                    </span>
-                  </div>
-
-                  {/* Kaligrafi Arab */}
-                  <div className="text-center py-2.5 px-3 rounded-xl bg-[#FCF9F2] border border-[#E6DEC8]">
-                    <div className="text-2xl sm:text-3xl font-arabic font-bold text-[#1F6352] leading-[1.9]">
-                      {activeSahabat.namaArab}
-                    </div>
-                  </div>
-
-                  <div>
-                    <h1 className="text-xl sm:text-2xl font-extrabold text-[#1C2B25] leading-snug">
-                      {activeSahabat.nama}
-                    </h1>
-                    <p className="mt-1 text-xs font-bold text-[#B45309] leading-snug">
-                      {activeSahabat.gelar}
-                    </p>
-                    <div className="mt-2 flex items-start gap-1.5 text-xs text-[#4B5B53]">
-                      <Users className="w-3.5 h-3.5 text-[#1F6352] shrink-0 mt-0.5" />
-                      <span>{activeSahabat.asalKabilah}</span>
-                    </div>
-                  </div>
-
-                  {/* Keistimewaan & Jasa Utama */}
-                  <div className="space-y-2 pt-1">
-                    <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#B45309]">
-                      Keistimewaan &amp; Jasa Utama
-                    </h2>
-                    <ul className="space-y-1.5">
-                      {activeSahabat.keistimewaan.map((k, idx) => (
-                        <li
-                          key={idx}
-                          className="flex items-start gap-2 text-xs text-[#2D3B35] leading-relaxed"
-                        >
-                          <Star className="w-3.5 h-3.5 text-[#D97706] fill-[#F59E0B] shrink-0 mt-0.5" />
-                          <span>{k}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-
-                {/* Hadits / Riwayat Terkait */}
-                <div className="rounded-xl bg-[#FCF9F2] border border-[#DFD5C0] p-4 space-y-2.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[11px] font-extrabold text-[#1F6352]">{uiText("Hadits / Riwayat Terkait:")}</span>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => handleToggleHaditsAudio(activeSahabat.haditsTerkait.arab)}
-                        className={`px-2.5 py-1 text-[10.5px] inline-flex items-center gap-1 cursor-pointer ${
-                          isSpeakingHadits ? 'btn-3d-gold' : 'btn-3d-cream'
-                        }`}
-                      >
-                        {isSpeakingHadits ? (
-                          <>
-                            <Square className="w-3 h-3 fill-current" /> Jeda
-                          </>
-                        ) : (
-                          <>
-                            <Volume2 className="w-3 h-3" />{uiText(" Dengarkan")}</>
-                        )}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleCopyHadits(activeSahabat)}
-                        aria-label={uiText("Salin hadits")}
-                        className="btn-3d-cream px-2 py-1 text-[10.5px] inline-flex items-center gap-1 cursor-pointer"
-                      >
-                        {copiedHadits ? (
-                          <Check className="w-3 h-3 text-[#1F6352]" />
-                        ) : (
-                          <Copy className="w-3 h-3" />
-                        )}
-                        Salin
-                      </button>
-                    </div>
-                  </div>
-
-                  <p className="font-arabic text-right text-xl sm:text-2xl text-[#1C2B25] leading-[2.1]">
-                    {activeSahabat.haditsTerkait.arab}
-                  </p>
-                  <p className="text-[11.5px] font-semibold text-[#92400E] leading-relaxed">
-                    {activeSahabat.haditsTerkait.latin}
-                  </p>
-                  <p className="text-xs italic text-[#4B5B53] leading-relaxed">
-                    &ldquo;{activeSahabat.haditsTerkait.arti}&rdquo;
-                  </p>
-                  <div className="text-[11px] font-extrabold text-[#1F6352] pt-0.5">
-                    — {activeSahabat.haditsTerkait.perawi}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* HALAMAN KANAN: Narasi Biografi & Pelajaran */}
-            <div className="p-5 sm:p-7 flex flex-col justify-between gap-5 min-h-[380px]">
-              <div className="space-y-4">
-                <div className="flex items-center justify-between gap-2 border-b border-[#EAE2CF] pb-3">
-                  <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#1F6352]">
-                    <BookOpen className="w-4 h-4" />
-                    Lembar Biografi
-                  </div>
-                  <span className="text-xs font-bold text-[#6E675C] tabular-nums">
-                    Halaman {safePage + 1} dari {totalPages}
-                  </span>
-                </div>
-
-                <p className="text-sm sm:text-[15px] text-[#1F2937] leading-[1.85] first-letter:text-3xl first-letter:font-bold first-letter:text-[#D97706] first-letter:mr-1.5 first-letter:float-left first-letter:leading-none">
-                  {pageText}
-                </p>
-
-                {/* Kotak Pelajaran & Keteladanan di Halaman Terakhir */}
-                {isLastPage && (
-                  <div className="bg-[#E6F2EC] border border-[#1F6352]/20 rounded-xl p-4 space-y-2 mt-4">
-                    <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#1F6352]">{uiText("Pelajaran & Keteladanan:")}</h3>
-                    <ul className="space-y-1.5 text-xs sm:text-sm text-[#1C2B25] leading-relaxed list-disc pl-4">
-                      {activeSahabat.hikmah.map((h, i) => (
-                        <li key={i}>{h}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-
-              <div className="text-[11px] text-[#8B8273] flex items-center justify-between pt-3 border-t border-[#EAE2CF]">
-                <span className="truncate pr-2">{activeSahabat.nama}</span>
-                <span className="tabular-nums shrink-0">
-                  {String(safePage + 1).padStart(2, '0')} / {String(totalPages).padStart(2, '0')}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Footer Navigasi Halaman */}
-          <div className="bg-[#F4EFE6] border-t border-[#E2D8C3] px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2.5">
-            <button
-              type="button"
-              disabled={safePage === 0}
-              onClick={() => goPage(Math.max(0, safePage - 1))}
-              className="btn-3d-cream px-3.5 py-2 text-xs inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
-            >
-              <ChevronLeft className="w-4 h-4" />{uiText(" Halaman Sebelumnya")}</button>
-
-            <div className="flex flex-col items-center gap-1">
-              <div className="flex items-center gap-1.5">
-                {activeSahabat.halamanCerita.map((_, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => goPage(idx)}
-                    aria-label={`Halaman ${idx + 1}`}
-                    className={`h-2 rounded-full transition-all cursor-pointer ${
-                      idx === safePage
-                        ? 'w-6 bg-[#1F6352]'
-                        : 'w-2 bg-[#CFC4AE] hover:bg-[#1F6352]/50'
-                    }`}
-                  />
-                ))}
-              </div>
-              <span className="text-[11px] font-bold text-[#56655D] tabular-nums">
-                Bab {safePage + 1} / {totalPages}
-              </span>
-            </div>
-
-            {!isLastPage ? (
-              <button
-                type="button"
-                onClick={() => goPage(Math.min(totalPages - 1, safePage + 1))}
-                className="btn-3d-green px-3.5 py-2 text-xs inline-flex items-center gap-1 cursor-pointer"
-              >{uiText("Halaman Berikutnya ")}<ChevronRight className="w-4 h-4" />
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={handleFinishAndNext}
-                className="btn-3d-green px-3.5 py-2 text-xs inline-flex items-center gap-1 cursor-pointer"
-              >
-                <Check className="w-3.5 h-3.5" />
-                {uiText(nextSahabat
-                  ? 'Selesai & Lanjut Sahabat Berikutnya'
-                  : 'Selesai & Kembali ke Daftar')}
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            )}
-          </div>
-        </div>
+      </section>;
+    }
+    const chapter=story.chapters[index];
+    const title=isReflection?'Hikmah & Keteladanan':chapter.title;
+    const left=<figure className="folio-picture-page sahabat-picture">
+      <Art id={active.id} page={index} alt={'Ilustrasi simbolik: '+title} animated={interactive && motion}/>
+    </figure>;
+    const right=<article className="folio-text-page nabi-page sahabat-page">
+      <div className="sahabat-page-meta"><span>{t(isReflection?'Renungan':`Bagian ${index+1} dari 3`)}</span><span>{String(index+2).padStart(2,'0')}</span></div>
+      <h1>{t(title)}</h1>
+      {isReflection ? <ul className="sahabat-lessons">{active.hikmah.map((h,i)=><li key={i}><span><Check size={18}/></span><p>{h}</p></li>)}</ul> : <p className="sahabat-story-text">{chapter.text}</p>}
+      {isReflection && <button type="button" onClick={finish} className="nabi-primary sahabat-finish"><Check size={18}/>{t(next?'Selesai & lanjut':'Selesai & kembali')}</button>}
+      <button type="button" className="sahabat-detail-trigger" onClick={showDetail}><BookOpen size={17}/>{t('Profil, kisah lengkap & riwayat')}<ChevronRight size={16}/></button>
+      <div className="sahabat-page-footer"><span>Lentera Ibrahim</span><span>{index+2} / {TOTAL_PAGES}</span></div>
+    </article>;
+    return side==='left'?left:side==='right'?right:<div className="folio-mobile-sheet">{left}{right}</div>;
+  };
+  const speechText=active && story ? (cover ? active.nama+'. '+story.theme : reflection ? active.hikmah.join('. ') : story.chapters[page].title+'. '+story.chapters[page].text) : '';
+  return <div className="nabi-library sahabat-library">
+    <header className="nabi-library-header sahabat-heading">
+      <div className="nabi-library-heading"><button type="button" className="nabi-back" onClick={onBack} aria-label={t('Kembali ke Beranda')}><ArrowLeft size={20}/></button><div><h1>{t('Kisah 20 Sahabat Nabi')}</h1><p>{t('Cerita bergambar & teladan akhlak')} · {readIds.length} {t('dari 20 buku dibaca')}</p></div></div>
+      <div className="nabi-library-progress"><div className="nabi-progress-track" role="progressbar" aria-label={t('Buku selesai dibaca')} aria-valuenow={readIds.length} aria-valuemin={0} aria-valuemax={20}><i style={{width:`${readIds.length*5}%`}}/></div></div>
+    </header>
+    <div className="nabi-toolbar sahabat-toolbar">
+      <label className="nabi-search"><Search size={19}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={t('Cari nama sahabat atau kisah…')} aria-label={t('Cari kisah sahabat')}/>{query && <button type="button" onClick={()=>setQuery('')} aria-label={t('Hapus pencarian')}><X size={18}/></button>}</label>
+      <div className="nabi-filters" aria-label={t('Filter buku')}>
+        {([['all','Semua'],...SAHABAT_CATEGORY_META.map(c=>[c.id,c.label]),['unread','Belum selesai'],['read','Selesai']] as [Filter,string][]).map(([id,label])=><button type="button" key={id} aria-pressed={filter===id} onClick={()=>setFilter(id)}>{t(label)}</button>)}
       </div>
-    );
-  }
-
-  // ---------------- TINGKAT 1: PUSTAKA BIOGRAFI 20 SAHABAT ----------------
-  return (
-    <div className="max-w-6xl mx-auto space-y-4">
-      <button
-        type="button"
-        onClick={onBack}
-        className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#1F6352] hover:underline cursor-pointer"
-      >
-        <ArrowLeft className="w-3.5 h-3.5" />{uiText(" Kembali ke Beranda")}</button>
-
-      {/* Banner Hijau Zamrud */}
-      <section className="bg-gradient-to-r from-[#1F6352] to-[#267561] text-white rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-md">
-        <div className="space-y-1">
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-            Kisah Sahabat &amp; Sahabiyah Nabi
-          </h1>
-          <p className="text-xs sm:text-sm text-white/85 max-w-2xl">
-            Kenali biografi, pengorbanan, dan keistimewaan generasi terbaik umat Islam dalam buku interaktif.
-          </p>
-        </div>
-
-        <span className="px-4 py-2 rounded-full bg-white/15 border border-white/25 text-xs font-extrabold text-[#FDE68A] whitespace-nowrap shrink-0 self-start md:self-center tabular-nums">
-          {readIds.length}/20 Biografi Selesai
-        </span>
-      </section>
-
-      {/* Toolbar Pencarian & Filter Kategori */}
-      <div className="space-y-3">
-        <div className="relative">
-          <Search className="w-4 h-4 text-[#56655D] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={uiText("Cari nama sahabat, gelar, kabilah, atau kisah (misal: Abu Bakar, Khadijah, Khalid)...")}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#FCF9F2] border-2 border-[#E2D8C3] text-sm text-[#1C2B25] placeholder:text-[#8A948E] focus:outline-none focus:border-[#1F6352]"
-          />
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setActiveCategory('Semua')}
-            className={`px-3.5 py-2 text-xs font-extrabold cursor-pointer whitespace-nowrap ${
-              activeCategory === 'Semua' ? 'btn-3d-green' : 'btn-3d-cream'
-            }`}
-          >
-            Semua (20)
-          </button>
-          {SAHABAT_CATEGORY_META.map((cat) => {
-            const isActive = activeCategory === cat.id;
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => setActiveCategory(cat.id)}
-                className={`px-3.5 py-2 text-xs font-extrabold cursor-pointer whitespace-nowrap ${
-                  isActive ? 'btn-3d-gold' : 'btn-3d-cream'
-                }`}
-              >
-                {uiText(cat.label)}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Grid Hardcover 4 Kolom Desktop */}
-      {filteredList.length === 0 ? (
-        <div className="rounded-2xl bg-[#FCF9F2] border border-dashed border-[#D6CCB3] p-10 text-center text-sm text-[#56655D]">{uiText("Tidak ditemukan biografi sahabat dengan kata kunci “")}{searchQuery}&rdquo;.
-        </div>
-      ) : (
-        <div className="story-book-grid companion-book-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {filteredList.map((item) => {
-            const isRead = readIds.includes(item.id);
-            const catMeta = CATEGORY_MAP.get(item.kategori);
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => openBook(item)}
-                className="bg-[#FCF9F2] border-2 border-[#DFD5C0] border-l-[6px] border-l-[#D97706] border-b-4 rounded-r-2xl rounded-l-md p-4 shadow-sm hover:-translate-y-1 hover:border-[#D97706] transition-all cursor-pointer flex flex-col justify-between text-left"
-              >
-                <div>
-                  {/* Baris Atas: Badge Kategori & Status Dibaca */}
-                  <div className="flex items-center justify-between gap-1.5">
-                    <span
-                      className="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold border truncate max-w-[70%]"
-                      style={{
-                        backgroundColor: catMeta?.bg ?? '#FEF3C7',
-                        borderColor: catMeta?.border ?? '#E5CA6A',
-                        color: catMeta?.text ?? '#92400E',
-                      }}
-                    >
-                      {item.kategori}
-                    </span>
-
-                    {isRead && (
-                      <span className="px-1.5 py-0.5 rounded-full bg-[#E3EFEA] border border-[#1F6352]/30 text-[#1F6352] text-[9px] font-extrabold inline-flex items-center gap-0.5 whitespace-nowrap shrink-0">
-                        <Check className="w-2.5 h-2.5" /> Dibaca
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Bingkai Kaligrafi Arab */}
-                  <div className="bg-[#F4EFE6] border border-[#E6DEC8] rounded-xl py-4 px-2 my-3 text-center">
-                    <div className="text-xl font-arabic font-bold text-[#1F6352] leading-snug">
-                      {item.namaArab}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Bawah */}
-                <div className="space-y-1">
-                  <div className="text-sm font-extrabold text-[#1F2937] leading-snug">
-                    {item.nama}
-                  </div>
-                  <div className="text-[11px] font-semibold text-[#B45309] line-clamp-2 leading-snug">
-                    {item.gelar}
-                  </div>
-                  <div className="pt-2 text-[11px] font-extrabold text-[#1F6352] inline-flex items-center gap-0.5">
-                    Baca Biografi <ChevronRight className="w-3.5 h-3.5" />
-                  </div>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      )}
     </div>
-  );
+    {filtered.length ? <div className="nabi-shelf sahabat-shelf">
+      {filtered.map(item=>{
+        const b=SAHABAT_BOOKS[item.id], done=readIds.includes(item.id), pos=position(item.id);
+        return <button key={item.id} type="button" className="sahabat-book" style={{'--story-color':b.color} as React.CSSProperties} onPointerEnter={()=>warmNearby(item.id,pos)} onFocus={()=>warmNearby(item.id,pos)} onClick={()=>void openBook(item)} aria-label={`${item.nama}, ${t(done?'selesai dibaca':pos>=0?'lanjut membaca':'buka buku')}`}>
+          <div className="sahabat-book-picture"><img src={sahabatArt(item.id)} alt="" loading={item.id<=4?'eager':'lazy'} decoding="async"/>
+            {done && <span className="sahabat-book-status" title={t('Selesai')}><Check size={16}/></span>}
+            {!done && pos>=0 && <span className="sahabat-book-status" title={t('Lanjut membaca')}><Bookmark size={15}/></span>}
+          </div>
+          <div className="sahabat-book-name"><span className="font-arabic" lang="ar" dir="rtl">{item.namaArab}</span><h2>{item.nama}</h2><p>{b.theme}</p>
+            <span className="sahabat-book-action">{t(done?'Baca lagi':pos===LAST_PAGE?'Lanjut hikmah':pos>=0?'Lanjut bagian '+(pos+1):'Buka buku')}<ChevronRight size={15}/></span></div>
+        </button>;
+      })}
+    </div> : <div className="nabi-empty"><BookOpen size={28}/><p>{t('Tidak ada kisah yang sesuai dengan pencarian.')}</p><button className="nabi-pill" onClick={()=>{setQuery('');setFilter('all');}}>{t('Lihat semua buku')}</button></div>}
+    {active && story && createPortal(<dialog className={`nabi-reader sahabat-reader ${motion?'':'sahabat-motion-off'}`} ref={dialogRef} aria-labelledby="sahabat-title" onCancel={e=>{e.preventDefault();details?hideDetail():closeBook();}} onKeyDown={e=>{
+      if(details || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if(e.key==='ArrowLeft'){e.preventDefault();go(page-1);}
+      if(e.key==='ArrowRight'){e.preventDefault();go(page+1);}
+    }}>
+      <header className="nabi-reader-bar">
+        <button type="button" className="nabi-reader-btn nabi-reader-back" aria-label={t('Kembali ke rak buku')} onClick={closeBook}><ArrowLeft size={20}/><span>{t('Rak buku')}</span></button>
+        <div className="nabi-reader-title"><h2 id="sahabat-title">{active.nama}</h2><span>{t(cover?'Sampul buku':reflection?'Hikmah & keteladanan':`Bagian ${page+1} dari 3`)}</span></div>
+        <div className="nabi-reader-actions">
+          <button type="button" className="nabi-reader-btn" aria-label={t(speaking==='story'?'Hentikan cerita':'Bacakan cerita')} aria-pressed={speaking==='story'} disabled={busy} onClick={()=>speak(speechText,'story')}>{speaking==='story'?<Square size={18}/>:<Volume2 size={18}/>}<span>{t(speaking==='story'?'Hentikan':'Bacakan')}</span></button>
+          <button type="button" className={`nabi-reader-btn ${isRead?'nabi-done':''}`} aria-label={t(isRead?'Batalkan tanda selesai':'Tandai selesai')} aria-pressed={isRead} onClick={()=>toggleRead(active.id)}><Check size={18}/><span>{t(isRead?'Selesai':'Tandai')}</span></button>
+        </div>
+      </header>
+      {notice && <div className="nabi-notice" role="status">{notice}</div>}
+      <div ref={scrollRef} className="nabi-reader-scroll folio-reader-scroll sahabat-scroll">
+        <ProphetBookFlip key={active.id} ref={flipRef} page={page} lastPage={LAST_PAGE} renderSide={renderSide} onCommit={commit} onBusy={setBusy} onStart={()=>{stopSpeech();setDetails(false);}}/>
+      </div>
+      <footer className="nabi-reader-controls sahabat-controls">
+        <div className="nabi-pager" aria-label={t('Pilih halaman buku')}>
+          {[-1,0,1,2,3].map(i=><button type="button" disabled={busy} key={i} aria-current={i===page?'page':undefined} onClick={()=>go(i)}>{t(i===-1?'Sampul':i===3?'Hikmah':String(i+1))}</button>)}
+        </div>
+        <div className="sahabat-reader-options"><button type="button" className="nabi-reader-btn" aria-label={t('Profil & riwayat')} onClick={showDetail} disabled={busy}><BookOpen size={17}/><span>{t('Profil & riwayat')}</span></button><button type="button" className="nabi-reader-btn" aria-pressed={motion} onClick={()=>setMotion(v=>!v)}>{t(motion?'Animasi aktif':'Animasi nonaktif')}</button></div>
+        <div className="folio-mobile-controls">
+          <button type="button" className="nabi-reader-btn" aria-label={t('Halaman sebelumnya')} disabled={cover||busy} onClick={()=>go(page-1)}><ChevronLeft size={23}/></button>
+          <div className="folio-mobile-progress"><div className="folio-progress-track" role="progressbar" aria-label={t('Kemajuan membaca')} aria-valuemin={0} aria-valuemax={TOTAL_PAGES} aria-valuenow={page+2}><i style={{width:`${100*(page+2)/TOTAL_PAGES}%`}}/></div><div className="folio-progress-caption"><span>{t(cover?'Ketuk sampul untuk membaca':'Geser halaman atau gunakan panah')}</span><strong>{page+2} / {TOTAL_PAGES}</strong></div></div>
+          <button type="button" className="nabi-primary" aria-label={t(reflection?'Selesai membaca':'Halaman berikutnya')} disabled={busy} onClick={reflection?finish:()=>go(page+1)}>{reflection?<Check size={22}/>:<ChevronRight size={23}/>}</button>
+        </div>
+        <div className="nabi-nav"><button type="button" className="nabi-reader-btn" disabled={cover||busy} onClick={()=>go(page-1)}><ChevronLeft size={20}/>{t('Sebelumnya')}</button><button type="button" className="nabi-primary" disabled={busy} onClick={reflection?finish:()=>go(page+1)}>{t(reflection?(next?'Selesai & lanjut':'Selesai & kembali'):cover?'Buka buku':'Berikutnya')}{reflection?<Check size={19}/>:<ChevronRight size={20}/>}</button></div>
+      </footer>
+      {details && <aside className="sahabat-detail-panel" aria-label={t('Profil sahabat dan riwayat')}>
+        <div className="sahabat-detail-header"><h2>{active.nama}</h2><button ref={detailClose} type="button" onClick={hideDetail} aria-label={t('Tutup profil')}><X size={22}/></button></div>
+        <div className="sahabat-detail-body">
+          <p className="font-arabic sahabat-detail-arabic" lang="ar" dir="rtl">{active.namaArab}</p>
+          <strong>{active.gelar}</strong><p>{active.asalKabilah} · {active.kategori}</p>
+          <h3>{t('Keistimewaan & jasa utama')}</h3><ul>{active.keistimewaan.map((v,i)=><li key={i}>{v}</li>)}</ul>
+          <h3>{t('Kisah lengkap')}</h3>{active.halamanCerita.map((v,i)=><p key={i}>{v}</p>)}
+          <section className="sahabat-hadith"><div className="sahabat-hadith-header"><h3>{t('Hadits / Riwayat Terkait')}</h3><div>
+            <button type="button" aria-label={t(speaking==='hadith'?'Hentikan bacaan hadits':'Dengarkan hadits')} onClick={()=>speak(active.haditsTerkait.arab,'hadith')}>{speaking==='hadith'?<Square size={17}/>:<Volume2 size={17}/>}</button>
+            <button type="button" aria-label={t('Salin hadits')} onClick={()=>void copyHadith(active)}><Copy size={16}/></button>
+          </div></div><p className="font-arabic sahabat-detail-arabic" lang="ar" dir="rtl">{active.haditsTerkait.arab}</p><p>{active.haditsTerkait.latin}</p><p>{active.haditsTerkait.arti}</p><strong>{active.haditsTerkait.perawi}</strong></section>
+          <p className="sahabat-source-note">{t('Cerita bergambar disederhanakan dari biografi Lentera Ibrahim. Rujukan riwayat tercantum di atas. Ilustrasi bersifat simbolik.')}</p>
+        </div>
+      </aside>}
+    </dialog>,document.body)}
+  </div>;
 };
