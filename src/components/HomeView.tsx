@@ -184,7 +184,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
     {
       id: 'support',
       title: 'Dukung Kami',
-      subtitle: 'Dukung aplikasi',
+      subtitle: 'Doa untuk ayahanda',
       icon: SupportIcon,
       targetPage: 'support',
       tint: 'bg-[#FCE7F3]',
@@ -420,7 +420,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               Gratis Tanpa Iklan &amp; Langganan
             </h3>
             <p className="text-[11px] text-[#6E675C] leading-snug mt-0.5">
-              Lentera Ibrahim dapat digunakan tanpa iklan atau langganan. Bagikan kepada keluarga dan sahabat untuk mendukung kami.
+              Jika Lentera Ibrahim bermanfaat, mohon bacakan Al-Fatihah dan doakan almarhum ayahanda kami.
             </p>
           </div>
         </div>

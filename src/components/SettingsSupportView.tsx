@@ -3,17 +3,17 @@ import { CustomModuleIcon } from './MenuIcons';
 import {
   ArrowLeft,
   Check,
-  CheckCircle2,
   Cloud,
   Copy,
   Globe,
   Heart,
+  BookOpen,
   Palette,
   Share2,
-  ShieldCheck,
   Trash2,
 } from 'lucide-react';
 import { CITIES, PRAYER_METHODS } from '../data/constants';
+import { OFFLINE_QURAN_SURAHS } from '../data/quranData';
 import type { CityInfo, PastelTheme, PrayerMethod, UiLanguage, UserProgress, UserSettings } from '../types';
 import { ModalBase } from './AppModals';
 
@@ -303,109 +303,137 @@ export const SupportView: React.FC<{ onToast: (msg: string) => void; onBack: () 
   onToast,
   onBack,
 }) => {
-  const handleCopy = async (value: string, label: string) => {
+  const [showTranslation, setShowTranslation] = useState(false);
+  const alFatihah = OFFLINE_QURAN_SURAHS[1];
+
+  const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(value);
+      await navigator.clipboard.writeText(window.location.origin);
+      onToast('Tautan aplikasi berhasil disalin');
     } catch {
-      // ignore
+      onToast('Tautan belum dapat disalin. Salin alamat dari bilah browser.');
     }
-    onToast(`${label} berhasil disalin`);
   };
 
   const handleShare = async () => {
     const shareData = {
       title: 'Lentera Ibrahim',
-      text: 'Teman ibadah & belajar Islam harian gratis tanpa iklan dan langganan.',
+      text: 'Teman ibadah dan belajar Islam gratis. Mari doakan almarhum Ibrahim Sinambela bin Udin Sinambela.',
       url: window.location.origin,
     };
+    if (!navigator.share) {
+      await handleCopy();
+      return;
+    }
     try {
-      if (navigator.share) {
-        await navigator.share(shareData);
-        return;
+      await navigator.share(shareData);
+    } catch (error) {
+      if (!(error instanceof Error) || error.name !== 'AbortError') {
+        onToast('Belum dapat dibagikan. Gunakan Salin Tautan.');
       }
-      await navigator.clipboard.writeText(window.location.origin);
-      onToast('Tautan aplikasi disalin untuk dibagikan');
-    } catch {
-      onToast('Tautan siap dibagikan');
     }
   };
 
   return (
-    <div className="max-w-3xl space-y-5">
-      <div>
+    <div className="max-w-3xl mx-auto space-y-4 sm:space-y-5">
+      <header>
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1B5E4B] hover:underline mb-1 cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1B5E4B] hover:underline mb-2 min-h-8 cursor-pointer"
         >
-          <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Beranda
+          <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" /> Kembali ke Beranda
         </button>
-        <div className="flex items-center gap-3 mt-1">
-          <CustomModuleIcon iconKey="support" alt="Dukung Lentera Ibrahim" className="w-11 h-11 rounded-2xl shadow-xs" />
-          <div>
-            <h1 className="text-2xl font-extrabold text-[#1C2B25] tracking-tight leading-tight">Dukung Lentera Ibrahim</h1>
-          </div>
-        </div>
-      </div>
-
-      {/* Commitment Card */}
-      <div className="rounded-3xl bg-gradient-to-br from-[#1B5E4B] to-[#246D58] text-white p-6 sm:p-7 space-y-3 shadow-md">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-[#FDE68A] text-xs font-extrabold">
-          <ShieldCheck className="w-4 h-4" /> Gratis Tanpa Iklan &amp; Langganan
-        </div>
-        <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight">
-          Teman ibadah tanpa iklan
-        </h2>
-        <p className="text-sm text-white/85 leading-relaxed">
-          Baca Al-Qur&apos;an, berdzikir, dan belajar Islam setiap hari tanpa berlangganan.
-        </p>
-      </div>
-
-      {/* Prayer & Share Card */}
-      <div className="rounded-3xl bg-[#FCF9F2] border border-[#E6DEC8] p-6 space-y-4">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center shrink-0">
-            <Heart className="w-5 h-5 text-rose-500 fill-rose-500" />
+          <CustomModuleIcon iconKey="support" alt="" className="w-10 h-10 rounded-xl shrink-0" />
+          <h1 className="text-xl sm:text-2xl font-extrabold text-[#1C2B25] tracking-tight">Dukung Kami</h1>
+        </div>
+      </header>
+
+      <section aria-labelledby="memorial-name" className="rounded-3xl bg-gradient-to-br from-[#16493D] to-[#246D58] text-[#FCF9F2] p-5 sm:p-8 shadow-sm text-center relative overflow-hidden">
+        <div className="border border-[#E8CE8B]/35 rounded-[1.25rem] px-4 py-6 sm:px-8 sm:py-8">
+          <div className="flex items-center justify-center gap-3 text-[#E8CE8B] mb-4" aria-hidden="true">
+            <span className="w-10 sm:w-16 border-t border-[#E8CE8B]/55" />
+            <Heart className="w-5 h-5" strokeWidth={1.6} />
+            <span className="w-10 sm:w-16 border-t border-[#E8CE8B]/55" />
           </div>
-          <div>
-            <h3 className="text-base font-extrabold text-[#1C2B25]">Doa untuk Para Pendukung</h3>
-            <p className="text-xs text-[#56655D]">Jazakumullahu khairan katsiran atas setiap kebaikan.</p>
+          <p className="text-[11px] sm:text-xs font-semibold tracking-wide text-[#F4DFA6]">Untuk almarhum ayahanda tercinta</p>
+          <h2 id="memorial-name" className="font-serif text-[clamp(1.65rem,5.7vw,2.5rem)] leading-[1.19] font-semibold mt-2">
+            Ibrahim Sinambela
+            <span className="block mt-1 text-[clamp(1.05rem,3.8vw,1.4rem)] font-normal text-[#F4DFA6]">bin Udin Sinambela</span>
+          </h2>
+          <div className="mx-auto mt-5 mb-4 w-12 border-t border-[#E8CE8B]/65" aria-hidden="true" />
+          <p className="text-sm leading-relaxed text-[#F7F3E8] max-w-lg mx-auto">
+            Lentera Ibrahim dibangun dengan ikhlas untuk menemani ibadah dan belajar. Aplikasi ini dapat digunakan secara gratis, tanpa meminta imbalan dalam bentuk materi.
+          </p>
+          <p className="mt-3 text-sm leading-relaxed font-medium text-[#F4DFA6] max-w-lg mx-auto">
+            Jika Lentera Ibrahim bermanfaat, mohon luangkan waktu untuk membaca Surah Al-Fatihah dan mendoakan beliau sebagai bentuk terima kasih.
+          </p>
+        </div>
+      </section>
+
+      <section aria-labelledby="fatihah-heading" className="rounded-3xl border border-[#DAD3BC] bg-[#FCF9F2] p-5 sm:p-7 shadow-sm">
+        <div className="flex items-start justify-between gap-3 flex-wrap pb-4 border-b border-[#E6DEC8]">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-[#E3EFEA] text-[#1B5E4B] flex items-center justify-center shrink-0">
+              <BookOpen className="w-5 h-5" aria-hidden="true" />
+            </div>
+            <div>
+              <h2 id="fatihah-heading" className="text-base sm:text-lg font-extrabold text-[#1C2B25] leading-snug">Surah Al-Fatihah</h2>
+              <p className="text-xs text-[#56655D] mt-0.5">Al-Qur&apos;an · 7 ayat</p>
+            </div>
           </div>
+          <button type="button"
+            aria-pressed={showTranslation}
+            onClick={() => setShowTranslation(value => !value)}
+            className={`min-h-10 rounded-xl border px-3 py-2 text-xs font-bold cursor-pointer transition-colors shrink-0 ${showTranslation ? 'bg-[#E3EFEA] border-[#A9CABE] text-[#1B5E4B]' : 'bg-[#F4EFE6] border-[#E6DEC8] text-[#56655D] hover:bg-[#E3EFEA]'}`}
+          >
+            {showTranslation ? 'Sembunyikan arti' : 'Lihat terjemahan'}
+          </button>
         </div>
 
-        <p className="font-arabic text-right text-2xl text-[#1C2B25] leading-[2.1]">
-          جَزَاكُمُ اللَّهُ خَيْرًا كَثِيرًا وَبَارَكَ اللَّهُ فِيكُمْ
-        </p>
-        <p className="text-xs text-[#43524B] leading-relaxed">
-          Semoga Allah membalas dengan kebaikan yang berlimpah, melapangkan rezeki, menyehatkan keluarga, dan menjadikan setiap ayat serta ilmu yang diamalkan sebagai amal jariyah.
-        </p>
-
-        <ul className="space-y-2 text-xs sm:text-sm text-[#43524B]">
-          {[
-            'Bagikan Lentera Ibrahim kepada keluarga, sahabat, atau majelis taklim.',
-            'Gunakan secara rutin sebagai teman dzikir dan murajaah harian.',
-          ].map((line, i) => (
-            <li key={i} className="flex items-start gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[#1B5E4B] shrink-0 mt-0.5" />
-              <span>{line}</span>
-            </li>
+        <div className="divide-y divide-[#E6DEC8]/80">
+          {alFatihah.map(ayah => (
+            <div key={ayah.numberInSurah} className="py-2.5 sm:py-3">
+              <p lang="ar" dir="rtl" className="font-arabic text-[clamp(1.65rem,5.8vw,2rem)] text-[#1B5E4B] leading-[2.05] text-right">
+                {ayah.arabic}{' '}
+                <span className="inline-flex items-center justify-center align-middle w-6 h-6 text-[13px] leading-none text-[#80662D] border border-[#CDBB88] rounded-full mx-1 tabular-nums" aria-label={`Ayat ${ayah.numberInSurah}`}>
+                  {ayah.numberInSurah.toLocaleString('ar-EG')}
+                </span>
+              </p>
+              {showTranslation && (
+                <p className="text-xs sm:text-sm leading-relaxed mt-1 text-[#56655D]">{ayah.translation}</p>
+              )}
+            </div>
           ))}
-        </ul>
+        </div>
+      </section>
 
-        <div className="flex flex-wrap gap-3 pt-1">
-          <button
-            type="button"
-            onClick={handleShare}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1B5E4B] hover:bg-[#154A3B] text-white text-xs font-bold cursor-pointer"
-          >
-            <Share2 className="w-4 h-4" /> Bagikan Aplikasi
+      <section aria-labelledby="memorial-prayer" className="rounded-3xl border border-[#DAD3BC] bg-[#FCF9F2] p-5 sm:p-7 text-center space-y-3 shadow-sm">
+        <h2 id="memorial-prayer" className="text-base sm:text-lg font-extrabold text-[#1C2B25]">Doa untuk almarhum</h2>
+        <p lang="ar" dir="rtl" className="font-arabic text-[clamp(1.55rem,5.2vw,2rem)] text-[#1B5E4B] leading-[2]">
+          اللَّهُمَّ اغْفِرْ لَهُ وَارْحَمْهُ وَعَافِهِ وَاعْفُ عَنْهُ
+        </p>
+        <p className="text-sm text-[#56655D] leading-relaxed max-w-lg mx-auto">
+          Ya Allah, ampunilah beliau, rahmatilah beliau, berilah keselamatan kepadanya, dan maafkanlah beliau.
+        </p>
+        <p className="text-sm text-[#43524B] leading-relaxed max-w-lg mx-auto">
+          Semoga Allah melapangkan dan menerangi kuburnya, serta menempatkan beliau di tempat terbaik di sisi-Nya. Semoga setiap ilmu yang bermanfaat dari Lentera Ibrahim menjadi amal jariyah. Amin ya Rabbal &apos;alamin.
+        </p>
+        <div className="pt-3 border-t border-[#E6DEC8]">
+          <p className="text-sm font-extrabold text-[#1B5E4B]">Jazakumullahu khairan katsiran.</p>
+          <p className="mt-1 text-xs leading-relaxed text-[#56655D]">Terima kasih atas ketulusan doa yang Anda panjatkan untuk ayahanda kami.</p>
+        </div>
+      </section>
+
+      <div className="rounded-2xl border border-[#E6DEC8] bg-[#FCF9F2] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3">
+        <p className="text-xs text-[#56655D] leading-relaxed flex-1">Jika berkenan, bagikan Lentera Ibrahim agar semakin banyak orang memperoleh manfaat.</p>
+        <div className="grid grid-cols-2 sm:flex gap-2">
+          <button type="button" onClick={handleShare} className="inline-flex items-center justify-center gap-1.5 min-h-10 px-3 py-2 rounded-xl bg-[#1B5E4B] hover:bg-[#154A3B] text-white text-xs font-bold cursor-pointer">
+            <Share2 className="w-4 h-4 shrink-0" aria-hidden="true" /> Bagikan
           </button>
-          <button
-            type="button"
-            onClick={() => handleCopy(window.location.origin, 'Tautan aplikasi')}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#EFE9DA] hover:bg-[#E6DEC8] text-[#1C2B25] text-xs font-bold cursor-pointer"
-          >
-            <Copy className="w-4 h-4" /> Salin Tautan
+          <button type="button" onClick={handleCopy} className="inline-flex items-center justify-center gap-1.5 min-h-10 px-3 py-2 rounded-xl bg-[#EFE9DA] hover:bg-[#E6DEC8] text-[#1C2B25] text-xs font-bold cursor-pointer">
+            <Copy className="w-4 h-4 shrink-0" aria-hidden="true" /> Salin tautan
           </button>
         </div>
       </div>
