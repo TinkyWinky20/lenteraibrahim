@@ -1,3 +1,4 @@
+import { useUiText } from '../../services/UiLanguageContext';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
@@ -38,6 +39,7 @@ export const DoaView: React.FC<DoaViewProps> = ({
   onUpdateDoaState,
   onToast,
 }) => {
+  const uiText = useUiText();
   const [query, setQuery] = useState('');
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [doaItems, setDoaItems] = useState<DoaItem[]>(() => getCachedDailyDoas() ?? DOA_LIST);
@@ -166,7 +168,7 @@ export const DoaView: React.FC<DoaViewProps> = ({
             className="btn-3d-cream px-3.5 py-2 text-xs inline-flex items-center gap-1.5 cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Kembali ke Daftar Doa</span>
+            <span>{uiText("Kembali ke Daftar Doa")}</span>
           </button>
 
           <div className="flex items-center gap-2">
@@ -189,7 +191,7 @@ export const DoaView: React.FC<DoaViewProps> = ({
               }
               className="btn-3d-cream px-3 py-2 text-xs inline-flex items-center gap-1 cursor-pointer disabled:cursor-not-allowed"
             >
-              <span>Berikutnya</span>
+              <span>{uiText("Berikutnya")}</span>
               <ChevronRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -205,7 +207,7 @@ export const DoaView: React.FC<DoaViewProps> = ({
                 <span>{(catInfo?.title ?? selectedDoa.category).toUpperCase()}</span>
               </div>
               <h1 className="text-xl md:text-2xl font-extrabold leading-tight tracking-tight">
-                {selectedDoa.title}
+                {uiText(selectedDoa.title)}
               </h1>
             </div>
 
@@ -249,9 +251,7 @@ export const DoaView: React.FC<DoaViewProps> = ({
             {/* Bacaan Latin */}
             {selectedDoa.latin && (
               <div>
-                <div className="text-[10px] font-extrabold uppercase tracking-wider text-gray-500 mb-1.5">
-                  Bacaan Latin
-                </div>
+                <div className="text-[10px] font-extrabold uppercase tracking-wider text-gray-500 mb-1.5">{uiText("Bacaan Latin")}</div>
                 <p className="italic font-semibold text-sm text-[#1F6352] leading-relaxed">
                   {selectedDoa.latin}
                 </p>
@@ -260,9 +260,7 @@ export const DoaView: React.FC<DoaViewProps> = ({
 
             {/* Artinya */}
             <div>
-              <div className="text-[10px] font-extrabold uppercase tracking-wider text-gray-500 mb-1.5">
-                Artinya
-              </div>
+              <div className="text-[10px] font-extrabold uppercase tracking-wider text-gray-500 mb-1.5">{uiText("Artinya")}</div>
               <p className="text-sm text-[#1F2937] leading-relaxed">
                 &ldquo;{selectedDoa.translation}&rdquo;
               </p>
@@ -365,14 +363,14 @@ export const DoaView: React.FC<DoaViewProps> = ({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cari judul doa, kategori, atau tag..."
+            placeholder={uiText("Cari judul doa, kategori, atau tag...")}
             className="w-full bg-[#FBF8F1] border-2 border-[#E2D8C3] focus:border-[#1F6352] focus:outline-none rounded-xl pl-10 pr-9 py-2.5 text-xs font-medium text-[#1F2937] placeholder:text-gray-400 transition-colors"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
-              aria-label="Hapus pencarian"
+              aria-label={uiText("Hapus pencarian")}
               className="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg hover:bg-[#EFE9DA] flex items-center justify-center text-gray-500 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
@@ -388,13 +386,13 @@ export const DoaView: React.FC<DoaViewProps> = ({
               const val = e.target.value;
               handleSelectCategory(val === 'all' ? null : val);
             }}
-            aria-label="Filter kategori doa"
+            aria-label={uiText("Filter kategori doa")}
             className="w-full appearance-none bg-[#FBF8F1] border-2 border-[#E2D8C3] focus:border-[#1F6352] focus:outline-none rounded-xl pl-9 pr-8 py-2.5 text-xs font-bold text-[#1F2937] cursor-pointer transition-colors"
           >
             <option value="all">Semua Kategori ({doaItems.length})</option>
             {DOA_CATEGORIES.map((cat) => (
               <option key={cat.id} value={cat.id}>
-                {cat.title} ({categoryCounts[cat.id] ?? 0})
+                {uiText(cat.title)} ({categoryCounts[cat.id] ?? 0})
               </option>
             ))}
           </select>
@@ -405,7 +403,7 @@ export const DoaView: React.FC<DoaViewProps> = ({
       {/* Active Tag Chip */}
       {selectedTag && (
         <div className="flex items-center gap-2 text-xs">
-          <span className="text-gray-500 font-semibold">Filter tag aktif:</span>
+          <span className="text-gray-500 font-semibold">{uiText("Filter tag aktif:")}</span>
           <button
             type="button"
             onClick={() => setSelectedTag(null)}
@@ -439,7 +437,7 @@ export const DoaView: React.FC<DoaViewProps> = ({
                 >
                   <img
                     src={cat.iconSrc}
-                    alt={cat.title}
+                    alt={uiText(cat.title)}
                     className="w-full h-full object-cover"
                     loading="lazy"
                   />
@@ -447,7 +445,7 @@ export const DoaView: React.FC<DoaViewProps> = ({
 
                 <div className="flex-1 px-2 min-w-0">
                   <div className="text-xs font-extrabold text-[#1F2937] break-words">
-                    {cat.title}
+                    {uiText(cat.title)}
                   </div>
                   <div className="text-[11px] font-medium text-gray-500 mt-0.5 tabular-nums">
                     {count} Doa
@@ -475,10 +473,8 @@ export const DoaView: React.FC<DoaViewProps> = ({
             </div>
           ) : filteredDoas.length === 0 ? (
             <div className="bg-[#FCF9F2] border-2 border-[#E2D8C3] border-b-4 rounded-2xl p-10 text-center space-y-2">
-              <p className="text-sm font-extrabold text-[#1F2937]">Doa tidak ditemukan</p>
-              <p className="text-xs text-gray-500">
-                Coba kata kunci lain atau pilih salah satu dari 9 kategori doa.
-              </p>
+              <p className="text-sm font-extrabold text-[#1F2937]">{uiText("Doa tidak ditemukan")}</p>
+              <p className="text-xs text-gray-500">{uiText("Coba kata kunci lain atau pilih salah satu dari 9 kategori doa.")}</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
@@ -493,7 +489,7 @@ export const DoaView: React.FC<DoaViewProps> = ({
                 >
                   <div className="min-w-0 flex-1">
                     <div className="text-xs font-extrabold text-[#1F2937] leading-snug">
-                      {doa.title}
+                      {uiText(doa.title)}
                     </div>
                     <div className="text-[11px] font-medium text-gray-500 mt-0.5 truncate">
                       {doa.category}
@@ -668,6 +664,7 @@ export const DzikirView: React.FC<DzikirViewProps> = ({
   onUpdateDzikirState,
   onToast,
 }) => {
+  const uiText = useUiText();
   const [searchQuery, setSearchQuery] = useState('');
   const [confirmResetTasbihOpen, setConfirmResetTasbihOpen] = useState(false);
   const [confirmResetSessionOpen, setConfirmResetSessionOpen] = useState(false);
@@ -870,12 +867,8 @@ export const DzikirView: React.FC<DzikirViewProps> = ({
       <div className="max-w-5xl mx-auto space-y-4">
         {/* Banner Hijau Zamrud */}
         <div className="bg-[#1F6352] text-white rounded-2xl p-6 border-2 border-[#164A3D] border-b-4 shadow-sm">
-          <h1 className="text-2xl md:text-[26px] font-extrabold tracking-tight leading-tight">
-            Dzikir &amp; Wirid
-          </h1>
-          <p className="text-xs md:text-sm text-white/85 mt-1 leading-relaxed">
-            Pilih rangkaian dzikir pagi, petang, setelah sholat, wirid harian, atau gunakan Tasbih Digital.
-          </p>
+          <h1 className="text-2xl md:text-[26px] font-extrabold tracking-tight leading-tight">{uiText("Dzikir & Wirid")}</h1>
+          <p className="text-xs md:text-sm text-white/85 mt-1 leading-relaxed">{uiText("Pilih rangkaian dzikir pagi, petang, setelah sholat, wirid harian, atau gunakan Tasbih Digital.")}</p>
         </div>
 
         {/* Grid Asimetris 2 Bagian */}
@@ -905,9 +898,7 @@ export const DzikirView: React.FC<DzikirViewProps> = ({
                 <h2 className="text-xl font-extrabold text-[#1F2937] tracking-tight">
                   Tasbih Digital
                 </h2>
-                <p className="text-xs text-gray-500 mt-1.5 leading-relaxed">
-                  Hitung dzikir sesuai target dan lihat riwayat harian.
-                </p>
+                <p className="text-xs text-gray-500 mt-1.5 leading-relaxed">{uiText("Hitung dzikir sesuai target dan lihat riwayat harian.")}</p>
               </div>
             </div>
 
@@ -941,14 +932,14 @@ export const DzikirView: React.FC<DzikirViewProps> = ({
                   >
                     <img
                       src={cat.iconSrc}
-                      alt={cat.title}
+                      alt={uiText(cat.title)}
                       className="w-full h-full object-cover"
                     />
                   </span>
 
                   <div className="flex-1 min-w-0">
                     <div className="text-sm font-extrabold text-[#1F2937] break-words">
-                      {cat.title}
+                      {uiText(cat.title)}
                     </div>
                     <div className="text-[11px] font-semibold text-gray-500 mt-0.5 tabular-nums">
                       {catItems.length} Bacaan
@@ -985,7 +976,7 @@ export const DzikirView: React.FC<DzikirViewProps> = ({
             className="btn-3d-cream px-3.5 py-2 text-xs inline-flex items-center gap-1.5 cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Kembali ke Dzikir &amp; Wirid</span>
+            <span>{uiText("Kembali ke Dzikir & Wirid")}</span>
           </button>
         </div>
 
@@ -994,9 +985,7 @@ export const DzikirView: React.FC<DzikirViewProps> = ({
           {/* Toolbar Target & Aksi */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-gray-500 mr-1">
-                Target:
-              </span>
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-gray-500 mr-1">{uiText("Target:")}</span>
               {TARGET_OPTIONS.map((opt) => {
                 const isActive = target === opt.value;
                 return (
@@ -1010,7 +999,7 @@ export const DzikirView: React.FC<DzikirViewProps> = ({
                         : 'bg-[#F7F2E7] border-[#DFD5C0] text-[#1F2937] hover:bg-[#EFE9DA]'
                     }`}
                   >
-                    {opt.label}
+                    {uiText(opt.label)}
                   </button>
                 );
               })}
@@ -1023,7 +1012,7 @@ export const DzikirView: React.FC<DzikirViewProps> = ({
                 className="btn-3d-cream px-3 py-1.5 text-xs inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5 text-[#1F6352]" />
-                <span>Tambah Dzikir</span>
+                <span>{uiText("Tambah Dzikir")}</span>
               </button>
               <button
                 type="button"
@@ -1031,7 +1020,7 @@ export const DzikirView: React.FC<DzikirViewProps> = ({
                 className="btn-3d-cream px-3 py-1.5 text-xs inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <History className="w-3.5 h-3.5 text-[#1F6352]" />
-                <span>Riwayat</span>
+                <span>{uiText("Riwayat")}</span>
               </button>
             </div>
           </div>
@@ -1039,8 +1028,7 @@ export const DzikirView: React.FC<DzikirViewProps> = ({
           {/* Kartu Bacaan Dzikir Aktif */}
           <div className="bg-[#F7F2E7] border border-[#E6DEC8] rounded-2xl p-5 text-center space-y-3">
             <div className="flex items-center justify-between gap-2 text-[11px] font-extrabold">
-              <span className="text-[#B45309] uppercase tracking-wider">
-                DZIKIR PILIHAN • {activePresetIdx + 1}/{allPresets.length}
+              <span className="text-[#B45309] uppercase tracking-wider">{uiText("DZIKIR PILIHAN • ")}{activePresetIdx + 1}/{allPresets.length}
               </span>
               <span className="px-2.5 py-0.5 rounded-full bg-[#E3EFEA] border border-[#B7D7C8] text-[#1F6352] tabular-nums">
                 Hari ini: {todayCount.toLocaleString('id-ID')}
@@ -1054,7 +1042,7 @@ export const DzikirView: React.FC<DzikirViewProps> = ({
                 </p>
               ) : (
                 <p className="text-2xl md:text-3xl font-extrabold text-[#1F2937] my-3">
-                  {activePreset.label}
+                  {uiText(activePreset.label)}
                 </p>
               )}
               <p className="text-sm font-bold text-[#1F2937]">{activePreset.latin}</p>
@@ -1067,7 +1055,7 @@ export const DzikirView: React.FC<DzikirViewProps> = ({
                   className="mt-2 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 border border-rose-200 text-[10px] font-bold text-rose-600 cursor-pointer"
                 >
                   <Trash2 className="w-3 h-3" />
-                  <span>Hapus dzikir kustom ini</span>
+                  <span>{uiText("Hapus dzikir kustom ini")}</span>
                 </button>
               )}
             </div>
@@ -1093,7 +1081,7 @@ export const DzikirView: React.FC<DzikirViewProps> = ({
                         className="absolute top-0 left-2 right-2 h-[3px] rounded-b-full bg-[#1F6352]"
                       />
                     )}
-                    {preset.label}
+                    {uiText(preset.label)}
                   </button>
                 );
               })}
@@ -1104,7 +1092,7 @@ export const DzikirView: React.FC<DzikirViewProps> = ({
           {celebrateBanner && (
             <div className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-[#FEF3C7] border-2 border-[#E5B842] text-[#854D0E] text-xs font-extrabold animate-popup-spring">
               <Sparkles className="w-4 h-4 text-[#B45309]" />
-              <span>MasyaAllah! Target {target}x telah tercapai.</span>
+              <span>{uiText("MasyaAllah! Target ")}{target}{uiText("x telah tercapai.")}</span>
             </div>
           )}
 
@@ -1122,7 +1110,7 @@ export const DzikirView: React.FC<DzikirViewProps> = ({
                 {/* Layar LCD Digital */}
                 <div className="w-full bg-[#2C352D] border-2 border-[#1A211B] rounded-xl px-4 py-2.5 shadow-[inset_0_3px_8px_rgba(0,0,0,0.5)]">
                   <div className="flex items-center justify-between text-[9px] font-bold tracking-wider uppercase text-[#A3B8A6] mb-1">
-                    <span className="truncate max-w-[130px]">{activePreset.label}</span>
+                    <span className="truncate max-w-[130px]">{uiText(activePreset.label)}</span>
                     <span className="tabular-nums text-[#FCD34D]/85">
                       {target > 0 ? `/ ${target}` : 'BEBAS'}
                     </span>
@@ -1147,7 +1135,7 @@ export const DzikirView: React.FC<DzikirViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setConfirmResetTasbihOpen(true)}
-                    aria-label="Ulang hitungan tasbih"
+                    aria-label={uiText("Ulang hitungan tasbih")}
                     title="Ulang dari nol"
                     className="w-8 h-8 rounded-full bg-gradient-to-b from-[#F5D26A] to-[#C89615] border-2 border-[#9B7209] text-[#1F2937] shadow-[0_3px_0_#7D5A05] active:translate-y-[2px] active:shadow-[0_1px_0_#7D5A05] flex items-center justify-center transition-all cursor-pointer"
                   >
@@ -1191,13 +1179,11 @@ export const DzikirView: React.FC<DzikirViewProps> = ({
         <ModalBase
           open={confirmResetTasbihOpen}
           onClose={() => setConfirmResetTasbihOpen(false)}
-          title="Ulang Hitungan dari Nol?"
+          title={uiText("Ulang Hitungan dari Nol?")}
           maxWidth="max-w-sm"
         >
-          <p className="text-xs sm:text-sm text-[#43524B] leading-relaxed mb-5">
-            Angka pada layar tasbih saat ini (<strong>{count}</strong>) akan kembali menjadi{' '}
-            <strong>0000</strong>. Total riwayat dzikir harian Anda tetap tersimpan aman.
-          </p>
+          <p className="text-xs sm:text-sm text-[#43524B] leading-relaxed mb-5">{uiText("Angka pada layar tasbih saat ini (")}<strong>{count}</strong>) akan kembali menjadi{' '}
+            <strong>0000</strong>{uiText(". Total riwayat dzikir harian Anda tetap tersimpan aman.")}</p>
           <div className="flex gap-2.5">
             <button
               type="button"
@@ -1220,28 +1206,24 @@ export const DzikirView: React.FC<DzikirViewProps> = ({
         <ModalBase
           open={addModalOpen}
           onClose={() => setAddModalOpen(false)}
-          title="Tambah Bacaan Dzikir"
+          title={uiText("Tambah Bacaan Dzikir")}
           maxWidth="max-w-md"
         >
           <form onSubmit={handleAddCustomPreset} className="space-y-3.5">
             <div>
-              <label className="block text-[11px] font-extrabold uppercase tracking-wider text-gray-600 mb-1">
-                Nama Dzikir (Wajib)
-              </label>
+              <label className="block text-[11px] font-extrabold uppercase tracking-wider text-gray-600 mb-1">{uiText("Nama Dzikir (Wajib)")}</label>
               <input
                 type="text"
                 value={newLabel}
                 onChange={(e) => setNewLabel(e.target.value)}
-                placeholder="Misal: Hauqalah"
+                placeholder={uiText("Misal: Hauqalah")}
                 maxLength={28}
                 required
                 className="w-full px-3.5 py-2.5 rounded-xl bg-[#FBF8F1] border-2 border-[#E2D8C3] focus:border-[#1F6352] focus:outline-none text-xs font-semibold"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-extrabold uppercase tracking-wider text-gray-600 mb-1">
-                Lafaz Arab (Opsional)
-              </label>
+              <label className="block text-[11px] font-extrabold uppercase tracking-wider text-gray-600 mb-1">{uiText("Lafaz Arab (Opsional)")}</label>
               <input
                 type="text"
                 value={newArabic}
@@ -1252,9 +1234,7 @@ export const DzikirView: React.FC<DzikirViewProps> = ({
               />
             </div>
             <div>
-              <label className="block text-[11px] font-extrabold uppercase tracking-wider text-gray-600 mb-1">
-                Transliterasi Latin
-              </label>
+              <label className="block text-[11px] font-extrabold uppercase tracking-wider text-gray-600 mb-1">{uiText("Transliterasi Latin")}</label>
               <input
                 type="text"
                 value={newLatin}
@@ -1264,9 +1244,7 @@ export const DzikirView: React.FC<DzikirViewProps> = ({
               />
             </div>
             <div>
-              <label className="block text-[11px] font-extrabold uppercase tracking-wider text-gray-600 mb-1">
-                Terjemahan / Arti
-              </label>
+              <label className="block text-[11px] font-extrabold uppercase tracking-wider text-gray-600 mb-1">{uiText("Terjemahan / Arti")}</label>
               <input
                 type="text"
                 value={newMeaning}
@@ -1297,7 +1275,7 @@ export const DzikirView: React.FC<DzikirViewProps> = ({
         <ModalBase
           open={historyModalOpen}
           onClose={() => setHistoryModalOpen(false)}
-          title="Riwayat Dzikir 7 Hari Terakhir"
+          title={uiText("Riwayat Dzikir 7 Hari Terakhir")}
           maxWidth="max-w-md"
         >
           <div className="space-y-4">
@@ -1384,7 +1362,7 @@ export const DzikirView: React.FC<DzikirViewProps> = ({
           className="btn-3d-cream px-3.5 py-2 text-xs inline-flex items-center gap-1.5 cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Kembali ke Pilihan Dzikir</span>
+          <span>{uiText("Kembali ke Pilihan Dzikir")}</span>
         </button>
 
         <button
@@ -1393,20 +1371,18 @@ export const DzikirView: React.FC<DzikirViewProps> = ({
           className="btn-3d-cream px-3.5 py-2 text-xs inline-flex items-center gap-1.5 cursor-pointer"
         >
           <RotateCcw className="w-3.5 h-3.5" />
-          <span>Ulang hitungan</span>
+          <span>{uiText("Ulang hitungan")}</span>
         </button>
       </div>
 
       {/* Banner Hijau Zamrud */}
       <div className="bg-[#1F6352] text-white rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-2 border-[#164A3D] border-b-4 shadow-sm">
         <div className="space-y-1">
-          <div className="text-[10px] font-extrabold tracking-widest uppercase text-[#FCD34D]">
-            DZIKIR &amp; WIRID
-          </div>
+          <div className="text-[10px] font-extrabold tracking-widest uppercase text-[#FCD34D]">{uiText("DZIKIR & WIRID")}</div>
           <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight leading-tight">
-            {catMeta.title}
+            {uiText(catMeta.title)}
           </h1>
-          <p className="text-xs text-white/80">{catMeta.subtitle}</p>
+          <p className="text-xs text-white/80">{uiText(catMeta.subtitle)}</p>
         </div>
 
         <span className="self-start sm:self-center shrink-0 px-4 py-1.5 rounded-full bg-white/15 border border-white/20 text-[#FCD34D] text-xs font-extrabold whitespace-nowrap tabular-nums">
@@ -1428,7 +1404,7 @@ export const DzikirView: React.FC<DzikirViewProps> = ({
           <button
             type="button"
             onClick={() => setSearchQuery('')}
-            aria-label="Hapus pencarian"
+            aria-label={uiText("Hapus pencarian")}
             className="absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg hover:bg-[#EFE9DA] flex items-center justify-center text-gray-500 cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
@@ -1439,8 +1415,8 @@ export const DzikirView: React.FC<DzikirViewProps> = ({
       {/* Daftar Kartu Bacaan Berurutan */}
       {visibleItems.length === 0 ? (
         <div className="bg-[#FCF9F2] border-2 border-[#E2D8C3] border-b-4 rounded-2xl p-10 text-center space-y-1">
-          <p className="text-sm font-extrabold text-[#1F2937]">Bacaan tidak ditemukan</p>
-          <p className="text-xs text-gray-500">Coba kata kunci lain untuk mencari di {catMeta.title}.</p>
+          <p className="text-sm font-extrabold text-[#1F2937]">{uiText("Bacaan tidak ditemukan")}</p>
+          <p className="text-xs text-gray-500">{uiText("Coba kata kunci lain untuk mencari di ")}{uiText(catMeta.title)}.</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -1470,7 +1446,7 @@ export const DzikirView: React.FC<DzikirViewProps> = ({
                       {done ? <Check className="w-4 h-4 stroke-[2.5]" /> : seqNumber}
                     </span>
                     <h2 className="text-sm md:text-base font-extrabold text-[#1F2937] leading-snug">
-                      {item.title}
+                      {uiText(item.title)}
                     </h2>
                   </div>
 
@@ -1506,7 +1482,7 @@ export const DzikirView: React.FC<DzikirViewProps> = ({
                 <div className="pt-2 border-t border-[#E6DEC8] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex-1 space-y-1.5">
                     <div className="flex items-center justify-between text-[11px] font-bold text-gray-500">
-                      <span>Progres Bacaan</span>
+                      <span>{uiText("Progres Bacaan")}</span>
                       <span className="tabular-nums text-[#1F2937]">
                         {curr} / {item.target}
                       </span>
@@ -1555,13 +1531,10 @@ export const DzikirView: React.FC<DzikirViewProps> = ({
       <ModalBase
         open={confirmResetSessionOpen}
         onClose={() => setConfirmResetSessionOpen(false)}
-        title={`Ulang hitungan ${catMeta.title}?`}
+        title={uiText(`Ulang hitungan ${catMeta.title}?`)}
         maxWidth="max-w-sm"
       >
-        <p className="text-xs sm:text-sm text-[#43524B] leading-relaxed mb-5">
-          Semua hitungan bacaan pada <strong>{catMeta.title}</strong> akan dimulai ulang dari 0.
-          Riwayat dzikir harian Anda di Profil tetap aman.
-        </p>
+        <p className="text-xs sm:text-sm text-[#43524B] leading-relaxed mb-5">{uiText("Semua hitungan bacaan pada ")}<strong>{uiText(catMeta.title)}</strong>{uiText(" akan dimulai ulang dari 0. Riwayat dzikir harian Anda di Profil tetap aman.")}</p>
         <div className="flex gap-2.5">
           <button
             type="button"

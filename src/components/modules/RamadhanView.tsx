@@ -1,3 +1,4 @@
+import { useUiText } from '../../services/UiLanguageContext';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
@@ -297,6 +298,7 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
   onToast,
   onBack,
 }) => {
+  const uiText = useUiText();
   const [page, setPage] = useState<RamadhanPage>('hub');
   const [now, setNow] = useState(() => new Date());
 
@@ -535,8 +537,7 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
           onClick={() => navigateSub('hub')}
           className="btn-3d-cream px-3.5 py-2 text-xs inline-flex items-center gap-1.5 cursor-pointer"
         >
-          <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Ramadhan
-        </button>
+          <ArrowLeft className="w-3.5 h-3.5" />{uiText(" Kembali ke Ramadhan")}</button>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
           {/* Left Column */}
@@ -554,7 +555,7 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
                 />
                 <div>
                   <h2 className="text-base font-extrabold text-[#1C2B25]">Jadwalkan Qadha Puasa</h2>
-                  <p className="text-xs text-[#56655D]">Pilih tanggal pengganti puasa yang belum ditunaikan.</p>
+                  <p className="text-xs text-[#56655D]">{uiText("Pilih tanggal pengganti puasa yang belum ditunaikan.")}</p>
                 </div>
               </div>
 
@@ -580,7 +581,7 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
                 type="text"
                 value={qadhaNote}
                 onChange={(e) => setQadhaNote(e.target.value)}
-                placeholder="Catatan singkat (opsional, misal: hari ke-4)"
+                placeholder={uiText("Catatan singkat (opsional, misal: hari ke-4)")}
                 className="w-full px-3 py-2 rounded-xl bg-white border-2 border-[#E2D8C3] text-xs text-[#1C2B25] placeholder:text-[#8A948D] focus:outline-none focus:border-[#1F6352]"
               />
 
@@ -590,14 +591,11 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
             </form>
 
             <div className="bg-[#FCF9F2] border-2 border-[#E2D8C3] border-b-4 rounded-2xl p-5 space-y-3">
-              <h3 className="text-sm font-extrabold text-[#1C2B25] tabular-nums">
-                Daftar Qadha ({progress.qadhaList.length})
+              <h3 className="text-sm font-extrabold text-[#1C2B25] tabular-nums">{uiText("Daftar Qadha (")}{progress.qadhaList.length})
               </h3>
 
               {progress.qadhaList.length === 0 ? (
-                <div className="rounded-xl bg-[#F4EFE6] border border-dashed border-[#D6CCB3] p-6 text-center text-xs text-[#56655D]">
-                  Belum ada jadwal qadha tercatat. Tambahkan tanggal di formulir atas.
-                </div>
+                <div className="rounded-xl bg-[#F4EFE6] border border-dashed border-[#D6CCB3] p-6 text-center text-xs text-[#56655D]">{uiText("Belum ada jadwal qadha tercatat. Tambahkan tanggal di formulir atas.")}</div>
               ) : (
                 <div className="space-y-2">
                   {progress.qadhaList.map((item) => (
@@ -643,7 +641,7 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
                       <button
                         type="button"
                         onClick={() => onDeleteQadha(item.id)}
-                        aria-label="Hapus jadwal qadha"
+                        aria-label={uiText("Hapus jadwal qadha")}
                         className="w-8 h-8 rounded-lg flex items-center justify-center text-rose-500 hover:bg-rose-50 cursor-pointer shrink-0"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -661,7 +659,7 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
               <h3 className="text-sm font-extrabold text-[#1C2B25]">Ringkasan Qadha Puasa</h3>
               <div className="grid grid-cols-3 gap-2.5 text-center">
                 <div className="rounded-xl bg-[#F4EFE6] border border-[#E6DEC8] p-3">
-                  <div className="text-[11px] font-medium text-[#56655D]">Total Daftar</div>
+                  <div className="text-[11px] font-medium text-[#56655D]">{uiText("Total Daftar")}</div>
                   <div className="text-xl font-extrabold text-[#1C2B25] tabular-nums mt-0.5">
                     {progress.qadhaList.length}
                   </div>
@@ -673,7 +671,7 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
                   </div>
                 </div>
                 <div className="rounded-xl bg-[#FEF9E7] border border-[#F3D999] p-3">
-                  <div className="text-[11px] font-medium text-[#B45309]">Belum Selesai</div>
+                  <div className="text-[11px] font-medium text-[#B45309]">{uiText("Belum Selesai")}</div>
                   <div className="text-xl font-extrabold text-[#B45309] tabular-nums mt-0.5">
                     {qadhaPendingCount}
                   </div>
@@ -683,7 +681,7 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
 
             <article className="bg-[#FCF9F2] border-2 border-[#E2D8C3] border-b-4 rounded-2xl p-5 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-extrabold text-[#1C2B25]">Niat Puasa Qadha Ramadhan</h3>
+                <h3 className="text-sm font-extrabold text-[#1C2B25]">{uiText("Niat Puasa Qadha Ramadhan")}</h3>
                 <button
                   type="button"
                   onClick={() => {
@@ -703,9 +701,7 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
               <p className="text-xs italic font-semibold text-[#1F6352]">
                 Nawaitu shauma ghadin &lsquo;an qadhaa-i fardhi syahri ramadhaana lillaahi ta&lsquo;aalaa.
               </p>
-              <p className="text-xs text-[#43524B] leading-relaxed">
-                &ldquo;Aku berniat berpuasa esok hari untuk mengganti (qadha) kewajiban puasa bulan Ramadhan karena Allah Ta&lsquo;ala.&rdquo;
-              </p>
+              <p className="text-xs text-[#43524B] leading-relaxed">{uiText("“Aku berniat berpuasa esok hari untuk mengganti (qadha) kewajiban puasa bulan Ramadhan karena Allah Ta‘ala.”")}</p>
             </article>
           </div>
         </div>
@@ -801,8 +797,7 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
             onClick={() => navigateSub('hub')}
             className="btn-3d-cream px-3.5 py-2 text-xs inline-flex items-center gap-1.5 cursor-pointer"
           >
-            <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Ramadhan
-          </button>
+            <ArrowLeft className="w-3.5 h-3.5" />{uiText(" Kembali ke Ramadhan")}</button>
 
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -834,8 +829,7 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
                 </>
               ) : (
                 <>
-                  <Share2 className="w-3.5 h-3.5" /> Bagikan
-                </>
+                  <Share2 className="w-3.5 h-3.5" />{uiText(" Bagikan")}</>
               )}
             </button>
           </div>
@@ -862,12 +856,9 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
                 />
               </div>
               <div>
-                <h2 className="text-lg sm:text-xl font-extrabold tracking-tight leading-snug">
-                  Jadwal Imsakiyah 30 Hari ({city.name})
+                <h2 className="text-lg sm:text-xl font-extrabold tracking-tight leading-snug">{uiText("Jadwal Imsakiyah 30 Hari (")}{city.name})
                 </h2>
-                <p className="text-xs font-semibold mt-0.5" style={{ color: '#FDE68A' }}>
-                  Ramadhan 1448 H • Perkiraan 8 Februari – 9 Maret 2027
-                </p>
+                <p className="text-xs font-semibold mt-0.5" style={{ color: '#FDE68A' }}>{uiText("Ramadhan 1448 H • Perkiraan 8 Februari – 9 Maret 2027")}</p>
               </div>
             </div>
 
@@ -897,26 +888,24 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
               >
                 <tr>
                   <th className="px-4 py-3 font-extrabold text-center">HARI</th>
-                  <th className="px-4 py-3 font-extrabold">TANGGAL</th>
+                  <th className="px-4 py-3 font-extrabold">{uiText("TANGGAL")}</th>
                   <th className="px-4 py-3 font-extrabold text-[#1F6352] text-center">IMSAK</th>
                   <th className="px-4 py-3 font-extrabold text-center">SUBUH</th>
-                  <th className="px-4 py-3 font-extrabold text-center">DZUHUR</th>
-                  <th className="px-4 py-3 font-extrabold text-center">ASHAR</th>
+                  <th className="px-4 py-3 font-extrabold text-center">{uiText("DZUHUR")}</th>
+                  <th className="px-4 py-3 font-extrabold text-center">{uiText("ASHAR")}</th>
                   <th className="px-4 py-3 font-extrabold text-center" style={{ color: '#D97706' }}>
                     BUKA
                   </th>
-                  <th className="px-4 py-3 font-extrabold text-center">ISYA</th>
+                  <th className="px-4 py-3 font-extrabold text-center">{uiText("ISYA")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E6DEC8]">
                 {imsakiyahLoading && imsakiyahRows.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="px-4 py-10 text-center text-[#56655D]">
-                      Memuat jadwal Imsakiyah...
-                    </td>
+                    <td colSpan={8} className="px-4 py-10 text-center text-[#56655D]">{uiText("Memuat jadwal Imsakiyah...")}</td>
                   </tr>
                 ) : imsakiyahRows.length === 0 ? (
-                  <tr><td colSpan={8} className="px-4 py-10 text-center text-[#56655D]">{city.id === "unconfirmed" ? "Pilih lokasi jadwal sholat di Beranda terlebih dahulu." : "Jadwal belum tersedia. Periksa koneksi dan coba buka kembali."}</td></tr>
+                  <tr><td colSpan={8} className="px-4 py-10 text-center text-[#56655D]">{uiText(city.id === "unconfirmed" ? "Pilih lokasi jadwal sholat di Beranda terlebih dahulu." : "Jadwal belum tersedia. Periksa koneksi dan coba buka kembali.")}</td></tr>
                 ) : (
                   imsakiyahRows.map((row, idx) => (
                     <tr
@@ -959,8 +948,8 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
 
           {/* Footer Watermark Poster */}
           <div className="bg-[#F4EFE6] border-t border-[#E2D8C3] px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-1 text-[11px] text-[#1F6352] font-semibold">
-            <span>Sumber: Aplikasi Lentera Ibrahim • Jadwal Sholat &amp; Imsakiyah</span>
-            <span>Semoga Ramadhan 1448 H Penuh Berkah</span>
+            <span>{uiText("Sumber: Aplikasi Lentera Ibrahim • Jadwal Sholat & Imsakiyah")}</span>
+            <span>{uiText("Semoga Ramadhan 1448 H Penuh Berkah")}</span>
           </div>
         </div>
       </div>
@@ -976,19 +965,14 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
           onClick={() => navigateSub('hub')}
           className="btn-3d-cream px-3.5 py-2 text-xs inline-flex items-center gap-1.5 cursor-pointer"
         >
-          <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Ramadhan
-        </button>
+          <ArrowLeft className="w-3.5 h-3.5" />{uiText(" Kembali ke Ramadhan")}</button>
 
         {/* Card 1: Overview & Multipliers */}
         <section className="bg-[#FCF9F2] border-2 border-[#E2D8C3] border-b-4 rounded-2xl p-5 sm:p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-lg sm:text-xl font-extrabold text-[#1C2B25]">
-                Target Khatam Al-Qur&lsquo;an
-              </h2>
-              <p className="text-xs text-[#56655D]">
-                Atur target khatam 30 hari Ramadhan &amp; pantau capaian halamanmu.
-              </p>
+              <h2 className="text-lg sm:text-xl font-extrabold text-[#1C2B25]">{uiText("Target Khatam Al-Qur‘an")}</h2>
+              <p className="text-xs text-[#56655D]">{uiText("Atur target khatam 30 hari Ramadhan & pantau capaian halamanmu.")}</p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -1018,7 +1002,7 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
 
           <div className="space-y-1.5">
             <div className="flex justify-between text-xs font-extrabold tabular-nums">
-              <span className="text-[#1F6352]">{khatamPct}% Tercapai</span>
+              <span className="text-[#1F6352]">{khatamPct}{uiText("% Tercapai")}</span>
               <span className="text-[#56655D]">
                 {khatamPages}/{totalTargetPages} hal
               </span>
@@ -1033,16 +1017,15 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
             <div className="rounded-2xl bg-[#E6F4EC] border border-[#B7D7C8] p-3.5">
-              <div className="text-[11px] font-medium text-[#1F6352]">Target Harian</div>
+              <div className="text-[11px] font-medium text-[#1F6352]">{uiText("Target Harian")}</div>
               <div className="text-lg font-extrabold text-[#1F6352] tabular-nums mt-0.5">
                 {dailyTargetPages} hal / hari
               </div>
             </div>
             <div className="rounded-2xl bg-[#FEF9E7] border border-[#F3D999] p-3.5">
-              <div className="text-[11px] font-medium text-[#B45309]">Per Waktu Sholat</div>
+              <div className="text-[11px] font-medium text-[#B45309]">{uiText("Per Waktu Sholat")}</div>
               <div className="text-lg font-extrabold text-[#B45309] tabular-nums mt-0.5">
-                ±{perSholatPages} hal / sholat
-              </div>
+                ±{perSholatPages}{uiText(" hal / sholat")}</div>
             </div>
             <div className="rounded-2xl bg-[#F4EFE6] border border-[#E6DEC8] p-3.5">
               <div className="text-[11px] font-medium text-[#56655D]">Sisa Bacaan</div>
@@ -1160,8 +1143,7 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
           onClick={() => navigateSub('hub')}
           className="btn-3d-cream px-3.5 py-2 text-xs inline-flex items-center gap-1.5 cursor-pointer"
         >
-          <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Ramadhan
-        </button>
+          <ArrowLeft className="w-3.5 h-3.5" />{uiText(" Kembali ke Ramadhan")}</button>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
           {/* Zakat Fitrah */}
@@ -1176,7 +1158,7 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
                 />
                 <div>
                   <h2 className="text-base font-extrabold text-[#1C2B25]">Kalkulator Zakat Fitrah</h2>
-                  <p className="text-xs text-[#56655D]">Standar 2,5 kg beras atau setara uang per jiwa.</p>
+                  <p className="text-xs text-[#56655D]">{uiText("Standar 2,5 kg beras atau setara uang per jiwa.")}</p>
                 </div>
               </div>
 
@@ -1363,7 +1345,7 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
                   </span>
                   <h4 className="text-xs font-extrabold text-[#1C2B25]">{item.name}</h4>
                 </div>
-                <p className="text-[11px] text-[#56655D] leading-relaxed">{item.desc}</p>
+                <p className="text-[11px] text-[#56655D] leading-relaxed">{uiText(item.desc)}</p>
               </div>
             ))}
           </div>
@@ -1382,8 +1364,7 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
           onClick={() => navigateSub('hub')}
           className="btn-3d-cream px-3.5 py-2 text-xs inline-flex items-center gap-1.5 cursor-pointer"
         >
-          <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Ramadhan
-        </button>
+          <ArrowLeft className="w-3.5 h-3.5" />{uiText(" Kembali ke Ramadhan")}</button>
 
         {/* Tabs + Doa Ramadhan Shortcut */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1408,7 +1389,7 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
                     : 'text-[#43524B] hover:text-[#1C2B25]'
                 }`}
               >
-                {tab.label}
+                {uiText(tab.label)}
               </button>
             ))}
           </div>
@@ -1417,8 +1398,7 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
             type="button"
             onClick={onOpenDoa}
             className="btn-3d-gold px-4 py-2 text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
-          >
-            Doa-Doa Ramadhan <ArrowRight className="w-3.5 h-3.5" />
+          >{uiText("Doa-Doa Ramadhan ")}<ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
 
@@ -1438,7 +1418,7 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
                 >
                   <div>
                     <h3 className="text-sm sm:text-base font-extrabold text-[#1C2B25]">
-                      {acc.title}
+                      {uiText(acc.title)}
                     </h3>
                     <p className="text-xs text-[#56655D] mt-0.5">{acc.summary}</p>
                   </div>
@@ -1494,16 +1474,14 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
           onClick={onBack}
           className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1F6352] hover:underline cursor-pointer"
         >
-          <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Beranda
-        </button>
+          <ArrowLeft className="w-3.5 h-3.5" />{uiText(" Kembali ke Beranda")}</button>
       </div>
 
       {/* Banner Countdown Hijau Zamrud */}
       <section className="bg-gradient-to-br from-[#1F6352] to-[#267561] text-white rounded-2xl p-6 text-center space-y-3 border-2 border-[#164A3D] border-b-4 shadow-sm">
         <div className="flex flex-col items-center gap-1">
           <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#FDE68A]/20 border border-[#FDE68A]/45 text-[#FDE68A] text-xs font-extrabold">
-            <MoonStar className="w-3.5 h-3.5" /> Menuju Ramadhan 1448 H
-          </span>
+            <MoonStar className="w-3.5 h-3.5" />{uiText(" Menuju Ramadhan 1448 H")}</span>
           <span className="text-[11px] font-medium text-white/80">
             Hari ini: {prayerData.hijriDay} {prayerData.hijriMonthName} {prayerData.hijriYear} H
           </span>
@@ -1524,19 +1502,15 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
                 {String(box.val).padStart(2, '0')}
               </div>
               <div className="text-[10px] font-bold tracking-wider text-[#FDE68A] mt-1.5">
-                {box.label}
+                {uiText(box.label)}
               </div>
             </div>
           ))}
         </div>
 
         <div className="space-y-0.5 pt-1">
-          <p className="text-xs sm:text-sm font-bold text-[#FDE68A]">
-            Perkiraan 1 Ramadhan 1448 H: 8 Februari 2027
-          </p>
-          <p className="text-[11px] text-white/80 max-w-xl mx-auto">
-            Fitur Ramadhan dibuka lebih awal untuk persiapan &amp; pratinjau jadwal sebelum memasuki bulan puasa.
-          </p>
+          <p className="text-xs sm:text-sm font-bold text-[#FDE68A]">{uiText("Perkiraan 1 Ramadhan 1448 H: 8 Februari 2027")}</p>
+          <p className="text-[11px] text-white/80 max-w-xl mx-auto">{uiText("Fitur Ramadhan dibuka lebih awal untuk persiapan & pratinjau jadwal sebelum memasuki bulan puasa.")}</p>
         </div>
       </section>
 
@@ -1556,13 +1530,13 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
             >
               <img
                 src={card.iconSrc}
-                alt={card.title}
+                alt={uiText(card.title)}
                 referrerPolicy="no-referrer"
                 className="w-14 h-14 rounded-2xl border-2 border-[#E2D8C3] border-b-4 object-cover shadow-xs"
               />
               <div>
                 <h2 className="text-xs sm:text-sm font-extrabold text-[#1C2B25] leading-snug">
-                  {card.title}
+                  {uiText(card.title)}
                 </h2>
                 <p className="text-[11px] text-[#56655D] mt-0.5 leading-snug tabular-nums">
                   {desc}
@@ -1579,7 +1553,7 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
         <div className="lg:col-span-5 bg-[#FCF9F2] border-2 border-[#E2D8C3] border-b-4 rounded-2xl p-5 flex flex-col gap-4">
           <div className="grid grid-cols-3 gap-2 text-center">
             <div className="rounded-xl bg-[#E6F4EC] border border-[#B7D7C8] py-2.5 px-2">
-              <div className="text-[10px] font-bold text-[#1F6352]">Progres</div>
+              <div className="text-[10px] font-bold text-[#1F6352]">{uiText("Progres")}</div>
               <div className="text-base font-extrabold text-[#1F6352] tabular-nums">
                 {trackerStats.pct}%
               </div>
@@ -1603,9 +1577,7 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-extrabold text-[#1C2B25] inline-flex items-center gap-1.5">
-                <CalendarDays className="w-4 h-4 text-[#1F6352]" />
-                Kalender 30 Hari Ramadhan
-              </h3>
+                <CalendarDays className="w-4 h-4 text-[#1F6352]" />{uiText("Kalender 30 Hari Ramadhan")}</h3>
               <span className="text-[10px] font-bold text-[#1F6352] tabular-nums">
                 {trackerStats.completedDays} tuntas
               </span>
@@ -1654,8 +1626,7 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm sm:text-base font-extrabold text-[#1C2B25]">
-                Amalan Hari ke-{activeDay} Ramadhan
-              </h3>
+                Amalan Hari ke-{activeDay}{uiText(" Ramadhan")}</h3>
               <span className="px-2.5 py-1 rounded-full bg-[#E6F4EC] border border-[#B7D7C8] text-[#1F6352] text-xs font-extrabold tabular-nums">
                 {completedTodayCount}/{allChecklistItems.length} selesai
               </span>
@@ -1693,7 +1664,7 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
                           checked ? 'line-through text-[#1F6352]' : 'text-[#1C2B25]'
                         }`}
                       >
-                        {item.label}
+                        {uiText(item.label)}
                       </span>
                     </button>
 
@@ -1701,7 +1672,7 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
                       <button
                         type="button"
                         onClick={() => handleDeleteCustomChecklist(item.id)}
-                        aria-label={`Hapus ${item.label}`}
+                        aria-label={uiText(`Hapus ${item.label}`)}
                         className="w-7 h-7 rounded-lg flex items-center justify-center text-rose-500 hover:bg-rose-50 cursor-pointer shrink-0"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -1718,7 +1689,7 @@ export const RamadhanView: React.FC<RamadhanViewProps> = ({
               type="text"
               value={newChecklistLabel}
               onChange={(e) => setNewChecklistLabel(e.target.value)}
-              placeholder="Tambah amalan sendiri (misal: Sholat Dhuha)..."
+              placeholder={uiText("Tambah amalan sendiri (misal: Sholat Dhuha)...")}
               className="flex-1 px-3.5 py-2.5 rounded-xl bg-white border-2 border-[#E2D8C3] text-xs font-medium text-[#1C2B25] placeholder:text-[#8A948D] focus:outline-none focus:border-[#1F6352]"
             />
             <button

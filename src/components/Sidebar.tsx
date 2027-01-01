@@ -1,15 +1,15 @@
+import { useUiText } from '../services/UiLanguageContext';
 import React, { useEffect, useRef } from 'react';
 import {
   Heart,
-  User,
+  Info,
   Settings,
   Download,
-  LogOut,
   X,
   Menu,
   Lightbulb,
 } from 'lucide-react';
-import { BRAND_LOGO_PATH, computeLevelFromXp } from '../data/constants';
+import { BRAND_LOGO_PATH } from '../data/constants';
 import { MODULE_ICON_PATHS, type CustomIconKey } from './MenuIcons';
 import type { PageId, UserProgress } from '../types';
 
@@ -170,6 +170,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onInstallClick,
   isInstalled,
 }) => {
+  const uiText = useUiText();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLElement>(null);
 
@@ -202,9 +203,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
     };
   }, [mobileOpen, onCloseMobile]);
 
-  const tier = computeLevelFromXp(progress.xp);
-  const isSignedIn = progress.user.name !== 'Tamu';
-
   const handleNav = (id: PageId) => {
     onNavigate(id);
     onCloseMobile();
@@ -219,14 +217,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     }
   };
 
-  const handleMiddleQuickBtn = () => {
-    onCloseMobile();
-    if (isSignedIn) {
-      onNavigate('profil');
-    } else {
-      onOpenLogin();
-    }
-  };
+  const handleMiddleQuickBtn = () => handleNav('profil');
 
   const renderSidebarBody = (isDrawer = false) => (
     <div className="sidebar-body flex flex-col h-full overflow-hidden bg-[#FCF9F2] p-3.5">
@@ -246,7 +237,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           type="button"
           onClick={() => handleNav('beranda')}
           className="w-full flex items-center justify-center cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1B5E4B] rounded-xl"
-          aria-label="Beranda Lentera Ibrahim"
+          aria-label={uiText("Beranda Lentera Ibrahim")}
         >
           <img
             src={BRAND_LOGO_PATH}
@@ -264,7 +255,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {NAV_GROUPS.map((group) => (
           <div key={group.heading}>
             <div className="px-2 mb-1 text-[9.5px] font-bold tracking-[0.08em] text-[#8B8273] uppercase">
-              {group.heading}
+              {uiText(group.heading)}
             </div>
             <div className="space-y-0.5">
               {group.items.map((item) => {
@@ -285,7 +276,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       <span className="w-8 h-8 lg:w-7 lg:h-7 rounded-lg overflow-hidden shrink-0 shadow-[0_1px_3px_rgba(0,0,0,0.06)]">
                         <img
                           src={MODULE_ICON_PATHS[item.iconKey]}
-                          alt={item.label}
+                          alt={uiText(item.label)}
                           loading="eager"
                           draggable={false}
                           className="w-full h-full object-cover scale-[1.06]"
@@ -295,7 +286,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       <span className="w-9 h-9 rounded-xl bg-[#EDE9FE] border border-b-2 border-[#C4B5FD] p-1 flex items-center justify-center shrink-0 shadow-[0_1px_3px_rgba(0,0,0,0.06)]">
                         <img
                           src="/assets/aistudio/image_d99f08dc.webp"
-                          alt="Beranda"
+                          alt={uiText("Beranda")}
                           loading="eager"
                           draggable={false}
                           className="w-full h-full object-contain"
@@ -306,10 +297,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     <div className="min-w-0 flex-1 leading-tight">
                       <div className="flex items-center justify-between gap-1.5">
                         <span className={`text-[12.5px] truncate ${active ? 'font-extrabold' : 'font-bold'}`}>
-                          {item.label}
+                          {uiText(item.label)}
                         </span>
                       </div>
-                      <div className="text-[11px] lg:text-[10px] text-[#6E675C] truncate mt-0.5">{item.desc}</div>
+                      <div className="text-[11px] lg:text-[10px] text-[#6E675C] truncate mt-0.5">{uiText(item.desc)}</div>
                     </div>
                   </button>
                 );
@@ -326,8 +317,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <button
             type="button"
             onClick={() => handleNav('support')}
-            title="Dukung kami"
-            aria-label="Dukung kami"
+            title={uiText("Dukung kami")}
+            aria-label={uiText("Dukung kami")}
             className={`h-9 rounded-xl border-2 border-b-4 flex items-center justify-center transition-all duration-100 active:translate-y-[2px] active:border-b-2 cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] ${
               activePage === 'support'
                 ? 'ring-2 ring-[#E11D48] ring-offset-1 ring-offset-[#FCF9F2]'
@@ -341,8 +332,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <button
             type="button"
             onClick={handleMiddleQuickBtn}
-            title="Profil"
-            aria-label="Profil"
+            title={uiText("Tentang aplikasi")}
+            aria-label={uiText("Tentang aplikasi")}
             className={`h-9 rounded-xl border-2 border-b-4 flex items-center justify-center transition-all duration-100 active:translate-y-[2px] active:border-b-2 cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] ${
               activePage === 'profil'
                 ? 'ring-2 ring-[#2563EB] ring-offset-1 ring-offset-[#FCF9F2]'
@@ -350,14 +341,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
             }`}
             style={{ backgroundColor: '#D6EAF8', borderColor: '#98C4E5', borderBottomColor: '#6EA8D4' }}
           >
-            <User className="w-4 h-4 text-[#2563EB]" />
+            <Info className="w-4 h-4 text-[#2563EB]" />
           </button>
 
           <button
             type="button"
             onClick={() => handleNav('pengaturan')}
-            title="Pengaturan"
-            aria-label="Pengaturan"
+            title={uiText("Pengaturan")}
+            aria-label={uiText("Pengaturan")}
             className={`h-9 rounded-xl border-2 border-b-4 flex items-center justify-center transition-all duration-100 active:translate-y-[2px] active:border-b-2 cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] ${
               activePage === 'pengaturan'
                 ? 'ring-2 ring-[#7C3AED] ring-offset-1 ring-offset-[#FCF9F2]'
@@ -372,9 +363,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* Dashed Install CTA */}
         {!isInstalled && (
           <div className="rounded-xl border border-dashed border-[#D6CBB5] bg-[#FAF4E8] p-2.5 space-y-2 text-center">
-            <p className="text-[10.5px] leading-snug text-[#5A5246]">
-              Buka langsung dari layar utama ponsel.
-            </p>
+            <p className="text-[10.5px] leading-snug text-[#5A5246]">{uiText("Buka langsung dari layar utama ponsel.")}</p>
             <button
               type="button"
               onClick={() => { onCloseMobile(); onInstallClick(); }}
@@ -393,7 +382,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <Lightbulb className="w-3.5 h-3.5 text-[#B45309]" />
             </div>
             <div className="min-w-0 leading-tight">
-              <div className="text-[11px] font-bold text-[#1C2B25] truncate">Apa yang Baru</div>
+              <div className="text-[11px] font-bold text-[#1C2B25] truncate">{uiText("Apa yang Baru")}</div>
               <div className="flex items-center gap-1.5 mt-0.5">
                 <span className="text-[10px] text-[#6E675C]">Versi 1.0.0</span>
               </div>
@@ -408,47 +397,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </button>
         </div>
 
-        {/* Bottom Login button OR signed-in compact user bar */}
-        {isSignedIn ? (
-          <div className="rounded-xl bg-[#F4EFE6] border border-[#E6DEC8] px-2.5 py-1.5 flex items-center justify-between gap-2">
-            <button
-              type="button"
-              onClick={() => handleNav('profil')}
-              title={`Profil · Lv.${tier.level}`}
-              className="flex items-center gap-2 min-w-0 flex-1 text-left cursor-pointer"
-            >
-              <span className="w-7 h-7 rounded-full bg-[#1B5E4B] text-[#FDE68A] text-xs font-extrabold flex items-center justify-center shrink-0">
-                {progress.user.name.slice(0, 1).toUpperCase()}
-              </span>
-              <span className="min-w-0 leading-tight">
-                <span className="block text-xs font-bold text-[#1C2B25] truncate">
-                  {progress.user.name}
-                </span>
-                <span className="block text-[9.5px] font-semibold text-[#56655D] tabular-nums">
-                  Lv.{tier.level} · {progress.xp} XP
-                </span>
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={onSignOut}
-              title="Keluar dari profil"
-              aria-label="Keluar"
-              className="w-7 h-7 rounded-lg flex items-center justify-center text-[#56655D] hover:bg-[#E6DEC8] hover:text-rose-600 transition-colors cursor-pointer shrink-0"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        ) : (
-          <button
-            type="button"
-            onClick={() => { onCloseMobile(); onOpenLogin(); }}
-            className="w-full inline-flex items-center justify-center gap-1.5 btn-3d-green text-xs py-2 px-3 cursor-pointer"
-          >
-            <User className="w-3.5 h-3.5" />
-            Profil
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => handleNav('profil')}
+          className="w-full inline-flex items-center justify-center gap-1.5 btn-3d-green text-xs py-2 px-3 cursor-pointer"
+        >
+          <Info className="w-3.5 h-3.5" />{uiText("Tentang Aplikasi")}</button>
       </div>
     </div>
   );
@@ -467,7 +421,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           aria-label="Buka menu" aria-expanded={mobileOpen}>
           <Menu className="w-5 h-5" />
         </button>
-        <button type="button" onClick={() => handleNav('beranda')} className="min-w-0 text-sm font-extrabold text-[#1B5E4B] tracking-wide truncate" aria-label="Beranda Lentera Ibrahim">LENTERA IBRAHIM</button>
+        <button type="button" onClick={() => handleNav('beranda')} className="min-w-0 text-sm font-extrabold text-[#1B5E4B] tracking-wide truncate" aria-label={uiText("Beranda Lentera Ibrahim")}>LENTERA IBRAHIM</button>
         <button type="button" onClick={() => handleNav('beranda')} className="w-11 h-11 shrink-0 flex items-center justify-center" aria-label="Logo Lentera Ibrahim">
           <img src={BRAND_LOGO_PATH} alt="" className="max-h-10 max-w-11 object-contain" />
         </button>

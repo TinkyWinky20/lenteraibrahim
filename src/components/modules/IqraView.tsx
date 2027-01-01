@@ -1,3 +1,4 @@
+import { useUiText } from '../../services/UiLanguageContext';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
@@ -99,6 +100,7 @@ export const IqraView: React.FC<IqraViewProps> = ({
   onShowResult,
   onBack,
 }) => {
+  const uiText = useUiText();
   const [subPage, setSubPage] = useState<IqraSubPage>('hub');
 
   // Tahap 1: Huruf Hijaiyah state
@@ -330,7 +332,7 @@ export const IqraView: React.FC<IqraViewProps> = ({
               Iqra Jilid {selectedJilid}
             </div>
             <div className="text-[11px] text-white/80 truncate mt-0.5">
-              Latihan {safeFocusIdx + 1} dari {volTotal} • {activeVolume.subtitle}
+              Latihan {safeFocusIdx + 1} dari {volTotal} • {uiText(activeVolume.subtitle)}
             </div>
           </div>
 
@@ -363,7 +365,7 @@ export const IqraView: React.FC<IqraViewProps> = ({
             <button
               type="button"
               onClick={() => speakArabic(currentLesson.arabic)}
-              aria-label="Dengarkan pelafalan latihan"
+              aria-label={uiText("Dengarkan pelafalan latihan")}
               className="group w-full border border-[#E6DEC8] hover:border-[#1F6352]/50 bg-[#FCF9F2] hover:bg-[#F7F1E5]/70 rounded-2xl py-10 px-4 text-center transition-colors cursor-pointer relative"
             >
               <div
@@ -373,8 +375,7 @@ export const IqraView: React.FC<IqraViewProps> = ({
                 {currentLesson.arabic}
               </div>
               <span className="absolute bottom-2.5 right-3 inline-flex items-center gap-1 text-[10px] font-semibold text-[#6B7A72] group-hover:text-[#1F6352]">
-                <Volume2 className="w-3.5 h-3.5" /> Ketuk untuk suara
-              </span>
+                <Volume2 className="w-3.5 h-3.5" />{uiText(" Ketuk untuk suara")}</span>
             </button>
 
             {showLatin && (
@@ -422,9 +423,9 @@ export const IqraView: React.FC<IqraViewProps> = ({
                 onClick={goNext}
                 className="btn-3d-green py-2.5 text-xs flex items-center justify-center gap-1 cursor-pointer"
               >
-                {safeFocusIdx === volTotal - 1 && selectedJilid < 6
+                {uiText(safeFocusIdx === volTotal - 1 && selectedJilid < 6
                   ? `Jilid ${selectedJilid + 1}`
-                  : 'Selanjutnya'}
+                  : 'Selanjutnya')}
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
@@ -458,8 +459,7 @@ export const IqraView: React.FC<IqraViewProps> = ({
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
               <IqraKuisIcon sizeClass="w-11 h-11 rounded-xl" />
-              <span className="text-xs font-bold text-[#56655D] truncate">
-                Soal {qIdx + 1}/{quizQuestions.length} ·{' '}
+              <span className="text-xs font-bold text-[#56655D] truncate">{uiText("Soal ")}{qIdx + 1}/{quizQuestions.length} ·{' '}
                 <span className="text-[#1F6352]">{q.category}</span>
               </span>
             </div>
@@ -546,17 +546,13 @@ export const IqraView: React.FC<IqraViewProps> = ({
             <h1 className="text-xl sm:text-2xl font-extrabold mt-0.5 leading-tight">
               Kenali Huruf Hijaiyah &amp; Makhraj
             </h1>
-            <p className="text-xs text-white/85 mt-1">
-              Ketuk huruf mana saja untuk mendengarkan pelafalan sekaligus membuka detail makhraj, sifat, dan bentuk sambungnya.
-            </p>
+            <p className="text-xs text-white/85 mt-1">{uiText("Ketuk huruf mana saja untuk mendengarkan pelafalan sekaligus membuka detail makhraj, sifat, dan bentuk sambungnya.")}</p>
           </div>
         </div>
 
         {/* Toolbar Harakat */}
         <div className="bg-[#FCF9F2] border border-[#E6DEC8] rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <span className="text-xs font-extrabold text-[#1C2B25] shrink-0">
-            Tampilan Harakat:
-          </span>
+          <span className="text-xs font-extrabold text-[#1C2B25] shrink-0">{uiText("Tampilan Harakat:")}</span>
           <div className="flex flex-wrap items-center gap-2">
             {HARAKAT_OPTIONS.map((opt) => {
               const active = harakatMode === opt.id;
@@ -571,7 +567,7 @@ export const IqraView: React.FC<IqraViewProps> = ({
                       : 'bg-[#F4EFE6] text-[#4C5C54] border border-[#E6DEC8] hover:border-[#1F6352]'
                   }`}
                 >
-                  {opt.label}
+                  {uiText(opt.label)}
                 </button>
               );
             })}
@@ -638,8 +634,7 @@ export const IqraView: React.FC<IqraViewProps> = ({
               <div className="p-6 space-y-5">
                 <div className="flex items-center justify-between bg-[#F4EFE6] border border-[#E6DEC8] rounded-2xl px-5 py-4">
                   <div>
-                    <div className="text-xs font-semibold text-[#56655D]">
-                      Tampilan {HARAKAT_OPTIONS.find((o) => o.id === harakatMode)?.label}
+                    <div className="text-xs font-semibold text-[#56655D]">{uiText("Tampilan ")}{HARAKAT_OPTIONS.find((o) => o.id === harakatMode)?.label}
                     </div>
                     <div className="text-lg font-extrabold text-[#1F6352] mt-0.5">
                       {getLetterDisplay(activeLetter, harakatMode).latin}
@@ -686,7 +681,7 @@ export const IqraView: React.FC<IqraViewProps> = ({
                             {f.glyph}
                           </div>
                           <div className="text-[10px] font-bold text-[#56655D] mt-0.5">
-                            {f.label}
+                            {uiText(f.label)}
                           </div>
                         </div>
                       ))}
@@ -780,9 +775,7 @@ export const IqraView: React.FC<IqraViewProps> = ({
               })}
             </div>
 
-            <p className="lg:hidden text-center text-[11px] text-gray-500 mt-2.5">
-              Ketuk angka 1–6 di peta untuk langsung belajar dalam Mode Fokus.
-            </p>
+            <p className="lg:hidden text-center text-[11px] text-gray-500 mt-2.5">{uiText("Ketuk angka 1–6 di peta untuk langsung belajar dalam Mode Fokus.")}</p>
           </div>
 
           {/* Right Column (Desktop Split View only): Progress, Volume Card, & Exercise List */}
@@ -846,9 +839,9 @@ export const IqraView: React.FC<IqraViewProps> = ({
             <div className="rounded-2xl bg-gradient-to-r from-[#1F6352] to-[#267561] text-white p-5 space-y-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
-                  <h3 className="text-xl font-extrabold">{activeVolume.title}</h3>
+                  <h3 className="text-xl font-extrabold">{uiText(activeVolume.title)}</h3>
                   <p className="text-xs font-semibold text-[#FCD34D] mt-0.5">
-                    {activeVolume.subtitle}
+                    {uiText(activeVolume.subtitle)}
                   </p>
                   <p className="text-xs text-white/85 mt-1.5 leading-relaxed">
                     {activeVolume.focus}
@@ -863,16 +856,13 @@ export const IqraView: React.FC<IqraViewProps> = ({
                 type="button"
                 onClick={() => openFocusAt(selectedJilid)}
                 className="w-full py-3 px-4 btn-3d-gold text-sm font-extrabold flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                Mulai Iqra Jilid {selectedJilid} (Mode Fokus)
-                <ChevronRight className="w-4 h-4" />
+              >{uiText("Mulai Iqra Jilid ")}{selectedJilid}{uiText(" (Mode Fokus)")}<ChevronRight className="w-4 h-4" />
               </button>
             </div>
 
             {/* Exercise List */}
             <div className="rounded-2xl bg-[#FCF9F2] border border-[#E6DEC8] p-5 space-y-3">
-              <h4 className="text-xs font-extrabold tracking-wider uppercase text-[#56655D]">
-                DAFTAR LATIHAN IQRA JILID {selectedJilid}
+              <h4 className="text-xs font-extrabold tracking-wider uppercase text-[#56655D]">{uiText("DAFTAR LATIHAN IQRA JILID ")}{selectedJilid}
               </h4>
 
               <div className="space-y-2.5">
@@ -892,7 +882,7 @@ export const IqraView: React.FC<IqraViewProps> = ({
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
                           <span className="text-sm font-extrabold text-[#1C2B25]">
-                            {ex.title}
+                            {uiText(ex.title)}
                           </span>
                           {isDone && (
                             <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-[#1F6352]">
@@ -965,7 +955,7 @@ export const IqraView: React.FC<IqraViewProps> = ({
                     : 'bg-[#FCF9F2] text-[#4C5C54] border border-[#E6DEC8] hover:border-[#1F6352]'
                 }`}
               >
-                {label}
+                {uiText(label)}
               </button>
             );
           })}
@@ -985,7 +975,7 @@ export const IqraView: React.FC<IqraViewProps> = ({
                   {rule.category}
                 </span>
                 <h3 className="text-sm font-extrabold text-[#1C2B25] leading-snug">
-                  {rule.title}
+                  {uiText(rule.title)}
                 </h3>
                 <p className="text-xs text-[#56655D] leading-relaxed">
                   {rule.summary}
@@ -1019,7 +1009,7 @@ export const IqraView: React.FC<IqraViewProps> = ({
                   <p className="text-[11px] font-bold uppercase tracking-wider text-[#FCD34D]">
                     {activeRule.category}
                   </p>
-                  <h3 className="text-xl font-extrabold mt-0.5">{activeRule.title}</h3>
+                  <h3 className="text-xl font-extrabold mt-0.5">{uiText(activeRule.title)}</h3>
                 </div>
                 <button
                   type="button"
@@ -1042,8 +1032,7 @@ export const IqraView: React.FC<IqraViewProps> = ({
                     onClick={() => speakArabic(activeRule.arabicExample.replace(/•/g, ' '))}
                     className="mt-1 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1F6352] hover:bg-[#184E41] text-white text-[11px] font-bold cursor-pointer"
                   >
-                    <Volume2 className="w-3.5 h-3.5" /> Dengarkan Contoh
-                  </button>
+                    <Volume2 className="w-3.5 h-3.5" />{uiText(" Dengarkan Contoh")}</button>
                 </div>
 
                 {activeRule.letters && (
@@ -1091,8 +1080,7 @@ export const IqraView: React.FC<IqraViewProps> = ({
         onClick={onBack}
         className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1F6352] hover:underline cursor-pointer"
       >
-        <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Beranda
-      </button>
+        <ArrowLeft className="w-3.5 h-3.5" />{uiText(" Kembali ke Beranda")}</button>
 
       {/* Emerald Main Banner */}
       <div className="bg-[#1F6352] text-white rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -1100,9 +1088,7 @@ export const IqraView: React.FC<IqraViewProps> = ({
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
             Iqra &amp; Tajwid
           </h1>
-          <p className="text-sm text-white/85 mt-1.5 leading-relaxed">
-            Pelajari huruf hijaiyah dan makhrajnya, latih bacaan Iqra Jilid 1–6, pahami kaidah tajwid, lalu uji lewat kuis.
-          </p>
+          <p className="text-sm text-white/85 mt-1.5 leading-relaxed">{uiText("Pelajari huruf hijaiyah dan makhrajnya, latih bacaan Iqra Jilid 1–6, pahami kaidah tajwid, lalu uji lewat kuis.")}</p>
         </div>
         <span className="inline-flex items-center self-start sm:self-center px-4 py-1.5 rounded-full bg-white/15 border border-white/25 text-xs font-bold whitespace-nowrap shrink-0">
           4 Tahap Belajar
@@ -1149,9 +1135,7 @@ export const IqraView: React.FC<IqraViewProps> = ({
               </span>
             </div>
             <h2 className="text-lg font-extrabold text-[#1C2B25] mt-4">Iqra Jilid 1–6</h2>
-            <p className="text-xs text-[#56655D] mt-1 leading-relaxed">
-              Peta belajar &amp; mode fokus dari jilid 1 hingga 6
-            </p>
+            <p className="text-xs text-[#56655D] mt-1 leading-relaxed">{uiText("Peta belajar & mode fokus dari jilid 1 hingga 6")}</p>
           </div>
           <div className="border-t border-[#E6DEC8] pt-3 mt-5 flex items-center justify-between text-xs font-bold text-[#1F6352] tabular-nums">
             <span>{totalMastered}/{TOTAL_IQRA_EXERCISES} Lancar</span>
@@ -1190,10 +1174,8 @@ export const IqraView: React.FC<IqraViewProps> = ({
           <IqraKuisIcon sizeClass="w-14 h-14 rounded-2xl" />
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-lg font-extrabold text-[#1C2B25]">Kuis Iqra &amp; Tajwid</h2>
-              <span className="px-2.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E] text-[10px] font-extrabold tracking-wide">
-                TAHAP 4 • KUIS
-              </span>
+              <h2 className="text-lg font-extrabold text-[#1C2B25]">{uiText("Kuis Iqra & Tajwid")}</h2>
+              <span className="px-2.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E] text-[10px] font-extrabold tracking-wide">{uiText("TAHAP 4 • KUIS")}</span>
             </div>
             <p className="text-xs text-[#56655D] mt-1 leading-relaxed">
               Uji pemahaman hijaiyah, makhraj, harakat, dan hukum tajwid dengan tantangan 3 hati.
@@ -1214,9 +1196,7 @@ export const IqraView: React.FC<IqraViewProps> = ({
           type="button"
           onClick={startQuiz}
           className="btn-3d-green text-xs px-5 py-3 cursor-pointer whitespace-nowrap shrink-0"
-        >
-          Mulai Kuis (50 Soal)
-        </button>
+        >{uiText("Mulai Kuis (50 Soal)")}</button>
       </div>
     </div>
   );

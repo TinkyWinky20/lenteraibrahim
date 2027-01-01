@@ -1,3 +1,4 @@
+import { useUiText } from '../../services/UiLanguageContext';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
@@ -18,7 +19,6 @@ import {
   calculateSolarPosition,
   getCardinalLabel,
   normalizeDeg,
-  reverseGeocodePrecision,
   shortestAngleDelta,
 } from '../../services/falakMath';
 import {
@@ -27,11 +27,15 @@ import {
 } from '../../services/prayerApi';
 import type { CityInfo } from '../../types';
 import { QiblaSatelliteMap } from './QiblaSatelliteMap';
+import { getCompassReading, smoothCompassHeading } from '../../services/compassHeading';
 
 type QiblaTab = 'kompas' | 'satelit' | 'matahari';
 
 interface KiblatViewProps {
   city: CityInfo;
+  gpsLoading: boolean;
+  gpsStatus: string | null;
+  onRequestGps: () => Promise<boolean>;
   onToast: (msg: string) => void;
   onBack: () => void;
 }
@@ -47,38 +51,23 @@ const COMPASS_LABELS: { deg: number; label: string; major?: boolean }[] = [
   { deg: 315, label: 'BL' },
 ];
 
-export const KiblatView: React.FC<KiblatViewProps> = ({ city, onToast, onBack }) => {
+export const KiblatView: React.FC<KiblatViewProps> = ({ city, gpsLoading, gpsStatus, onRequestGps, onToast, onBack }) => {
+  const uiText = useUiText();
   const [tab, setTab] = useState<QiblaTab>('kompas');
-  const [coords, setCoords] = useState<{
-    lat: number;
-    lng: number;
-    label: string;
-    source: 'city' | 'gps';
-    accuracy: number | null;
-  }>({
-    lat: city.lat,
-    lng: city.lng,
-    label: city.name,
-    source: 'city',
-    accuracy: null,
-  });
-  const [gpsLoading, setGpsLoading] = useState(false);
-
+  const coords = {
+    lat: city.lat, lng: city.lng, label: city.name,
+    source: city.id.startsWith('gps-') ? 'gps' : 'city',
+    accuracy: city.accuracy ?? null,
+  };
   const [heading, setHeading] = useState(0);
   const smoothedHeadingRef = useRef<number | null>(null);
   const wasAlignedRef = useRef(false);
   const [sensorActive, setSensorActive] = useState(false);
+  const [sensorState, setSensorState] = useState<'manual' | 'waiting' | 'live' | 'unavailable' | 'denied'>('manual');
+  const [sensorAccuracy, setSensorAccuracy] = useState<number | null>(null);
+  const [sensorMessage, setSensorMessage] = useState('');
   const [calibrationOpen, setCalibrationOpen] = useState(false);
   const [now, setNow] = useState(() => new Date());
-
-  // Sync with selected city unless GPS already detected
-  useEffect(() => {
-    setCoords((prev) =>
-      prev.source === 'gps'
-        ? prev
-        : { lat: city.lat, lng: city.lng, label: city.name, source: 'city', accuracy: null }
-    );
-  }, [city]);
 
   // Update real-time clock for Solar Azimuth every 30s
   useEffect(() => {
@@ -86,47 +75,38 @@ export const KiblatView: React.FC<KiblatViewProps> = ({ city, onToast, onBack })
     return () => window.clearInterval(id);
   }, []);
 
-  // Device compass sensor with circular low-pass smoothing filter
+  // Only a North-referenced measurement can drive the live compass.
   useEffect(() => {
-    if (!sensorActive) {
-      smoothedHeadingRef.current = null;
-      return;
-    }
-
-    const alphaFactor = 0.18; // low-pass smoothing factor (0.15-0.25 feels steady & snappy)
+    if (!sensorActive) { smoothedHeadingRef.current = null; return; }
+    let lastReading = 0;
+    let lastPaint = 0;
     const handleOrientation = (e: DeviceOrientationEvent) => {
-      const webkitHeading = (e as unknown as { webkitCompassHeading?: number })
-        .webkitCompassHeading;
-      let raw: number | null = null;
-      if (typeof webkitHeading === 'number' && Number.isFinite(webkitHeading)) {
-        raw = normalizeDeg(webkitHeading);
-      } else if (typeof e.alpha === 'number' && Number.isFinite(e.alpha)) {
-        raw = normalizeDeg(360 - e.alpha);
-      }
-      if (raw === null) return;
-
-      if (smoothedHeadingRef.current === null) {
-        smoothedHeadingRef.current = raw;
-      } else {
-        const diff = shortestAngleDelta(raw, smoothedHeadingRef.current);
-        smoothedHeadingRef.current = normalizeDeg(smoothedHeadingRef.current + diff * alphaFactor);
-      }
-      setHeading(Math.round(smoothedHeadingRef.current * 10) / 10);
+      const angle = window.screen.orientation?.angle ?? Number((window as Window & { orientation?: number }).orientation ?? 0);
+      const reading = getCompassReading(e, angle);
+      if (!reading) return;
+      lastReading = Date.now();
+      smoothedHeadingRef.current = smoothCompassHeading(smoothedHeadingRef.current, reading.heading);
+      if (lastReading - lastPaint < 60) return;
+      lastPaint = lastReading;
+      setHeading(smoothedHeadingRef.current);
+      setSensorAccuracy(reading.accuracy);
+      setSensorState('live');
+      setSensorMessage('');
     };
-
-    const win = window as Window & { ondeviceorientationabsolute?: unknown };
-    const eventName =
-      'ondeviceorientationabsolute' in win ? 'deviceorientationabsolute' : 'deviceorientation';
-
-    window.addEventListener(eventName, handleOrientation as EventListener, true);
-    if (eventName !== 'deviceorientation') {
-      window.addEventListener('deviceorientation', handleOrientation as EventListener, true);
-    }
-    return () => {
-      window.removeEventListener(eventName, handleOrientation as EventListener, true);
-      if (eventName !== 'deviceorientation') {
-        window.removeEventListener('deviceorientation', handleOrientation as EventListener, true);
+    window.addEventListener('deviceorientationabsolute', handleOrientation as EventListener, true);
+    window.addEventListener('deviceorientation', handleOrientation as EventListener, true);
+    const start = Date.now();
+    const check = window.setInterval(() => {
+      if (Date.now() - (lastReading || start) > 7000) {
+        smoothedHeadingRef.current = null;
+        setSensorState('unavailable');
+        setSensorMessage('Belum ada data arah utara dari sensor. Periksa izin sensor gerakan, pastikan HP memiliki kompas, atau gunakan peta satelit.');
       }
+    }, 1000);
+    return () => {
+      window.clearInterval(check);
+      window.removeEventListener('deviceorientationabsolute', handleOrientation as EventListener, true);
+      window.removeEventListener('deviceorientation', handleOrientation as EventListener, true);
     };
   }, [sensorActive]);
 
@@ -139,8 +119,10 @@ export const KiblatView: React.FC<KiblatViewProps> = ({ city, onToast, onBack })
     [coords.lat, coords.lng]
   );
   const qiblaCardinal = useMemo(() => getCardinalLabel(qiblaBearing), [qiblaBearing]);
-  const delta = shortestAngleDelta(qiblaBearing, heading);
-  const aligned = Math.abs(delta) <= 2;
+  const displayHeading = normalizeDeg(heading);
+  const delta = shortestAngleDelta(qiblaBearing, displayHeading);
+  const live = sensorState === 'live';
+  const aligned = live && coords.source === 'gps' && coords.accuracy !== null && coords.accuracy <= 150 && Math.abs(delta) <= 2 && (sensorAccuracy === null || sensorAccuracy <= 10);
 
   // Trigger gentle vibration once when locking onto Qibla (±2°)
   useEffect(() => {
@@ -170,67 +152,40 @@ export const KiblatView: React.FC<KiblatViewProps> = ({ city, onToast, onBack })
     return arr;
   }, []);
 
-  const handleDetectGps = () => {
-    if (!navigator.geolocation) {
-      onToast('Lokasi tidak tersedia di perangkat ini');
-      return;
-    }
-    setGpsLoading(true);
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        const lat = pos.coords.latitude;
-        const lng = pos.coords.longitude;
-        const acc = Math.round(pos.coords.accuracy);
-        setCoords({
-          lat,
-          lng,
-          label: 'Mendeteksi alamat...',
-          source: 'gps',
-          accuracy: acc,
-        });
-        const geo = await reverseGeocodePrecision(lat, lng);
-        setCoords({
-          lat,
-          lng,
-          label: geo.label,
-          source: 'gps',
-          accuracy: acc,
-        });
-        setGpsLoading(false);
-        onToast(`Lokasi ditemukan: ${geo.label} (±${acc}m)`);
-      },
-      () => {
-        setGpsLoading(false);
-        onToast('Lokasi tidak diizinkan. Menggunakan kota pilihan.');
-      },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-    );
-  };
-
   const handleToggleSensor = async () => {
     if (sensorActive) {
       setSensorActive(false);
-      onToast('Kompas beralih ke penggunaan manual');
+      setSensorState('manual');
+      setSensorMessage('');
       return;
     }
-    // iOS 13+ permission flow
-    const doe = DeviceOrientationEvent as unknown as {
-      requestPermission?: () => Promise<'granted' | 'denied'>;
+    if (!window.isSecureContext || typeof window.DeviceOrientationEvent === 'undefined') {
+      setSensorState('unavailable');
+      setSensorMessage('Kompas perangkat tidak tersedia di browser ini. Gunakan HTTPS dan browser HP yang mendukung sensor, atau peta satelit.');
+      return;
+    }
+    const doe = window.DeviceOrientationEvent as typeof DeviceOrientationEvent & {
+      requestPermission?: (absolute?: boolean) => Promise<'granted' | 'denied'>;
     };
-    if (typeof doe?.requestPermission === 'function') {
+    // iOS and other browsers requiring an explicit user gesture.
+    if (typeof doe.requestPermission === 'function') {
       try {
-        const state = await doe.requestPermission();
+        const state = await doe.requestPermission(true);
         if (state !== 'granted') {
-          onToast('Kompas tidak diizinkan. Gunakan peta satelit.');
+          setSensorState('denied');
+          setSensorMessage('Izin sensor ditolak. Buka pengaturan situs/browser, izinkan Gerakan & Orientasi atau Motion Sensors, lalu coba lagi.');
           return;
         }
       } catch {
-        onToast('Sensor kompas tidak tersedia di perangkat ini.');
+        setSensorState('denied');
+        setSensorMessage('Izin sensor belum tersedia. Buka aplikasi di Safari/Chrome, izinkan Gerakan & Orientasi, lalu coba lagi.');
         return;
       }
     }
+    setSensorAccuracy(null);
+    setSensorState('waiting');
+    setSensorMessage('Menunggu data kompas… Letakkan HP mendatar dan gerakkan membentuk angka 8.');
     setSensorActive(true);
-    onToast('Sensor kompas diaktifkan. Gerakkan HP membentuk pola ∞ untuk kalibrasi.');
   };
 
   return (
@@ -242,34 +197,31 @@ export const KiblatView: React.FC<KiblatViewProps> = ({ city, onToast, onBack })
           onClick={onBack}
           className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1F6352] hover:underline cursor-pointer"
         >
-          <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Beranda
-        </button>
+          <ArrowLeft className="w-3.5 h-3.5" />{uiText(" Kembali ke Beranda")}</button>
       </div>
 
       {/* 1. HEADER BANNER HIJAU ZAMRUD & KONTROL LOKASI PRESISI */}
       <section className="bg-gradient-to-r from-[#1F6352] to-[#267561] text-white rounded-2xl p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-2 border-[#164A3D] border-b-4 shadow-sm">
         <div className="space-y-2">
           <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight leading-tight">
-            Arah Kiblat &amp; Peta Ka&apos;bah Presisi
+            Arah Kiblat &amp; Peta Ka&apos;bah
           </h1>
-          <p className="text-xs sm:text-sm text-white/85 leading-relaxed max-w-2xl">
-            Perhitungan geodesik Great-Circle menuju titik pusat Ka&apos;bah (21.4225° LU, 39.8262° BT).
-          </p>
+          <p className="text-xs sm:text-sm text-white/85 leading-relaxed max-w-2xl">{uiText("Temukan arah kiblat dari lokasi perangkat Anda.")}</p>
           <div className="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-[11px] font-bold text-[#FDE68A] tabular-nums">
             <MapPin className="w-3.5 h-3.5" />
             <span>
-              Lat: {coords.lat.toFixed(4)}°, Lng: {coords.lng.toFixed(4)}°
+              Lat: {coords.lat.toFixed(5)}°, Lng: {coords.lng.toFixed(5)}°
             </span>
             <span className="text-white/60">•</span>
             <span className="text-white">
-              Sumber: {coords.source === 'gps' ? 'Lokasi saat ini' : 'Kota pilihan'}
+              Sumber: {uiText(coords.source === 'gps' ? 'Lokasi GPS' : 'Kota pilihan')}
             </span>
           </div>
         </div>
 
         <button
           type="button"
-          onClick={handleDetectGps}
+          onClick={() => void onRequestGps()}
           disabled={gpsLoading}
           className="btn-3d-gold px-4 py-2.5 text-xs sm:text-sm inline-flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0"
         >
@@ -279,24 +231,24 @@ export const KiblatView: React.FC<KiblatViewProps> = ({ city, onToast, onBack })
             </>
           ) : (
             <>
-              <LocateFixed className="w-4 h-4" /> Gunakan lokasi saat ini
-            </>
+              <LocateFixed className="w-4 h-4" />{uiText(" Gunakan lokasi saat ini")}</>
           )}
         </button>
       </section>
 
+      {gpsStatus && <p role="status" className="text-xs text-[#805417] bg-[#FEF3C7] border border-[#E6D49A] rounded-xl px-3 py-2">{uiText(gpsStatus)}</p>}
       {/* 2. 4 KARTU METRIK UTAMA SEJAJAR */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 my-4">
         <div className="bg-[#FCF9F2] border-2 border-[#E2D8C3] border-b-4 rounded-2xl p-3.5 space-y-1">
-          <div className="text-[11px] font-semibold text-[#56655D]">Lokasi Aktif</div>
-          <div className="text-sm font-extrabold text-[#1C2B25] truncate">{coords.label}</div>
+          <div className="text-[11px] font-semibold text-[#56655D]">{uiText("Lokasi Aktif")}</div>
+          <div className="text-sm font-extrabold text-[#1C2B25] break-words">{uiText(coords.label)}</div>
           <div className="text-[11px] font-bold text-[#1F6352] tabular-nums">
-            {coords.accuracy !== null ? `Akurasi ±${coords.accuracy}m` : 'Koordinat kota'}
+            {uiText(coords.accuracy !== null ? `Akurasi ±${coords.accuracy} m` : coords.source === 'gps' ? 'Akurasi belum diketahui' : 'Koordinat kota')}
           </div>
         </div>
 
         <div className="bg-[#DDF3E4] border-2 border-[#A7DFC0] border-b-4 rounded-2xl p-3.5 space-y-1">
-          <div className="text-[11px] font-semibold text-[#166534]">Sudut Kiblat</div>
+          <div className="text-[11px] font-semibold text-[#166534]">{uiText("Sudut Kiblat")}</div>
           <div className="text-xl font-extrabold text-[#14532D] tabular-nums leading-tight">
             {qiblaBearing.toFixed(1)}°
           </div>
@@ -308,33 +260,31 @@ export const KiblatView: React.FC<KiblatViewProps> = ({ city, onToast, onBack })
           <div className="text-xl font-extrabold text-[#B45309] tabular-nums leading-tight">
             {distanceKm.toLocaleString('id-ID')} km
           </div>
-          <div className="text-[11px] font-bold text-[#92400E]">Garis lurus bola bumi</div>
+          <div className="text-[11px] font-bold text-[#92400E]">{uiText("Garis lurus bola bumi")}</div>
         </div>
 
         <div
           className={`border-2 border-b-4 rounded-2xl p-3.5 flex flex-col justify-between gap-1 ${
-            sensorActive
+            live
               ? 'bg-[#E6F4EC] border-[#52A877]'
               : 'bg-[#FCF9F2] border-[#E2D8C3]'
           }`}
         >
           <div>
-            <div className="text-[11px] font-semibold text-[#56655D]">Status Kalibrasi</div>
+            <div className="text-[11px] font-semibold text-[#56655D]">{uiText("Status Kalibrasi")}</div>
             <div
               className={`text-xs sm:text-sm font-extrabold ${
-                sensorActive ? 'text-[#14532D]' : 'text-[#1C2B25]'
+                live ? 'text-[#14532D]' : 'text-[#1C2B25]'
               }`}
             >
-              {sensorActive ? 'Siap / Terkalibrasi' : 'Mode Peta & Manual'}
+              {uiText(live ? (sensorAccuracy !== null && sensorAccuracy > 10 ? 'Sensor perlu kalibrasi' : 'Sensor membaca arah') : sensorState === 'waiting' ? 'Menunggu sensor' : sensorState === 'denied' ? 'Izin belum diberikan' : sensorState === 'unavailable' ? 'Sensor belum tersedia' : 'Mode Peta & Manual')}
             </div>
           </div>
           <button
             type="button"
             onClick={() => setCalibrationOpen(true)}
             className="text-[11px] font-extrabold text-[#1F6352] hover:underline text-left cursor-pointer w-fit"
-          >
-            Panduan Kalibrasi →
-          </button>
+          >{uiText("Panduan Kalibrasi →")}</button>
         </div>
       </section>
 
@@ -369,7 +319,7 @@ export const KiblatView: React.FC<KiblatViewProps> = ({ city, onToast, onBack })
               }`}
             >
               <Icon className="w-4 h-4 shrink-0" />
-              <span>{item.label}</span>
+              <span>{uiText(item.label)}</span>
             </button>
           );
         })}
@@ -450,7 +400,7 @@ export const KiblatView: React.FC<KiblatViewProps> = ({ city, onToast, onBack })
                         fontSize={item.major ? '14' : '10.5'}
                         fontWeight={item.major ? '800' : '700'}
                       >
-                        {item.label}
+                        {uiText(item.label)}
                       </text>
                     );
                   })}
@@ -510,19 +460,19 @@ export const KiblatView: React.FC<KiblatViewProps> = ({ city, onToast, onBack })
                   : 'bg-[#F4EFE6] border-[#E2D8C3] text-[#1C2B25]'
               }`}
             >
-              {aligned ? (
+              {!live ? <span>{uiText(`Sudut kiblat ${qiblaBearing.toFixed(1)}° dari utara · simulasi manual`)}</span> : aligned ? (
                 <>
                   <CheckCircle2 className="w-4 h-4 text-[#FEF08A] shrink-0" />
-                  <span>Menghadap Tepat ke Arah Ka&apos;bah! ({Math.round(heading)}°)</span>
+                  <span>Arah mendekati kiblat ({Math.round(displayHeading)}°)</span>
                 </>
-              ) : delta < 0 ? (
+              ) : Math.abs(delta) <= 2 ? <span>{uiText("Arah mendekati kiblat. Periksa akurasi lokasi dan sensor.")}</span> : delta < 0 ? (
                 <>
                   <ArrowLeft className="w-4 h-4 text-[#1F6352] shrink-0" />
-                  <span className="tabular-nums">Putar Kiri {Math.abs(Math.round(delta))}°</span>
+                  <span className="tabular-nums">{uiText("Putar Kiri ")}{Math.abs(Math.round(delta))}°</span>
                 </>
               ) : (
                 <>
-                  <span className="tabular-nums">Putar Kanan {Math.abs(Math.round(delta))}°</span>
+                  <span className="tabular-nums">{uiText("Putar Kanan ")}{Math.abs(Math.round(delta))}°</span>
                   <ArrowRight className="w-4 h-4 text-[#1F6352] shrink-0" />
                 </>
               )}
@@ -532,18 +482,19 @@ export const KiblatView: React.FC<KiblatViewProps> = ({ city, onToast, onBack })
             <div className="w-full max-w-md space-y-3 pt-3 border-t border-[#E6DEC8]">
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs font-bold text-[#43524B]">
-                  <span>Simulasi Arah Hadap (Kompas Manual)</span>
+                  <span>{uiText(live ? 'Arah hadap perangkat' : 'Simulasi Arah Hadap (Kompas Manual)')}</span>
                   <span className="tabular-nums font-extrabold text-[#1F6352]">
-                    {Math.round(heading)}° ({getCardinalLabel(heading)})
+                    {Math.round(displayHeading)}° ({uiText(getCardinalLabel(heading))})
                   </span>
                 </div>
                 <input
                   type="range"
                   min={0}
                   max={359}
-                  value={Math.round(heading)}
+                  value={Math.round(displayHeading) % 360}
                   onChange={(e) => {
                     if (sensorActive) setSensorActive(false);
+                    setSensorState('manual'); setSensorMessage('');
                     setHeading(Number(e.target.value));
                   }}
                   className="w-full accent-[#1F6352] cursor-pointer"
@@ -559,16 +510,17 @@ export const KiblatView: React.FC<KiblatViewProps> = ({ city, onToast, onBack })
                   }`}
                 >
                   <Smartphone className="w-3.5 h-3.5" />
-                  {sensorActive ? 'Matikan Sensor HP' : 'Aktifkan Sensor HP'}
+                  {uiText(sensorActive ? 'Matikan Sensor HP' : 'Aktifkan Sensor HP')}
                 </button>
                 <button
                   type="button"
                   onClick={() => setCalibrationOpen(true)}
                   className="btn-3d-cream py-2.5 px-3 text-xs cursor-pointer inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
                 >
-                  <Info className="w-3.5 h-3.5" /> Kalibrasi Sensor (Pola ∞)
-                </button>
+                  <Info className="w-3.5 h-3.5" />{uiText(" Kalibrasi Sensor (Pola ∞)")}</button>
               </div>
+              {sensorMessage && <p role="status" className="text-xs leading-relaxed text-[#805417] bg-[#FEF3C7] border border-[#E6D49A] rounded-xl p-3">{uiText(sensorMessage)}</p>}
+              {live && <p className="text-xs text-[#56655D] leading-relaxed">{uiText(sensorAccuracy !== null ? `Perkiraan akurasi sensor ±${sensorAccuracy.toFixed(0)}°.` : 'Akurasi sensor tidak dilaporkan perangkat.')}{uiText(" Jauhkan HP dari magnet dan gunakan peta untuk verifikasi.")}</p>}
             </div>
           </div>
         )}
@@ -578,9 +530,10 @@ export const KiblatView: React.FC<KiblatViewProps> = ({ city, onToast, onBack })
           <QiblaSatelliteMap
             lat={coords.lat}
             lng={coords.lng}
-            label={coords.label}
+            label={uiText(coords.label)}
             qiblaBearing={qiblaBearing}
             distanceKm={distanceKm}
+            accuracy={coords.accuracy}
           />
         )}
 
@@ -645,10 +598,9 @@ export const KiblatView: React.FC<KiblatViewProps> = ({ city, onToast, onBack })
                   <div className="text-xs font-extrabold uppercase tracking-wider text-[#1F6352]">
                     Panduan arah matahari
                   </div>
-                  <p className="text-sm text-[#1C2B25] leading-relaxed">
-                    Matahari saat ini berada di sudut{' '}
+                  <p className="text-sm text-[#1C2B25] leading-relaxed">{uiText("Matahari saat ini berada di sudut")}{' '}
                     <strong className="tabular-nums">{solar.azimuthDeg.toFixed(1)}°</strong> (
-                    {getCardinalLabel(solar.azimuthDeg)}). Arah Kiblat berada{' '}
+                    {uiText(getCardinalLabel(solar.azimuthDeg))}). Arah Kiblat berada{' '}
                     <strong className="tabular-nums text-[#1F6352]">
                       {Math.abs(sunToQiblaDelta).toFixed(1)}°
                     </strong>{' '}
@@ -656,9 +608,7 @@ export const KiblatView: React.FC<KiblatViewProps> = ({ city, onToast, onBack })
                     <strong>{sunToQiblaDelta < 0 ? 'Kiri' : 'Kanan'}</strong> posisi Matahari.
                   </p>
                   {!solar.isDaytime && (
-                    <p className="text-xs text-[#92400E] font-medium">
-                      Saat ini matahari berada di bawah ufuk (malam hari). Kamu dapat memakai panduan ini saat siang hari atau beralih ke Tab Peta Satelit.
-                    </p>
+                    <p className="text-xs text-[#92400E] font-medium">{uiText("Saat ini matahari berada di bawah ufuk (malam hari). Kamu dapat memakai panduan ini saat siang hari atau beralih ke Tab Peta Satelit.")}</p>
                   )}
                 </div>
 
@@ -690,8 +640,7 @@ export const KiblatView: React.FC<KiblatViewProps> = ({ city, onToast, onBack })
                 <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#B45309]">
                   Verifikasi Bayangan Harian
                 </h3>
-                <p className="text-xs text-[#43524B] leading-relaxed">
-                  Tancapkan tongkat lurus di tempat datar yang terkena sinar matahari. Bandingkan sudut arah bayangan (kebalikan azimuth matahari) dengan sudut Kiblat <strong>{qiblaBearing.toFixed(1)}°</strong> untuk pengecekan manual bebas interferensi magnet.
+                <p className="text-xs text-[#43524B] leading-relaxed">{uiText("Tancapkan tongkat lurus di tempat datar yang terkena sinar matahari. Bandingkan sudut arah bayangan (kebalikan azimuth matahari) dengan sudut Kiblat ")}<strong>{qiblaBearing.toFixed(1)}°</strong> untuk pengecekan manual bebas interferensi magnet.
                 </p>
               </div>
             </div>
@@ -713,7 +662,7 @@ export const KiblatView: React.FC<KiblatViewProps> = ({ city, onToast, onBack })
               <span className="w-5 h-5 rounded-lg bg-[#E6F4EC] text-[#1F6352] font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
                 1
               </span>
-              <span>Jauhkan HP dari benda logam, magnet casing, speaker, atau perangkat elektronik lain agar sensor kompas tidak melenceng.</span>
+              <span>{uiText("Jauhkan HP dari benda logam, magnet casing, speaker, atau perangkat elektronik lain agar sensor kompas tidak melenceng.")}</span>
             </li>
             <li className="flex items-start gap-2.5">
               <span className="w-5 h-5 rounded-lg bg-[#FEF3C7] text-[#92400E] font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
@@ -725,7 +674,7 @@ export const KiblatView: React.FC<KiblatViewProps> = ({ city, onToast, onBack })
               <span className="w-5 h-5 rounded-lg bg-[#DBEAFE] text-[#1D4ED8] font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
                 3
               </span>
-              <span>Letakkan HP mendatar di permukaan rata dan sejajarkan sisi atas perangkat langsung dengan garis sajadahmu.</span>
+              <span>{uiText("Letakkan HP mendatar di permukaan rata dan sejajarkan sisi atas perangkat langsung dengan garis sajadahmu.")}</span>
             </li>
           </ol>
         </div>
@@ -757,14 +706,12 @@ export const KiblatView: React.FC<KiblatViewProps> = ({ city, onToast, onBack })
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-base font-extrabold text-[#1C2B25]">
-                Panduan Kalibrasi Kompas (Pola ∞)
-              </h3>
+              <h3 className="text-base font-extrabold text-[#1C2B25]">{uiText("Panduan Kalibrasi Kompas (Pola ∞)")}</h3>
               <button
                 type="button"
                 onClick={() => setCalibrationOpen(false)}
                 className="w-8 h-8 rounded-lg flex items-center justify-center text-[#56655D] hover:bg-[#EFE9DC] cursor-pointer"
-                aria-label="Tutup panduan kalibrasi"
+                aria-label={uiText("Tutup panduan kalibrasi")}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -782,14 +729,12 @@ export const KiblatView: React.FC<KiblatViewProps> = ({ city, onToast, onBack })
                 />
                 <circle cx="90" cy="40" r="6" fill="#EAB308" stroke="#1C2B25" strokeWidth="2" />
               </svg>
-              <span className="text-xs font-extrabold text-[#1F6352]">
-                Gerakkan HP membentuk angka 8 (∞) sebanyak 3 kali
-              </span>
+              <span className="text-xs font-extrabold text-[#1F6352]">{uiText("Gerakkan HP membentuk angka 8 (∞) sebanyak 3 kali")}</span>
             </div>
 
             <ul className="space-y-1.5 text-xs text-[#43524B] leading-relaxed">
-              <li>• Pastikan tidak ada magnet, casing besi, atau laptop terlalu dekat.</li>
-              <li>• Pegang HP mendatar sejajar lantai saat mengarahkan ke Kiblat.</li>
+              <li>{uiText("• Pastikan tidak ada magnet, casing besi, atau laptop terlalu dekat.")}</li>
+              <li>{uiText("• Pegang HP mendatar sejajar lantai saat mengarahkan ke Kiblat.")}</li>
               <li>• Jika masih ragu di dalam ruangan, beralih ke <strong>Tab Peta Satelit</strong>.</li>
             </ul>
 

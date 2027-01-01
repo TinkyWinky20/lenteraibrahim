@@ -1,3 +1,4 @@
+import { useUiText } from '../../services/UiLanguageContext';
 import React, { useMemo, useState } from 'react';
 import {
   ArrowLeft,
@@ -58,6 +59,7 @@ export const SholatGuideView: React.FC<SholatGuideViewProps> = ({
   onToast,
   onBack,
 }) => {
+  const uiText = useUiText();
   const [view, setView] = useState<SholatViewMode>(() => {
     const incomingId = progress.sholatLastState?.selectedId;
     if (incomingId && ALL_SHOLAT_LIST.some((s) => s.id === incomingId)) {
@@ -177,7 +179,7 @@ export const SholatGuideView: React.FC<SholatGuideViewProps> = ({
             <option value="all">Semua Kategori (22)</option>
             {SHOLAT_CATEGORIES.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.label} ({c.count})
+                {uiText(c.label)} ({c.count})
               </option>
             ))}
           </select>
@@ -188,9 +190,7 @@ export const SholatGuideView: React.FC<SholatGuideViewProps> = ({
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#B45309]">
-                  PRAKTIK GERAKAN DASAR
-                </div>
+                <div className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#B45309]">{uiText("PRAKTIK GERAKAN DASAR")}</div>
                 <h1 className="text-xl sm:text-2xl font-extrabold text-[#1C2B25] tabular-nums">
                   Langkah {currentStep.step} dari 13
                 </h1>
@@ -228,13 +228,13 @@ export const SholatGuideView: React.FC<SholatGuideViewProps> = ({
           {/* Illustration + Header */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
             <div className="md:col-span-5">
-              <SholatPoseIllustration pose={currentStep.pose} label={currentStep.title} />
+              <SholatPoseIllustration pose={currentStep.pose} label={uiText(currentStep.title)} />
             </div>
 
             <div className="md:col-span-7 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-lg sm:text-xl font-extrabold text-[#1C2B25]">
-                  {currentStep.step}. {currentStep.title}
+                  {currentStep.step}. {uiText(currentStep.title)}
                 </h2>
                 <button
                   type="button"
@@ -286,16 +286,14 @@ export const SholatGuideView: React.FC<SholatGuideViewProps> = ({
                 type="button"
                 onClick={() => setBasicStepIdx((i) => Math.min(BASIC_SHOLAT_STEPS.length - 1, i + 1))}
                 className="btn-3d-green px-4 py-2.5 text-xs inline-flex items-center gap-1 cursor-pointer"
-              >
-                Lanjut: {nextStep.title} <ChevronRight className="w-4 h-4" />
+              >{uiText("Lanjut: ")}{uiText(nextStep.title)} <ChevronRight className="w-4 h-4" />
               </button>
             ) : (
               <button
                 type="button"
                 onClick={backToHome}
                 className="btn-3d-gold px-4 py-2.5 text-xs inline-flex items-center gap-1 cursor-pointer"
-              >
-                Selesai • Pilih Jenis Sholat <ChevronRight className="w-4 h-4" />
+              >{uiText("Selesai • Pilih Jenis Sholat ")}<ChevronRight className="w-4 h-4" />
               </button>
             )}
           </div>
@@ -340,7 +338,7 @@ export const SholatGuideView: React.FC<SholatGuideViewProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Cari sholat (Subuh, Dhuha, Tahajud, Jenazah...)..."
+              placeholder={uiText("Cari sholat (Subuh, Dhuha, Tahajud, Jenazah...)...")}
               className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#FCF9F2] border-2 border-[#E2D8C3] text-xs sm:text-sm text-[#1C2B25] placeholder:text-[#8A948E] focus:outline-none focus:border-[#1F6352]"
             />
           </div>
@@ -358,7 +356,7 @@ export const SholatGuideView: React.FC<SholatGuideViewProps> = ({
             <option value="all">Semua Kategori (22)</option>
             {SHOLAT_CATEGORIES.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.label} ({c.count})
+                {uiText(c.label)} ({c.count})
               </option>
             ))}
           </select>
@@ -368,23 +366,21 @@ export const SholatGuideView: React.FC<SholatGuideViewProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 px-1">
           <div>
             <h1 className="text-lg sm:text-xl font-extrabold text-[#1C2B25]">
-              {activeCatMeta ? activeCatMeta.label : 'Semua Jenis Sholat'}
+              {uiText(activeCatMeta ? activeCatMeta.label : 'Semua Jenis Sholat')}
             </h1>
             <p className="text-xs text-[#56655D]">
-              {activeCatMeta
+              {uiText(activeCatMeta
                 ? activeCatMeta.shortDesc
-                : 'Pilih salah satu dari 22 panduan sholat wajib, sunnah, dan insidental.'}
+                : 'Pilih salah satu dari 22 panduan sholat wajib, sunnah, dan insidental.')}
             </p>
           </div>
           <span className="text-xs font-extrabold text-[#1F6352] tabular-nums">
-            {list.length} Sholat
-          </span>
+            {list.length}{uiText(" Sholat")}</span>
         </div>
 
         {/* Grid 3 Kolom */}
         {list.length === 0 ? (
-          <div className="rounded-2xl bg-[#FCF9F2] border border-dashed border-[#D6CCB3] p-8 text-center text-sm text-[#56655D]">
-            Tidak ditemukan sholat dengan kata kunci &ldquo;{searchQuery}&rdquo;.
+          <div className="rounded-2xl bg-[#FCF9F2] border border-dashed border-[#D6CCB3] p-8 text-center text-sm text-[#56655D]">{uiText("Tidak ditemukan sholat dengan kata kunci “")}{searchQuery}&rdquo;.
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
@@ -422,7 +418,7 @@ export const SholatGuideView: React.FC<SholatGuideViewProps> = ({
                     </p>
                   </div>
                   <div className="flex items-center justify-between text-xs font-extrabold text-[#1F6352] pt-2 border-t border-[#EAE2CF]">
-                    <span>Pelajari &amp; Praktik</span>
+                    <span>{uiText("Pelajari & Praktik")}</span>
                     <ChevronRight className="w-4 h-4" />
                   </div>
                 </button>
@@ -480,8 +476,7 @@ export const SholatGuideView: React.FC<SholatGuideViewProps> = ({
               disabled={!nextSholat}
               onClick={() => nextSholat && openDetail(nextSholat)}
               className="btn-3d-cream px-3 py-2 text-xs inline-flex items-center gap-1 cursor-pointer"
-            >
-              Berikutnya <ChevronRight className="w-3.5 h-3.5" />
+            >{uiText("Berikutnya ")}<ChevronRight className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
@@ -513,9 +508,7 @@ export const SholatGuideView: React.FC<SholatGuideViewProps> = ({
         {/* Pemilih Jenis Jenazah (Khusus Jenazah & Ghaib) */}
         {sholat.isJenazahFlow && (
           <section className="bg-[#FCF9F2] border-2 border-[#E2D8C3] border-b-4 rounded-2xl p-4 space-y-2.5">
-            <div className="text-xs font-extrabold uppercase tracking-wider text-[#1F6352]">
-              Pilih Jenis Jenazah (Otomatis Sesuaikan Dhamir &amp; Posisi Imam)
-            </div>
+            <div className="text-xs font-extrabold uppercase tracking-wider text-[#1F6352]">{uiText("Pilih Jenis Jenazah (Otomatis Sesuaikan Dhamir & Posisi Imam)")}</div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <button
                 type="button"
@@ -602,7 +595,7 @@ export const SholatGuideView: React.FC<SholatGuideViewProps> = ({
                         : 'bg-[#F4EFE6] border-[#DFD5C0] text-[#4B5B53] hover:border-[#1F6352]/40'
                     }`}
                   >
-                    {pos.num} {pos.label}
+                    {pos.num} {uiText(pos.label)}
                   </button>
                 );
               })}
@@ -627,9 +620,7 @@ export const SholatGuideView: React.FC<SholatGuideViewProps> = ({
           <div className="space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-sm font-extrabold uppercase tracking-wider text-[#1F6352]">
-                  2. Praktik Gerakan &amp; Bacaan
-                </h2>
+                <h2 className="text-sm font-extrabold uppercase tracking-wider text-[#1F6352]">{uiText("2. Praktik Gerakan & Bacaan")}</h2>
                 <div className="text-base sm:text-lg font-extrabold text-[#1C2B25] tabular-nums mt-0.5">
                   Langkah {safeStepIdx + 1} dari {practiceSteps.length}
                   {!sholat.isJenazahFlow && ` • Rakaat ${safeRakaat}`}
@@ -671,7 +662,7 @@ export const SholatGuideView: React.FC<SholatGuideViewProps> = ({
                   key={`${safeRakaat}-${idx}`}
                   type="button"
                   onClick={() => setPracticeStepIdx(idx)}
-                  title={st.title}
+                  title={uiText(st.title)}
                   className={`flex-1 h-2.5 rounded-full transition-all cursor-pointer ${
                     idx === safeStepIdx
                       ? 'bg-[#EAB308]'
@@ -688,14 +679,14 @@ export const SholatGuideView: React.FC<SholatGuideViewProps> = ({
             <div className="space-y-4">
               <SholatPoseIllustration
                 pose={activePracticeStep.pose}
-                label={activePracticeStep.title}
+                label={uiText(activePracticeStep.title)}
                 stepBadge={`Langkah ${safeStepIdx + 1} dari ${practiceSteps.length}`}
               />
 
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="text-lg font-extrabold text-[#1C2B25]">
-                    {activePracticeStep.title}
+                    {uiText(activePracticeStep.title)}
                   </h3>
                   <button
                     type="button"
@@ -733,14 +724,14 @@ export const SholatGuideView: React.FC<SholatGuideViewProps> = ({
               <div className="md:col-span-5">
                 <SholatPoseIllustration
                   pose={activePracticeStep.pose}
-                  label={activePracticeStep.title}
+                  label={uiText(activePracticeStep.title)}
                 />
               </div>
 
               <div className="md:col-span-7 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="text-lg font-extrabold text-[#1C2B25]">
-                    {activePracticeStep.title}
+                    {uiText(activePracticeStep.title)}
                   </h3>
                   <button
                     type="button"
@@ -790,8 +781,7 @@ export const SholatGuideView: React.FC<SholatGuideViewProps> = ({
                 type="button"
                 onClick={() => setPracticeStepIdx((i) => Math.min(practiceSteps.length - 1, i + 1))}
                 className="btn-3d-green px-4 py-2.5 text-xs inline-flex items-center gap-1 cursor-pointer"
-              >
-                Langkah Berikutnya <ChevronRight className="w-4 h-4" />
+              >{uiText("Langkah Berikutnya ")}<ChevronRight className="w-4 h-4" />
               </button>
             ) : !sholat.isJenazahFlow && safeRakaat < sholat.rakaatCount ? (
               <button
@@ -801,17 +791,14 @@ export const SholatGuideView: React.FC<SholatGuideViewProps> = ({
                   setPracticeStepIdx(0);
                 }}
                 className="btn-3d-gold px-4 py-2.5 text-xs inline-flex items-center gap-1 cursor-pointer"
-              >
-                Lanjut Rakaat {safeRakaat + 1} <ChevronRight className="w-4 h-4" />
+              >{uiText("Lanjut Rakaat ")}{safeRakaat + 1} <ChevronRight className="w-4 h-4" />
               </button>
             ) : (
               <button
                 type="button"
                 onClick={() => setView({ kind: 'category', categoryId: sholat.category })}
                 className="btn-3d-gold px-4 py-2.5 text-xs inline-flex items-center gap-1 cursor-pointer"
-              >
-                Selesai • Kembali ke Daftar
-              </button>
+              >{uiText("Selesai • Kembali ke Daftar")}</button>
             )}
           </div>
         </section>
@@ -839,20 +826,15 @@ export const SholatGuideView: React.FC<SholatGuideViewProps> = ({
         onClick={onBack}
         className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#1F6352] hover:underline cursor-pointer"
       >
-        <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Beranda
-      </button>
+        <ArrowLeft className="w-3.5 h-3.5" />{uiText(" Kembali ke Beranda")}</button>
 
       {/* Banner Hijau Zamrud */}
       <section className="bg-[#1F6352] text-white rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md">
         <div className="space-y-1">
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Panduan Sholat</h1>
-          <p className="text-xs sm:text-sm text-white/85">
-            Pilih kategori sholat di bawah ini atau cari langsung sholat yang ingin dipelajari.
-          </p>
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">{uiText("Panduan Sholat")}</h1>
+          <p className="text-xs sm:text-sm text-white/85">{uiText("Pilih kategori sholat di bawah ini atau cari langsung sholat yang ingin dipelajari.")}</p>
         </div>
-        <span className="px-4 py-1.5 rounded-full bg-white/15 border border-white/25 text-xs font-extrabold text-[#FDE68A] whitespace-nowrap shrink-0 self-start sm:self-center">
-          4 Kategori • 22 Sholat
-        </span>
+        <span className="px-4 py-1.5 rounded-full bg-white/15 border border-white/25 text-xs font-extrabold text-[#FDE68A] whitespace-nowrap shrink-0 self-start sm:self-center">{uiText("4 Kategori • 22 Sholat")}</span>
       </section>
 
       {/* Baris Pencarian & Filter */}
@@ -863,7 +845,7 @@ export const SholatGuideView: React.FC<SholatGuideViewProps> = ({
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Cari sholat (Subuh, Dhuha, Tahajud, Jenazah...)..."
+            placeholder={uiText("Cari sholat (Subuh, Dhuha, Tahajud, Jenazah...)...")}
             className="w-full pl-10 pr-4 py-3 rounded-xl bg-[#FCF9F2] border-2 border-[#E2D8C3] text-sm text-[#1C2B25] placeholder:text-[#8A948E] focus:outline-none focus:border-[#1F6352]"
           />
         </div>
@@ -878,10 +860,10 @@ export const SholatGuideView: React.FC<SholatGuideViewProps> = ({
           className="px-4 py-3 rounded-xl bg-[#FCF9F2] border-2 border-[#E2D8C3] text-xs sm:text-sm font-extrabold text-[#1C2B25] focus:outline-none focus:border-[#1F6352] cursor-pointer"
         >
           <option value="home">Semua Kategori (22)</option>
-          <option value="all">Lihat Semua Daftar (22)</option>
+          <option value="all">{uiText("Lihat Semua Daftar (22)")}</option>
           {SHOLAT_CATEGORIES.map((c) => (
             <option key={c.id} value={c.id}>
-              {c.label} ({c.count})
+              {uiText(c.label)} ({c.count})
             </option>
           ))}
         </select>
@@ -890,12 +872,9 @@ export const SholatGuideView: React.FC<SholatGuideViewProps> = ({
       {/* Live Search Results */}
       {searchQuery.trim() ? (
         <div className="space-y-3">
-          <div className="text-xs font-extrabold text-[#56655D]">
-            Hasil pencarian ({filteredHomeResults.length} sholat):
-          </div>
+          <div className="text-xs font-extrabold text-[#56655D]">{uiText("Hasil pencarian (")}{filteredHomeResults.length}{uiText(" sholat):")}</div>
           {filteredHomeResults.length === 0 ? (
-            <div className="rounded-2xl bg-[#FCF9F2] border border-dashed border-[#D6CCB3] p-8 text-center text-sm text-[#56655D]">
-              Tidak ditemukan sholat dengan kata kunci &ldquo;{searchQuery}&rdquo;.
+            <div className="rounded-2xl bg-[#FCF9F2] border border-dashed border-[#D6CCB3] p-8 text-center text-sm text-[#56655D]">{uiText("Tidak ditemukan sholat dengan kata kunci “")}{searchQuery}&rdquo;.
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
@@ -923,9 +902,7 @@ export const SholatGuideView: React.FC<SholatGuideViewProps> = ({
         <>
           {/* DASAR SHOLAT */}
           <div className="space-y-2">
-            <div className="text-[10.5px] font-extrabold tracking-[0.09em] text-[#6E675C] uppercase px-1">
-              DASAR SHOLAT
-            </div>
+            <div className="text-[10.5px] font-extrabold tracking-[0.09em] text-[#6E675C] uppercase px-1">{uiText("DASAR SHOLAT")}</div>
             <button
               type="button"
               onClick={() => {
@@ -938,12 +915,8 @@ export const SholatGuideView: React.FC<SholatGuideViewProps> = ({
               <div className="flex items-center gap-4 min-w-0">
                 <SholatBookSvg className="w-14 h-14 shrink-0" />
                 <div className="min-w-0">
-                  <h2 className="text-base sm:text-lg font-extrabold text-[#1C2B25]">
-                    Bacaan &amp; Gerakan Dasar Sholat
-                  </h2>
-                  <p className="text-xs sm:text-sm text-[#56655D] mt-0.5">
-                    13 Bacaan Standar (Takbiratul Ihram hingga Salam)
-                  </p>
+                  <h2 className="text-base sm:text-lg font-extrabold text-[#1C2B25]">{uiText("Bacaan & Gerakan Dasar Sholat")}</h2>
+                  <p className="text-xs sm:text-sm text-[#56655D] mt-0.5">{uiText("13 Bacaan Standar (Takbiratul Ihram hingga Salam)")}</p>
                 </div>
               </div>
               <ChevronRight className="w-5 h-5 text-[#1F6352] shrink-0" />
@@ -952,9 +925,7 @@ export const SholatGuideView: React.FC<SholatGuideViewProps> = ({
 
           {/* Grid 2x2 PANDUAN JENIS SHOLAT */}
           <div className="space-y-2 pt-2">
-            <div className="text-[10.5px] font-extrabold tracking-[0.09em] text-[#6E675C] uppercase px-1">
-              PANDUAN JENIS SHOLAT
-            </div>
+            <div className="text-[10.5px] font-extrabold tracking-[0.09em] text-[#6E675C] uppercase px-1">{uiText("PANDUAN JENIS SHOLAT")}</div>
             <div className="category-grid sholat-category-grid grid grid-cols-1 md:grid-cols-2 gap-3.5">
               {SHOLAT_CATEGORIES.map((cat) => {
                 const Icon = CATEGORY_ICON_MAP[cat.id];
@@ -981,10 +952,9 @@ export const SholatGuideView: React.FC<SholatGuideViewProps> = ({
                         <Icon className="w-6 h-6" />
                       </span>
                       <div className="min-w-0">
-                        <div className="text-base font-extrabold text-[#1C2B25]">{cat.label}</div>
+                        <div className="text-base font-extrabold text-[#1C2B25]">{uiText(cat.label)}</div>
                         <div className="text-xs font-bold text-[#1F6352] mt-0.5 tabular-nums">
-                          {cat.count} Sholat
-                        </div>
+                          {cat.count}{uiText(" Sholat")}</div>
                         <div className="text-[11px] text-[#56655D] mt-0.5 truncate">
                           {cat.shortDesc}
                         </div>

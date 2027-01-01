@@ -1,3 +1,4 @@
+import { useUiText } from '../services/UiLanguageContext';
 import React, { useState } from 'react';
 import { Copy, Check, ChevronRight, BookOpen } from 'lucide-react';
 import { PrayerBanner } from './PrayerBanner';
@@ -72,6 +73,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onOpenComingSoon,
   onToast,
 }) => {
+  const uiText = useUiText();
   const [dailyTab, setDailyTab] = useState<'ayat' | 'doa-bulan'>('ayat');
   const [copied, setCopied] = useState(false);
 
@@ -247,16 +249,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
       {/* Double-Framed Unified Menu Ibadah & Belajar Card */}
       <div className="home-menu-panel bg-[#F7F1E5]/70 p-2.5 rounded-2xl border border-[#E6DEC8]">
         <section
-          aria-label="Menu Ibadah & Belajar"
+          aria-label={uiText("Menu Ibadah & Belajar")}
           className="home-menu-body rounded-xl bg-[#FCF9F2] p-4 sm:p-5 shadow-[0_2px_12px_rgba(68,54,32,0.03)]"
         >
           <div className="home-menu-heading mb-4">
             <h2 className="text-base font-extrabold text-[#1C2B25] leading-tight">
-              <span className="hidden lg:inline">Menu </span>Ibadah &amp; Belajar
-            </h2>
-            <p className="hidden lg:block text-[11.5px] text-[#6E675C] mt-0.5">
-              Pilih fitur untuk mulai belajar Al-Qur&apos;an, hadits, atau berdzikir.
-            </p>
+              <span className="hidden lg:inline">Menu </span>{uiText("Ibadah & Belajar")}</h2>
+            <p className="hidden lg:block text-[11.5px] text-[#6E675C] mt-0.5">{uiText("Pilih fitur untuk mulai belajar Al-Qur'an, hadits, atau berdzikir.")}</p>
           </div>
 
           <div className="home-menu-grid grid grid-cols-4 lg:grid-cols-5 gap-x-3 gap-y-5 sm:gap-x-4 sm:gap-y-6">
@@ -271,23 +270,23 @@ export const HomeView: React.FC<HomeViewProps> = ({
                       ? onNavigate(card.targetPage)
                       : onOpenComingSoon(card.title)
                   }
-                  aria-label={card.title + " · " + card.subtitle}
+                  aria-label={uiText(card.title + " · " + card.subtitle)}
                   className="home-menu-item group flex flex-col items-center text-center cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1B5E4B] rounded-2xl"
                 >
                   <div className="relative">
                     <div
                       className={`home-menu-icon w-14 h-14 sm:w-16 sm:h-16 rounded-2xl ${card.tint} border-2 border-b-4 ${card.border} overflow-hidden shadow-[inset_0_2px_0_rgba(255,255,255,0.7),0_4px_8px_rgba(45,38,25,0.08)] transition-all duration-150 group-hover:-translate-y-1 group-active:translate-y-[2px] group-active:border-b-2`}
                     >
-                      <Icon className="w-full h-full" alt={card.title} />
+                      <Icon className="w-full h-full" alt={uiText(card.title)} />
                     </div>
                   </div>
 
                   <h3 className="home-menu-title mt-2 text-xs font-bold text-[#1C2B25] leading-snug">
-                    {card.title}
+                    {uiText(card.title)}
                   </h3>
 
                   <p className="home-menu-subtitle mt-0.5 text-[11px] font-medium text-[#6E675C] leading-snug">
-                    {card.subtitle}
+                    {uiText(card.subtitle)}
                   </p>
                 </button>
               );
@@ -306,7 +305,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <BookOpen className="w-5 h-5" aria-hidden="true" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-xs font-semibold text-[#56655D]">Lanjutkan mengaji</span>
+            <span className="block text-xs font-semibold text-[#56655D]">{uiText("Lanjutkan mengaji")}</span>
             <span className="block text-sm font-bold text-[#1B5E4B] truncate">{progress.quranLastRead.surahName} · Ayat {progress.quranLastRead.ayahNumber}</span>
           </span>
           <ChevronRight className="w-5 h-5 text-[#1B5E4B] shrink-0" aria-hidden="true" />
@@ -406,7 +405,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
       {/* Footer Support Banner Card */}
       <section
-        aria-label="Komitmen Gratis Tanpa Iklan"
+        aria-label={uiText("Komitmen Gratis Tanpa Iklan")}
         className="rounded-2xl bg-[#FCF9F2] border border-[#E6DEC8] px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-[0_2px_12px_rgba(68,54,32,0.03)]"
       >
         <div className="flex items-center gap-3.5 min-w-0">
@@ -416,9 +415,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             className="h-10 w-auto object-contain shrink-0"
           />
           <div className="min-w-0">
-            <h3 className="text-xs sm:text-[13px] font-extrabold text-[#1C2B25] leading-snug">
-              Gratis Tanpa Iklan &amp; Langganan
-            </h3>
+            <h3 className="text-xs sm:text-[13px] font-extrabold text-[#1C2B25] leading-snug">{uiText("Gratis Tanpa Iklan & Langganan")}</h3>
             <p className="text-[11px] text-[#6E675C] leading-snug mt-0.5">
               Jika Lentera Ibrahim bermanfaat, mohon bacakan Al-Fatihah dan doakan almarhum ayahanda kami.
             </p>

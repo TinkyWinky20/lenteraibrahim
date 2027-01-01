@@ -1,3 +1,4 @@
+import { useUiText } from '../../services/UiLanguageContext';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft, BookOpen, Check, ChevronLeft, ChevronRight, MapPin, Pause,
@@ -72,6 +73,7 @@ const safeSavedPage = (nabi: KisahNabiItem, positions: Position) => {
 };
 
 export const KisahNabiView: React.FC<KisahNabiViewProps> = ({ onToast, onBack }) => {
+  const uiText = useUiText();
   const [readIds, setReadIds] = useState<number[]>(() => {
     const value = readState<unknown>(READ_STORAGE_KEY, []);
     return Array.isArray(value) ? [...new Set(value.filter((id): id is number => Number.isInteger(id) && id >= 1 && id <= 25))] : [];
@@ -339,9 +341,9 @@ export const KisahNabiView: React.FC<KisahNabiViewProps> = ({ onToast, onBack })
       <ul className="nabi-list">{nabi.mukjizat.map((m, idx) => <li key={idx}>{m}</li>)}</ul>
       <section className="nabi-dalil" aria-label="Dalil Al-Qur'an">
         <div className="nabi-dalil-top">
-          <strong>{nabi.dalilQuran.label}</strong>
+          <strong>{uiText(nabi.dalilQuran.label)}</strong>
           <button type="button" className="nabi-pill" onClick={handleToggleMurottal} disabled={dalilLoading && !dalilData?.audioUrl}>
-            {murottalPlaying ? <Pause size={15}/> : <Play size={15}/>} {murottalPlaying ? 'Jeda Ayat' : 'Murottal'}
+            {murottalPlaying ? <Pause size={15}/> : <Play size={15}/>} {uiText(murottalPlaying ? 'Jeda Ayat' : 'Murottal')}
           </button>
         </div>
         <p lang="ar" dir="rtl" className="font-arabic nabi-ayah">{dalilData?.arabic || nabi.dalilQuran.fallbackArabic}</p>
@@ -363,9 +365,9 @@ export const KisahNabiView: React.FC<KisahNabiViewProps> = ({ onToast, onBack })
         </button>
         <div className="folio-cover-labels"><span>Kisah {String(nabi.id).padStart(2, '0')}</span><span>Lentera Ibrahim</span></div>
         <div className="folio-cover-imprint"><strong lang="ar" dir="rtl" className="font-arabic">{nabi.namaArab}</strong><h1>{nabi.nama}</h1><div className="folio-ornament" aria-hidden="true"><i/>◆<i/></div><p>{themes[nabi.id-1]}</p>
-          <button type="button" className="folio-cover-open" onClick={() => goPage(0)}>Buka buku <ChevronRight size={18}/></button>
+          <button type="button" className="folio-cover-open" onClick={() => goPage(0)}>{uiText("Buka buku")} <ChevronRight size={18}/></button>
           <button type="button" className="folio-cover-info" onClick={() => setShowDetails(v => !v)}>Profil nabi &amp; dalil Al-Qur’an</button>
-          {safeSavedPage(nabi, positions) > 0 && <button type="button" className="folio-cover-info" onClick={() => goPage(safeSavedPage(nabi, positions))}>Lanjutkan {safeSavedPage(nabi, positions) === totalPages ? 'hikmah' : 'bagian ' + (safeSavedPage(nabi, positions)+1)}</button>}
+          {safeSavedPage(nabi, positions) > 0 && <button type="button" className="folio-cover-info" onClick={() => goPage(safeSavedPage(nabi, positions))}>{uiText("Lanjutkan ")}{uiText(safeSavedPage(nabi, positions) === totalPages ? 'hikmah' : 'bagian ' + (safeSavedPage(nabi, positions)+1))}</button>}
         </div>
       </section>;
     }
@@ -380,13 +382,13 @@ export const KisahNabiView: React.FC<KisahNabiViewProps> = ({ onToast, onBack })
     const split = sentences.length > 2 ? Math.ceil(sentences.length/2) : sentences.length;
     const paragraphs = [sentences.slice(0,split).join('').trim(), sentences.slice(split).join('').trim()].filter(Boolean);
     const right = <article className="nabi-page folio-text-page">
-      <div className="nabi-page-meta"><span>{reflection ? 'Renungan' : `Bagian ${index+1} dari ${totalPages}`}</span>{nabi.ululAzmi && <span><Star size={13} fill="currentColor"/> Ulul Azmi</span>}</div>
+      <div className="nabi-page-meta"><span>{uiText(reflection ? 'Renungan' : `Bagian ${index+1} dari ${totalPages}`)}</span>{nabi.ululAzmi && <span><Star size={13} fill="currentColor"/> Ulul Azmi</span>}</div>
       <h1>{title}</h1><p className="folio-nabi-name">{nabi.nama}</p>
       {!reflection ? <div className="nabi-story-text">{paragraphs.map((p,i) => <p key={i}>{p}</p>)}</div>
       : <section className="nabi-hikmah"><ul className="nabi-list">{nabi.hikmah.map((h, i) => <li key={i}>{h}</li>)}</ul></section>}
       <button type="button" className="nabi-details-toggle" aria-expanded={interactive && showDetails} onClick={() => setShowDetails(v => !v)}><BookOpen size={17}/>{interactive && showDetails ? 'Sembunyikan profil dan dalil' : 'Profil nabi & dalil Al-Qur’an'}<ChevronRight size={17} className={interactive && showDetails ? 'nabi-rotate' : ''}/></button>
       {interactive && showDetails && renderDetails(nabi)}
-      {reflection && <button type="button" className="nabi-primary folio-finish" onClick={finishAndNext}><Check size={18}/>{nextNabi ? 'Selesai & lanjut' : 'Selesai & kembali'}</button>}
+      {reflection && <button type="button" className="nabi-primary folio-finish" onClick={finishAndNext}><Check size={18}/>{uiText(nextNabi ? 'Selesai & lanjut' : 'Selesai & kembali')}</button>}
       <div className="nabi-page-foot"><span>Lentera Ibrahim</span><span>{index+2}</span></div>
     </article>;
     return side === 'left' ? left : side === 'right' ? right : <div className="folio-mobile-sheet">{left}{right}</div>;
@@ -396,8 +398,8 @@ export const KisahNabiView: React.FC<KisahNabiViewProps> = ({ onToast, onBack })
     <div className="nabi-library">
       <header className="nabi-library-header">
         <div className="nabi-library-heading">
-          <button type="button" onClick={onBack} className="nabi-back" aria-label="Kembali ke Beranda" title="Kembali ke Beranda"><ArrowLeft size={20}/></button>
-          <div><h1>Kisah 25 Nabi &amp; Rasul</h1><p><span>Perjalanan iman dan keteladanan</span><span className="nabi-read-count"> · {readIds.length} dari 25 buku dibaca</span></p></div>
+          <button type="button" onClick={onBack} className="nabi-back" aria-label={uiText("Kembali ke Beranda")} title={uiText("Kembali ke Beranda")}><ArrowLeft size={20}/></button>
+          <div><h1>Kisah 25 Nabi &amp; Rasul</h1><p><span>{uiText("Perjalanan iman dan keteladanan")}</span><span className="nabi-read-count"> · {readIds.length} dari 25 buku dibaca</span></p></div>
         </div>
         <div className="nabi-library-progress">
           <div className="nabi-progress-track" role="progressbar" aria-label="Buku selesai dibaca" aria-valuenow={readIds.length} aria-valuemin={0} aria-valuemax={25}><i style={{ width: `${readIds.length / 25 * 100}%` }}/></div>
@@ -405,12 +407,12 @@ export const KisahNabiView: React.FC<KisahNabiViewProps> = ({ onToast, onBack })
       </header>
 
       <div className="nabi-toolbar">
-        <label className="nabi-search"><Search size={19} aria-hidden="true"/><input value={searchQuery} onChange={e => setSearchQuery(e.target.value)} placeholder="Cari nama nabi atau kisah…" aria-label="Cari kisah nabi"/>{searchQuery && <button type="button" onClick={() => setSearchQuery('')} aria-label="Hapus pencarian"><X size={18}/></button>}</label>
-        <div className="nabi-filters" aria-label="Filter buku">
+        <label className="nabi-search"><Search size={19} aria-hidden="true"/><input value={searchQuery} onChange={e => setSearchQuery(e.target.value)} placeholder={uiText("Cari nama nabi atau kisah…")} aria-label="Cari kisah nabi"/>{searchQuery && <button type="button" onClick={() => setSearchQuery('')} aria-label={uiText("Hapus pencarian")}><X size={18}/></button>}</label>
+        <div className="nabi-filters" aria-label={uiText("Filter buku")}>
           {([
             ['all', 'Semua'], ['ulul-azmi', 'Ulul Azmi'], ['unread', 'Belum selesai'], ['read', 'Selesai'],
           ] as [Filter, string][]).map(([value, title]) => (
-            <button type="button" key={value} aria-pressed={filterMode === value} onClick={() => setFilterMode(value)}>{title}</button>
+            <button type="button" key={value} aria-pressed={filterMode === value} onClick={() => setFilterMode(value)}>{uiText(title)}</button>
           ))}
         </div>
       </div>
@@ -434,7 +436,7 @@ export const KisahNabiView: React.FC<KisahNabiViewProps> = ({ onToast, onBack })
             );
           })}
         </div>
-      ) : <div className="nabi-empty"><BookOpen size={28}/><p>{searchQuery ? 'Tidak ada kisah yang sesuai dengan pencarian.' : 'Belum ada buku dalam daftar ini.'}</p><button type="button" className="nabi-pill" onClick={() => { setSearchQuery(''); setFilterMode('all'); }}>Lihat semua buku</button></div>}
+      ) : <div className="nabi-empty"><BookOpen size={28}/><p>{uiText(searchQuery ? 'Tidak ada kisah yang sesuai dengan pencarian.' : 'Belum ada buku dalam daftar ini.')}</p><button type="button" className="nabi-pill" onClick={() => { setSearchQuery(''); setFilterMode('all'); }}>Lihat semua buku</button></div>}
 
       {activeNabi && createPortal(
         <dialog ref={dialogRef} className="nabi-reader" aria-labelledby="nabi-reader-title" onCancel={e => { e.preventDefault(); closeBook(); }} onKeyDown={e => {
@@ -444,7 +446,7 @@ export const KisahNabiView: React.FC<KisahNabiViewProps> = ({ onToast, onBack })
         }}>
           <header className="nabi-reader-bar">
             <button type="button" className="nabi-reader-btn nabi-reader-back" aria-label="Kembali ke rak buku" onClick={requestCloseBook}><ArrowLeft size={18}/><span>Rak buku</span></button>
-            <div className="nabi-reader-title"><h2 id="nabi-reader-title">{activeNabi.nama}</h2><span>{isCover ? 'Sampul buku' : isReflection ? 'Hikmah & keteladanan' : `Bagian ${safePage + 1} dari ${totalPages}`}</span></div>
+            <div className="nabi-reader-title"><h2 id="nabi-reader-title">{activeNabi.nama}</h2><span>{uiText(isCover ? 'Sampul buku' : isReflection ? 'Hikmah & keteladanan' : `Bagian ${safePage + 1} dari ${totalPages}`)}</span></div>
             <div className="nabi-reader-actions">
               <button type="button" className="nabi-reader-btn" onClick={() => handleToggleStorySpeech(speechText)} aria-label={isSpeakingStory ? 'Hentikan cerita' : 'Bacakan cerita'} aria-pressed={isSpeakingStory}>{isSpeakingStory ? <Square size={18}/> : <Volume2 size={18}/>}<span>{isSpeakingStory ? 'Hentikan' : 'Bacakan'}</span></button>
               <button type="button" aria-label={isRead ? 'Batalkan tanda selesai' : 'Tandai selesai'} aria-pressed={isRead} className={`nabi-reader-btn folio-mark-read ${isRead ? 'nabi-done' : ''}`} onClick={() => toggleRead(activeNabi.id)}><Check size={18}/><span>{isRead ? 'Selesai' : 'Tandai'}</span></button>
@@ -463,7 +465,7 @@ export const KisahNabiView: React.FC<KisahNabiViewProps> = ({ onToast, onBack })
           </aside>}
           <footer className="nabi-reader-controls">
             <div className="nabi-pager" aria-label="Pilih halaman buku">
-              <button type="button" disabled={readerBusy} onClick={() => goPage(-1)} aria-current={isCover ? 'page' : undefined}>Sampul</button>
+              <button type="button" disabled={readerBusy} onClick={() => goPage(-1)} aria-current={isCover ? 'page' : undefined}>{uiText("Sampul")}</button>
               {activeNabi.halamanCerita.map((_, i) => <button key={i} type="button" aria-label={`Halaman ${i + 1}`} disabled={readerBusy} aria-current={safePage === i ? 'page' : undefined} onClick={() => goPage(i)}>{i + 1}</button>)}
               <button type="button" disabled={readerBusy} aria-current={isReflection ? 'page' : undefined} onClick={() => goPage(totalPages)}>Hikmah</button>
             </div>
@@ -473,11 +475,11 @@ export const KisahNabiView: React.FC<KisahNabiViewProps> = ({ onToast, onBack })
                 <div className="folio-progress-track" role="progressbar" aria-label="Kemajuan membaca" aria-valuemin={0} aria-valuemax={totalPages+2} aria-valuenow={safePage+2}><i style={{width: `${100*(safePage+2)/(totalPages+2)}%`}}/></div>
                 <div className="folio-progress-caption"><span>{isCover ? 'Ketuk sampul untuk membaca' : 'Geser halaman atau gunakan panah'}</span><strong>{safePage+2} / {totalPages+2}</strong></div>
               </div>
-              <button type="button" className="nabi-primary" aria-label={isReflection ? 'Selesai membaca' : 'Halaman berikutnya'} disabled={readerBusy} onClick={isReflection ? finishAndNext : () => goPage(safePage+1)}>{isReflection ? <Check size={22}/> : <ChevronRight size={22}/>}</button>
+              <button type="button" className="nabi-primary" aria-label={uiText(isReflection ? 'Selesai membaca' : 'Halaman berikutnya')} disabled={readerBusy} onClick={isReflection ? finishAndNext : () => goPage(safePage+1)}>{isReflection ? <Check size={22}/> : <ChevronRight size={22}/>}</button>
             </div>
             <div className="nabi-nav">
               <button type="button" className="nabi-reader-btn" disabled={isCover || readerBusy} onClick={() => goPage(safePage - 1)}><ChevronLeft size={21}/> Sebelumnya</button>
-              {!isLastPage ? <button type="button" className="nabi-primary" disabled={readerBusy} onClick={() => goPage(safePage + 1)}>{isCover ? 'Buka buku' : 'Berikutnya'} <ChevronRight size={21}/></button> : <button type="button" className="nabi-primary" disabled={readerBusy} onClick={finishAndNext}><Check size={18}/> {nextNabi ? 'Selesai & lanjut' : 'Selesai & kembali'}</button>}
+              {!isLastPage ? <button type="button" className="nabi-primary" disabled={readerBusy} onClick={() => goPage(safePage + 1)}>{uiText(isCover ? 'Buka buku' : 'Berikutnya')} <ChevronRight size={21}/></button> : <button type="button" className="nabi-primary" disabled={readerBusy} onClick={finishAndNext}><Check size={18}/> {uiText(nextNabi ? 'Selesai & lanjut' : 'Selesai & kembali')}</button>}
             </div>
           </footer>
         </dialog>, document.body)}

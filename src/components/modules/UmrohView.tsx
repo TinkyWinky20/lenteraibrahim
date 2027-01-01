@@ -1,3 +1,4 @@
+import { useUiText } from '../../services/UiLanguageContext';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
@@ -326,6 +327,7 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
   onToast,
   onBack,
 }) => {
+  const uiText = useUiText();
   const [page, setPage] = useState<UmrohSubPage>('hub');
   const [haramainCity, setHaramainCity] = useState<HaramainCity>('makkah');
   const [schedules, setSchedules] = useState<Record<HaramainCity, HaramainSchedule>>(FALLBACK_SCHEDULE);
@@ -628,8 +630,7 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
             onClick={() => navigateSub('hub')}
             className="btn-3d-cream px-3.5 py-2 text-xs inline-flex items-center gap-1.5 cursor-pointer"
           >
-            <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Panduan Umroh
-          </button>
+            <ArrowLeft className="w-3.5 h-3.5" />{uiText(" Kembali ke Panduan Umroh")}</button>
 
           <button
             type="button"
@@ -644,12 +645,8 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
         <section className="bg-[#FCF9F2] border-2 border-[#E2D8C3] border-b-4 rounded-3xl p-5 sm:p-7 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h1 className="text-xl sm:text-2xl font-extrabold text-[#1C2B25]">
-                Penghitung thawaf &amp; sa&apos;i
-              </h1>
-              <p className="text-xs sm:text-sm text-[#56655D]">
-                Hitung 7 putaran dengan getaran lembut &amp; doa dinamis di setiap lintasan.
-              </p>
+              <h1 className="text-xl sm:text-2xl font-extrabold text-[#1C2B25]">{uiText("Penghitung thawaf & sa'i")}</h1>
+              <p className="text-xs sm:text-sm text-[#56655D]">{uiText("Hitung 7 putaran dengan getaran lembut & doa dinamis di setiap lintasan.")}</p>
             </div>
 
             <div className="inline-flex items-center gap-1.5 bg-[#EFE8D8] p-1 rounded-2xl border border-[#DFD5C0]">
@@ -687,9 +684,9 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
                     Alhamdulillah! 7 {counterMode === 'thawaf' ? 'Putaran Thawaf' : "Lintasan Sa'i"} Tuntas
                   </div>
                   <div className="text-xs text-[#3C5B50]">
-                    {counterMode === 'thawaf'
+                    {uiText(counterMode === 'thawaf'
                       ? 'Lanjutkan ke sholat sunnah 2 rakaat di belakang Maqam Ibrahim dan minum air Zamzam.'
-                      : 'Lanjutkan ke tahap Tahallul (memotong rambut) untuk menyempurnakan ibadah umroh.'}
+                      : 'Lanjutkan ke tahap Tahallul (memotong rambut) untuk menyempurnakan ibadah umroh.')}
                   </div>
                 </div>
               </div>
@@ -720,13 +717,13 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
                 disabled={activeCount >= 7}
                 className="btn-3d-green w-full max-w-[260px] py-3.5 px-6 text-sm sm:text-base inline-flex items-center justify-center gap-2 cursor-pointer"
               >
-                {activeCount >= 7 ? 'Selesai (7 / 7)' : '+ Putaran Berikutnya'}
+                {uiText(activeCount >= 7 ? 'Selesai (7 / 7)' : '+ Putaran Berikutnya')}
               </button>
 
               <div className="text-[11px] font-semibold text-[#56655D]">
-                {counterMode === 'thawaf'
+                {uiText(counterMode === 'thawaf'
                   ? 'Mulai & akhiri sejajar Hajar Aswad (berlawanan jarum jam)'
-                  : 'Ganjil: Shafa → Marwah · Genap: Marwah → Shafa'}
+                  : 'Ganjil: Shafa → Marwah · Genap: Marwah → Shafa')}
               </div>
             </div>
 
@@ -766,7 +763,7 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
                 <div className="rounded-2xl bg-[#F4EFE6] border border-[#DFD5C0] p-5 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h2 className="text-sm font-extrabold text-[#1C2B25]">
-                      {mainCounterDua.title}
+                      {uiText(mainCounterDua.title)}
                     </h2>
                     <div className="flex items-center gap-1.5">
                       <button
@@ -809,7 +806,7 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
                 <div className="rounded-2xl bg-[#F4EFE6] border border-[#DFD5C0] p-5 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h2 className="text-sm font-extrabold text-[#1C2B25]">
-                      {currentLapDua.label}
+                      {uiText(currentLapDua.label)}
                     </h2>
                     <div className="flex items-center gap-1.5">
                       <button
@@ -852,8 +849,7 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
 
               {/* Quick 1-7 selector */}
               <div className="space-y-2 pt-1">
-                <div className="text-[11px] font-bold text-[#56655D]">
-                  Daftar Bacaan Lengkap {counterMode === 'thawaf' ? 'Putaran 1–7' : 'Lintasan 1–7'}:
+                <div className="text-[11px] font-bold text-[#56655D]">{uiText("Daftar Bacaan Lengkap ")}{counterMode === 'thawaf' ? 'Putaran 1–7' : 'Lintasan 1–7'}:
                 </div>
                 <div className="max-h-56 overflow-y-auto custom-scroll space-y-2 pr-1">
                   {lapDuasList.map((item) => {
@@ -875,7 +871,7 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-xs font-extrabold text-[#1F6352]">
-                            {item.label}
+                            {uiText(item.label)}
                           </span>
                           {item.lap <= activeCount && (
                             <Check className="w-3.5 h-3.5 text-[#1F6352]" />
@@ -907,8 +903,7 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
           onClick={() => navigateSub('hub')}
           className="btn-3d-cream px-3.5 py-2 text-xs inline-flex items-center gap-1.5 cursor-pointer"
         >
-          <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Panduan Umroh
-        </button>
+          <ArrowLeft className="w-3.5 h-3.5" />{uiText(" Kembali ke Panduan Umroh")}</button>
 
         {/* 6 Horizontal Stage Tabs */}
         <div className="flex items-center gap-2 overflow-x-auto custom-scroll pb-1">
@@ -945,7 +940,7 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
                 LANGKAH {stepObj.step} DARI 6
               </div>
               <h1 className="text-xl sm:text-2xl font-extrabold text-[#1C2B25] leading-snug">
-                {stepObj.title}
+                {uiText(stepObj.title)}
               </h1>
               <p className="text-sm text-[#4B5B53] leading-relaxed">{stepObj.summary}</p>
             </div>
@@ -1025,16 +1020,14 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
                 type="button"
                 onClick={() => setActiveManasikStep((prev) => Math.min(6, prev + 1))}
                 className="btn-3d-green px-4 py-2.5 text-xs inline-flex items-center gap-1.5 cursor-pointer"
-              >
-                Berikutnya <ArrowRight className="w-3.5 h-3.5" />
+              >{uiText("Berikutnya ")}<ArrowRight className="w-3.5 h-3.5" />
               </button>
             ) : (
               <button
                 type="button"
                 onClick={() => navigateSub('counter')}
                 className="btn-3d-gold px-4 py-2.5 text-xs inline-flex items-center gap-1.5 cursor-pointer"
-              >
-                Buka Penghitung thawaf &amp; sa&apos;i <ArrowRight className="w-3.5 h-3.5" />
+              >{uiText("Buka Penghitung thawaf & sa'i ")}<ArrowRight className="w-3.5 h-3.5" />
               </button>
             )}
           </div>
@@ -1063,8 +1056,7 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
             onClick={() => navigateSub('hub')}
             className="btn-3d-cream px-3.5 py-2 text-xs inline-flex items-center gap-1.5 cursor-pointer"
           >
-            <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Panduan Umroh
-          </button>
+            <ArrowLeft className="w-3.5 h-3.5" />{uiText(" Kembali ke Panduan Umroh")}</button>
           <span className="text-xs font-bold text-[#56655D] tabular-nums">
             {filteredDoas.length} doa ditampilkan
           </span>
@@ -1072,7 +1064,7 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
 
         <div className="bg-[#FCF9F2] border-2 border-[#E2D8C3] border-b-4 rounded-2xl p-4 sm:p-5 space-y-3">
           <div>
-            <h1 className="text-xl font-extrabold text-[#1C2B25]">Doa Umroh &amp; Ziarah</h1>
+            <h1 className="text-xl font-extrabold text-[#1C2B25]">{uiText("Doa Umroh & Ziarah")}</h1>
             <p className="text-xs text-[#56655D]">
               Kumpulan doa safar, ihram, Masjidil Haram, Zamzam, dan salam di Madinah.
             </p>
@@ -1083,7 +1075,7 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
               type="text"
               value={doaSearch}
               onChange={(e) => setDoaSearch(e.target.value)}
-              placeholder="Cari doa (misal: Talbiyah, Ka'bah, Zamzam, Salam)..."
+              placeholder={uiText("Cari doa (misal: Talbiyah, Ka'bah, Zamzam, Salam)...")}
               className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border-2 border-[#E2D8C3] text-sm text-[#1C2B25] placeholder:text-[#8A948E] focus:outline-none focus:border-[#1F6352]"
             />
           </div>
@@ -1091,8 +1083,7 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
 
         <div className="space-y-3.5">
           {filteredDoas.length === 0 ? (
-            <div className="rounded-2xl bg-[#FCF9F2] border border-dashed border-[#D6CCB3] p-8 text-center text-sm text-[#56655D]">
-              Tidak ditemukan doa dengan kata kunci &ldquo;{doaSearch}&rdquo;.
+            <div className="rounded-2xl bg-[#FCF9F2] border border-dashed border-[#D6CCB3] p-8 text-center text-sm text-[#56655D]">{uiText("Tidak ditemukan doa dengan kata kunci “")}{doaSearch}&rdquo;.
             </div>
           ) : (
             filteredDoas.map((doa) => {
@@ -1108,7 +1099,7 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
                         {doa.category}
                       </span>
                       <h2 className="text-base sm:text-lg font-extrabold text-[#1C2B25]">
-                        {doa.title}
+                        {uiText(doa.title)}
                       </h2>
                     </div>
 
@@ -1191,8 +1182,7 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
             onClick={() => navigateSub('hub')}
             className="btn-3d-cream px-3.5 py-2 text-xs inline-flex items-center gap-1.5 cursor-pointer"
           >
-            <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Panduan Umroh
-          </button>
+            <ArrowLeft className="w-3.5 h-3.5" />{uiText(" Kembali ke Panduan Umroh")}</button>
 
           <span className="text-xs font-extrabold text-[#1F6352] tabular-nums">
             {totalCheckedWithCustom} / {totalItemsWithCustom} item siap ({pct}%)
@@ -1210,7 +1200,7 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
                   className="bg-[#FCF9F2] border-2 border-[#E2D8C3] border-b-4 rounded-2xl p-5 space-y-3"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <h2 className="text-base font-extrabold text-[#1C2B25]">{group.title}</h2>
+                    <h2 className="text-base font-extrabold text-[#1C2B25]">{uiText(group.title)}</h2>
                     <span className="text-xs font-extrabold text-[#1F6352] tabular-nums">
                       {doneInGroup}/{group.items.length}
                     </span>
@@ -1245,7 +1235,7 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
                                 : 'text-[#1C2B25] font-medium'
                             }`}
                           >
-                            {item.label}
+                            {uiText(item.label)}
                           </span>
                         </button>
                       );
@@ -1269,7 +1259,7 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
                   type="text"
                   value={newItemLabel}
                   onChange={(e) => setNewItemLabel(e.target.value)}
-                  placeholder="Tambah barang pribadi (misal: Adaptor colokan kaki 3)..."
+                  placeholder={uiText("Tambah barang pribadi (misal: Adaptor colokan kaki 3)...")}
                   className="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-white border-2 border-[#E2D8C3] text-sm text-[#1C2B25] focus:outline-none focus:border-[#1F6352]"
                 />
                 <button
@@ -1314,14 +1304,14 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
                                 : 'text-[#1C2B25] font-medium'
                             }`}
                           >
-                            {item.label}
+                            {uiText(item.label)}
                           </span>
                         </button>
                         <button
                           type="button"
                           onClick={() => handleDeleteCustomItem(item.id)}
                           className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer"
-                          aria-label="Hapus barang"
+                          aria-label={uiText("Hapus barang")}
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -1340,7 +1330,7 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
                 <AlertTriangle className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-base font-extrabold text-[#1C2B25]">Larangan Saat Berihram</h2>
+                <h2 className="text-base font-extrabold text-[#1C2B25]">{uiText("Larangan Saat Berihram")}</h2>
                 <p className="text-xs text-[#56655D]">Berlaku sejak niat di miqat hingga tahallul.</p>
               </div>
             </div>
@@ -1360,7 +1350,7 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
                     style={{ backgroundColor: styleMap.bg, borderColor: styleMap.border }}
                   >
                     <h3 className="text-xs font-extrabold uppercase tracking-wider" style={{ color: styleMap.title }}>
-                      {sec.title}
+                      {uiText(sec.title)}
                     </h3>
                     <ul className="space-y-1.5 text-xs text-[#2D3B35] leading-relaxed list-disc pl-4">
                       {sec.items.map((text, idx) => (
@@ -1392,8 +1382,7 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
             onClick={() => navigateSub('hub')}
             className="btn-3d-cream px-3.5 py-2 text-xs inline-flex items-center gap-1.5 cursor-pointer"
           >
-            <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Panduan Umroh
-          </button>
+            <ArrowLeft className="w-3.5 h-3.5" />{uiText(" Kembali ke Panduan Umroh")}</button>
 
           <div className="inline-flex items-center gap-1.5 bg-[#EFE8D8] p-1 rounded-full border border-[#DFD5C0]">
             {(['Semua', 'Makkah', 'Madinah'] as const).map((tab) => {
@@ -1430,7 +1419,7 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
                       {place.name}
                     </h2>
                     <p className="text-xs font-semibold text-[#56655D] flex items-center gap-1">
-                      <MapPin className="w-3.5 h-3.5 text-[#1F6352]" /> {place.subtitle}
+                      <MapPin className="w-3.5 h-3.5 text-[#1F6352]" /> {uiText(place.subtitle)}
                     </p>
                   </div>
 
@@ -1445,7 +1434,7 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
                   </span>
                 </div>
 
-                <p className="text-sm text-[#374151] leading-relaxed">{place.description}</p>
+                <p className="text-sm text-[#374151] leading-relaxed">{uiText(place.description)}</p>
 
                 <div className="rounded-xl bg-[#EBF3EF] border-l-4 border-[#1F6352] px-4 py-3 text-xs sm:text-sm text-[#1C2B25] leading-relaxed">
                   <span className="font-extrabold text-[#1F6352]">Adab Ziarah: </span>
@@ -1525,8 +1514,7 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
           onClick={() => navigateSub('hub')}
           className="btn-3d-cream px-3.5 py-2 text-xs inline-flex items-center gap-1.5 cursor-pointer"
         >
-          <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Panduan Umroh
-        </button>
+          <ArrowLeft className="w-3.5 h-3.5" />{uiText(" Kembali ke Panduan Umroh")}</button>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
           {/* Kolom Kiri: Kontak Darurat & Konverter SAR <-> IDR */}
@@ -1536,9 +1524,7 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
                 <h2 className="text-base sm:text-lg font-extrabold text-[#1C2B25]">
                   Kontak Darurat &amp; KJRI Jeddah
                 </h2>
-                <p className="text-xs text-[#56655D]">
-                  Simpan nomor penting selama beribadah di Tanah Suci.
-                </p>
+                <p className="text-xs text-[#56655D]">{uiText("Simpan nomor penting selama beribadah di Tanah Suci.")}</p>
               </div>
 
               <div className="space-y-2.5">
@@ -1553,7 +1539,7 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <div className="text-xs font-extrabold text-[#1C2B25]">{c.label}</div>
+                        <div className="text-xs font-extrabold text-[#1C2B25]">{uiText(c.label)}</div>
                         <div className="text-base font-extrabold text-[#1F6352] tabular-nums mt-0.5">
                           {c.number}
                         </div>
@@ -1643,7 +1629,7 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
               </div>
 
               <label className="flex items-center justify-between gap-2 pt-2 border-t border-[#E6DEC8] text-[11px]">
-                <span className="font-semibold text-[#56655D]">Sesuaikan kurs 1 SAR (Rp):</span>
+                <span className="font-semibold text-[#56655D]">{uiText("Sesuaikan kurs 1 SAR (Rp):")}</span>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -1658,12 +1644,8 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
           {/* Kolom Kanan: Kalimat Arab Sehari-hari */}
           <section className="lg:col-span-7 bg-[#FCF9F2] border-2 border-[#E2D8C3] border-b-4 rounded-2xl p-5 space-y-4">
             <div>
-              <h2 className="text-base sm:text-lg font-extrabold text-[#1C2B25]">
-                Kalimat Arab Sehari-hari
-              </h2>
-              <p className="text-xs text-[#56655D]">
-                Ketuk tombol &ldquo;Ucapkan&rdquo; untuk mendengar pelafalan dialek Arab (ar-SA).
-              </p>
+              <h2 className="text-base sm:text-lg font-extrabold text-[#1C2B25]">{uiText("Kalimat Arab Sehari-hari")}</h2>
+              <p className="text-xs text-[#56655D]">{uiText("Ketuk tombol “Ucapkan” untuk mendengar pelafalan dialek Arab (ar-SA).")}</p>
             </div>
 
             {/* 5 Category Tabs */}
@@ -1766,9 +1748,8 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
           onClick={onBack}
           className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#1F6352] hover:underline cursor-pointer"
         >
-          <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Beranda
-        </button>
-        <span className="text-xs font-bold text-[#56655D]">Panduan Umroh Lengkap</span>
+          <ArrowLeft className="w-3.5 h-3.5" />{uiText(" Kembali ke Beranda")}</button>
+        <span className="text-xs font-bold text-[#56655D]">{uiText("Panduan Umroh Lengkap")}</span>
       </div>
 
       {/* Banner Jadwal Sholat Makkah & Madinah */}
@@ -1803,9 +1784,7 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
 
             <div className="rounded-xl bg-white/12 border border-white/20 p-3.5 space-y-1">
               <div className="text-sm font-extrabold text-[#FDE68A]">{activeRegionLabel}</div>
-              <p className="text-[11px] text-white/85 leading-relaxed">
-                Jadwal otomatis mengikuti wilayah {haramainCity === 'makkah' ? 'Makkah' : 'Madinah'} (Umm al-Qura) dan terpisah dari lokasi Beranda.
-              </p>
+              <p className="text-[11px] text-white/85 leading-relaxed">{uiText("Jadwal otomatis mengikuti wilayah ")}{haramainCity === 'makkah' ? 'Makkah' : 'Madinah'}{uiText(" (Umm al-Qura) dan terpisah dari lokasi Beranda.")}</p>
             </div>
           </div>
 
@@ -1820,7 +1799,7 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
               <span className="text-xs font-semibold text-white/75 ml-1.5">UTC+3</span>
             </div>
             <div className="text-xs font-semibold text-white/90 pt-0.5">
-              Menuju <span className="text-[#FDE68A] font-extrabold">{nextPrayer.label}</span> ({nextPrayer.time}) ·{' '}
+              Menuju <span className="text-[#FDE68A] font-extrabold">{uiText(nextPrayer.label)}</span> ({nextPrayer.time}) ·{' '}
               <span className="font-mono tabular-nums text-[#FDE68A]">{nextPrayer.countdown}</span>
             </div>
           </div>
@@ -1843,7 +1822,7 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
                       isNext ? 'text-[#451A03]' : 'text-white/75'
                     }`}
                   >
-                    {slot.label}
+                    {uiText(slot.label)}
                   </div>
                   <div className="text-sm font-extrabold tabular-nums mt-0.5">
                     {activeSchedule[slot.key]}
@@ -1877,14 +1856,14 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
                 >
                   <img
                     src={card.iconSrc}
-                    alt={card.title}
+                    alt={uiText(card.title)}
                     className="w-full h-full object-cover"
                     referrerPolicy="no-referrer"
                   />
                 </div>
                 <div className="min-w-0">
                   <div className="text-sm font-extrabold text-[#1C2B25] leading-snug">
-                    {card.title}
+                    {uiText(card.title)}
                   </div>
                   <div className="text-xs text-[#56655D] mt-0.5 truncate">{dynamicSubtitle}</div>
                 </div>
@@ -1901,10 +1880,8 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
         <section className="lg:col-span-6 bg-[#FCF9F2] border-2 border-[#E2D8C3] border-b-4 rounded-2xl p-5 flex flex-col justify-between gap-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-extrabold text-[#1C2B25]">
-                Penghitung thawaf &amp; sa&apos;i
-              </h2>
-              <p className="text-xs text-[#56655D]">Tersinkron dengan mode layar penuh.</p>
+              <h2 className="text-base font-extrabold text-[#1C2B25]">{uiText("Penghitung thawaf & sa'i")}</h2>
+              <p className="text-xs text-[#56655D]">{uiText("Tersinkron dengan mode layar penuh.")}</p>
             </div>
 
             <div className="inline-flex items-center gap-1 bg-[#EFE8D8] p-1 rounded-xl border border-[#DFD5C0]">
@@ -1938,7 +1915,7 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
 
             <div className="flex-1 w-full rounded-xl bg-[#F4EFE6] border border-[#DFD5C0] p-3.5 space-y-1.5">
               <div className="text-[11px] font-extrabold text-[#1F6352]">
-                {mainCounterDua.title}
+                {uiText(mainCounterDua.title)}
               </div>
               <p className="font-arabic text-right text-lg text-[#1C2B25] leading-[1.9]">
                 {mainCounterDua.arabic}
@@ -1956,13 +1933,13 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
               disabled={activeCount >= 7}
               className="btn-3d-green flex-1 py-2.5 px-4 text-xs sm:text-sm cursor-pointer"
             >
-              {activeCount >= 7 ? 'Selesai (7 / 7)' : '+ Putaran Berikutnya'}
+              {uiText(activeCount >= 7 ? 'Selesai (7 / 7)' : '+ Putaran Berikutnya')}
             </button>
             <button
               type="button"
               onClick={resetCounter}
               className="btn-3d-cream px-3 py-2.5 text-xs cursor-pointer"
-              aria-label="Ulang hitungan putaran"
+              aria-label={uiText("Ulang hitungan putaran")}
             >
               <RotateCcw className="w-4 h-4" />
             </button>
@@ -1970,9 +1947,7 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
               type="button"
               onClick={() => navigateSub('counter')}
               className="btn-3d-cream px-3 py-2.5 text-xs font-extrabold whitespace-nowrap cursor-pointer"
-            >
-              Layar Penuh
-            </button>
+            >{uiText("Layar Penuh")}</button>
           </div>
         </section>
 
@@ -1980,7 +1955,7 @@ export const UmrohGuideView: React.FC<UmrohGuideViewProps> = ({
         <section className="lg:col-span-6 bg-[#FCF9F2] border-2 border-[#E2D8C3] border-b-4 rounded-2xl p-5 flex flex-col gap-3">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-extrabold text-[#1C2B25]">Urutan Manasik Umroh</h2>
+              <h2 className="text-base font-extrabold text-[#1C2B25]">{uiText("Urutan Manasik Umroh")}</h2>
               <p className="text-xs text-[#56655D]">Klik langkah untuk membuka bacaan lengkap.</p>
             </div>
             <button

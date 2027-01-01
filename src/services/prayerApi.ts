@@ -198,35 +198,49 @@ export async function fetchMonthlyImsakiyah(
   }
 }
 
-/**
- * Reverse geocode coordinates into a readable city/regency name via OpenStreetMap Nominatim:
- * `https://nominatim.openstreetmap.org/reverse?format=json&lat={lat}&lon={lon}`
- */
+/** Resolve the measured coordinates to a locality. Never replace GPS with a city centre. */
 export async function reverseGeocodeCity(lat: number, lng: number): Promise<CityInfo> {
-  // Coordinates remain the source of prayer times even if the address service is offline.
   const nearest = [...CITIES].sort((a,b) => distanceKm(a.lat,a.lng,lat,lng)-distanceKm(b.lat,b.lng,lat,lng))[0];
-  const nearby = distanceKm(nearest.lat,nearest.lng,lat,lng) < 30 ? nearest : undefined;
+  const nearby = distanceKm(nearest.lat,nearest.lng,lat,lng) < 12 ? nearest : undefined;
   const deviceZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-  let code = nearby?.countryCode || (['Asia/Kuala_Lumpur','Asia/Kuching'].includes(deviceZone) ? 'MY' : '');
-  let name = nearby?.name || 'Lokasi GPS', region = nearby?.region || '';
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 5500);
+  let code = nearby?.countryCode || (['Asia/Kuala_Lumpur','Asia/Kuching'].includes(deviceZone) ? 'MY' : deviceZone === 'Asia/Singapore' ? 'SG' : ['Asia/Jakarta','Asia/Pontianak','Asia/Makassar','Asia/Jayapura'].includes(deviceZone) ? 'ID' : '');
+  let name = 'Lokasi GPS', region = '';
+  let addressResolved = false;
+  let localityKnown = false;
+  const uniqueLabel = (...parts: (string | undefined)[]) =>
+    [...new Set(parts.map(p => (p || '').trim()).filter(Boolean))].join(', ');
+  async function json(url: string) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5500);
+    try {
+      const res = await fetch(url, { signal: controller.signal, headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error('Location lookup failed');
+      return await res.json();
+    } finally { clearTimeout(timer); }
+  }
+  // BigDataCloud supports browser-side GPS locality naming; Nominatim is a fallback.
   try {
-    const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&accept-language=id`;
-    const res = await fetch(url, { signal: controller.signal, headers: { Accept: 'application/json' } });
-    if (!res.ok) throw new Error('Location lookup failed');
-    const json = await res.json();
-    const addr = json.address || {};
+    const result = await json(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=id`);
+    code = String(result.countryCode || code).toUpperCase();
+    region = String(result.principalSubdivision || '');
+    const locality = String(result.locality || '');
+    const city = String(result.city || '');
+    const label = uniqueLabel(locality, city || region);
+    if (label) { name = label; addressResolved = true; localityKnown = Boolean(locality && city && locality.toLowerCase() !== city.toLowerCase()); }
+  } catch { /* Continue with another locality provider. */ }
+  if (!localityKnown) try {
+    const result = await json(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&lat=${lat}&lon=${lng}&accept-language=id`);
+    const addr = result.address || {};
     code = String(addr.country_code || code).toUpperCase();
-    name = String(addr.city || addr.town || addr.municipality || addr.county || addr.state_district || addr.village || addr.state || name).replace(/^(Kota|Kabupaten)\s+/i, '').trim();
     region = String(addr.state || region);
-  } catch { /* GPS still works without an address lookup. */ }
-  finally { clearTimeout(timer); }
+    const label = uniqueLabel(addr.suburb || addr.city_district || addr.village || addr.hamlet, addr.city || addr.town || addr.municipality || addr.county || addr.state_district || region);
+    if (label && (!addressResolved || addr.suburb || addr.city_district || addr.village || addr.hamlet)) { name = label; addressResolved = true; }
+  } catch { /* Coordinates remain valid; do not invent a locality. */ }
   const country: CityInfo['country'] = code === 'MY' ? 'Malaysia' : code === 'SG' ? 'Singapura' : code === 'ID' ? 'Indonesia' : 'Lainnya';
-  const timezone = code === 'MY' ? 'Asia/Kuala_Lumpur' : code === 'SG' ? 'Asia/Singapore' :
-    code === 'ID' ? (nearest.countryCode === 'ID' ? nearest.timezone : lng >= 125 ? 'Asia/Jayapura' : lng >= 115 ? 'Asia/Makassar' : 'Asia/Jakarta') :
+  const timezone = code === 'MY' ? (deviceZone === 'Asia/Kuching' ? deviceZone : 'Asia/Kuala_Lumpur') : code === 'SG' ? 'Asia/Singapore' :
+    code === 'ID' ? (['Asia/Jakarta','Asia/Pontianak','Asia/Makassar','Asia/Jayapura'].includes(deviceZone) ? deviceZone : lng >= 125 ? 'Asia/Jayapura' : lng >= 115 ? 'Asia/Makassar' : 'Asia/Jakarta') :
     deviceZone;
-  return { id: 'gps-' + lat.toFixed(3) + '-' + lng.toFixed(3), name, region, country, countryCode: code, lat, lng, timezone };
+  return { id: 'gps-' + lat.toFixed(5) + '-' + lng.toFixed(5), name, region, country, countryCode: code, lat, lng, timezone, addressResolved };
 }
 
 export function distanceKm(aLat: number, aLng: number, bLat: number, bLng: number): number {
@@ -235,14 +249,35 @@ export function distanceKm(aLat: number, aLng: number, bLat: number, bLng: numbe
   return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(Math.max(0, 1-a)));
 }
 
+/** Collect several fresh fixes, retaining the most accurate rather than the first network fix. */
 export function requestDevicePosition(): Promise<GeolocationPosition> {
   return new Promise((resolve, reject) => {
     if (!navigator.geolocation) { reject(new Error('Lokasi tidak tersedia di perangkat ini.')); return; }
-    navigator.geolocation.getCurrentPosition(resolve, error => {
-      if (error.code === 1) { reject(error); return; }
-      // Indoors, the network location can be available before a satellite fix.
-      navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 });
-    }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
+    let best: GeolocationPosition | undefined;
+    let watch: number | undefined;
+    let finished = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const complete = (error?: unknown) => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
+      if (watch !== undefined) navigator.geolocation.clearWatch(watch);
+      if (best && (error as GeolocationPositionError | undefined)?.code !== 1) resolve(best);
+      else reject(error || { code: 3 });
+    };
+    timer = setTimeout(() => complete(), 18500);
+    try {
+      watch = navigator.geolocation.watchPosition(pos => {
+        if (finished) return;
+        const { latitude, longitude, accuracy } = pos.coords;
+        if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || !Number.isFinite(accuracy) || accuracy <= 0 || Math.abs(latitude) > 90 || Math.abs(longitude) > 180 || Date.now() - pos.timestamp > 30000) return;
+        if (!best || accuracy <= best.coords.accuracy) best = pos;
+        if (accuracy <= 35) complete();
+      }, error => { if (error.code === 1 || error.code === 3) complete(error); }, {
+        enableHighAccuracy: true, timeout: 18000, maximumAge: 0,
+      });
+      if (finished) navigator.geolocation.clearWatch(watch);
+    } catch (error) { complete(error); }
   });
 }
 

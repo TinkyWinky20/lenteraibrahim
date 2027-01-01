@@ -1,3 +1,4 @@
+import { useUiText } from '../services/UiLanguageContext';
 import React, { useMemo, useState } from 'react';
 import {
   X,
@@ -45,6 +46,7 @@ export const ModalBase: React.FC<ModalBaseProps> = ({
   children,
   maxWidth = 'max-w-lg',
 }) => {
+  const uiText = useUiText();
   if (!open) return null;
   return (
     <div
@@ -62,11 +64,11 @@ export const ModalBase: React.FC<ModalBaseProps> = ({
             {icon && <div className="shrink-0">{icon}</div>}
             <div className="min-w-0">
               <h3 className="text-base sm:text-lg font-extrabold text-[#1C2B25] leading-snug">
-                {title}
+                {uiText(title)}
               </h3>
               {subtitle && (
                 <p className="text-[11px] font-medium text-[#6E675C] mt-0.5 leading-snug">
-                  {subtitle}
+                  {uiText(subtitle)}
                 </p>
               )}
             </div>
@@ -86,7 +88,7 @@ export const ModalBase: React.FC<ModalBaseProps> = ({
   );
 };
 
-export const ChangelogModal: React.FC<{ open: boolean; onClose: () => void }> = ({ open, onClose }) => (
+export const ChangelogModal: React.FC<{ open: boolean; onClose: () => void }> = ({ open, onClose }) => { const uiText = useUiText(); return (
   <ModalBase open={open} onClose={onClose} title="Apa yang Baru di Lentera Ibrahim">
     {CHANGELOG_ITEMS.map((item) => (
       <div key={item.version} className="space-y-4">
@@ -96,7 +98,7 @@ export const ChangelogModal: React.FC<{ open: boolean; onClose: () => void }> = 
           </span>
           <span className="text-xs font-medium text-[#56655D]">{item.date}</span>
         </div>
-        <h4 className="text-base font-bold text-[#1C2B25]">{item.title}</h4>
+        <h4 className="text-base font-bold text-[#1C2B25]">{uiText(item.title)}</h4>
         <ul className="space-y-2.5">
           {item.highlights.map((hl, idx) => (
             <li key={idx} className="flex items-start gap-2.5 text-sm text-[#43524B] leading-relaxed">
@@ -108,7 +110,7 @@ export const ChangelogModal: React.FC<{ open: boolean; onClose: () => void }> = 
       </div>
     ))}
   </ModalBase>
-);
+); };
 
 const DAY_HEADERS = ['MIN', 'SEN', 'SEL', 'RAB', 'KAM', 'JUM', 'SAB'];
 const MONTH_NAMES_ID = [
@@ -132,6 +134,7 @@ export const HijriCalendarModal: React.FC<{
   prayerData: PrayerTimesData;
   onOpenRamadhan: () => void;
 }> = ({ open, onClose, prayerData, onOpenRamadhan }) => {
+  const uiText = useUiText();
   const today = useMemo(() => new Date(), []);
   const [viewMonth, setViewMonth] = useState(today.getMonth());
   const [viewYear, setViewYear] = useState(today.getFullYear());
@@ -231,8 +234,8 @@ export const HijriCalendarModal: React.FC<{
       open={open}
       onClose={onClose}
       maxWidth="max-w-md"
-      title="Kalender Hijriyah (Kemenag)"
-      subtitle="Standar Bimas Islam Kemenag RI"
+      title={uiText("Kalender Hijriyah (Kemenag)")}
+      subtitle={uiText("Standar Bimas Islam Kemenag RI")}
       icon={
         <div className="w-10 h-10 rounded-xl bg-[#E3EFEA] border border-[#BDD7CA] flex items-center justify-center text-[#1F6352]">
           <Calendar className="w-5 h-5" />
@@ -263,7 +266,7 @@ export const HijriCalendarModal: React.FC<{
           <button
             type="button"
             onClick={handleNextMonth}
-            aria-label="Bulan berikutnya"
+            aria-label={uiText("Bulan berikutnya")}
             className="w-8 h-8 rounded-full bg-[#FCF9F2] border border-[#DFD5C0] hover:border-[#1F6352] flex items-center justify-center text-[#1C2B25] cursor-pointer transition-colors"
           >
             <ChevronRight className="w-4 h-4" />
@@ -294,14 +297,14 @@ export const HijriCalendarModal: React.FC<{
             <div
               key={cell.day}
               title={
-                [
+                uiText([
                   `${cell.day} ${MONTH_NAMES_ID[viewMonth]} ${viewYear}`,
                   `${cell.hijriDay} ${cell.hijriMonthName} ${cell.hijriYear} H`,
                   cell.isAyyamulBidh ? 'Puasa Ayyamul Bidh' : '',
                   cell.isSeninKamis ? 'Puasa Senin-Kamis' : '',
                 ]
                   .filter(Boolean)
-                  .join(' • ')
+                  .join(' • '))
               }
               className={`h-13 rounded-xl border flex flex-col items-center justify-center px-0.5 transition-colors tabular-nums ${
                 cell.isToday
@@ -341,13 +344,12 @@ export const HijriCalendarModal: React.FC<{
 
         {/* Legenda */}
         <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-[10.5px] font-semibold text-[#56655D] pt-2 border-t border-[#E6DEC8]">
-          <span>M = Masehi • H = Hijriyah</span>
+          <span>{uiText("M = Masehi • H = Hijriyah")}</span>
           <span className="inline-flex items-center gap-1">
             <span className="w-2 h-2 rounded-full bg-[#EAB308]" /> Ayyamul Bidh (13–15 H)
           </span>
           <span className="inline-flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-[#16A34A]" /> Puasa Senin-Kamis
-          </span>
+            <span className="w-2 h-2 rounded-full bg-[#16A34A]" />{uiText(" Puasa Senin-Kamis")}</span>
         </div>
 
         {/* Hari Besar Islam Bulan Ini */}
@@ -362,7 +364,7 @@ export const HijriCalendarModal: React.FC<{
                   key={ev.key}
                   className="text-xs font-bold text-[#1C2B25] flex items-center justify-between gap-2"
                 >
-                  <span>{ev.title}</span>
+                  <span>{uiText(ev.title)}</span>
                   <span className="text-[11px] font-semibold text-[#1F6352] whitespace-nowrap">
                     {ev.dateLabel}
                   </span>
@@ -370,8 +372,7 @@ export const HijriCalendarModal: React.FC<{
               ))}
             </ul>
           ) : (
-            <p className="text-xs text-[#4B5B53]">
-              Tidak ada hari besar utama pada rentang {calendarMeta.hijriRange}.
+            <p className="text-xs text-[#4B5B53]">{uiText("Tidak ada hari besar utama pada rentang ")}{calendarMeta.hijriRange}.
             </p>
           )}
         </div>
@@ -387,9 +388,7 @@ export const HijriCalendarModal: React.FC<{
               onOpenRamadhan();
             }}
             className="text-xs font-extrabold text-[#1F6352] hover:underline cursor-pointer"
-          >
-            Kelola Jadwal Qadha →
-          </button>
+          >{uiText("Kelola Jadwal Qadha →")}</button>
         </div>
       </div>
     </ModalBase>
@@ -401,12 +400,12 @@ export const PrayerMethodModal: React.FC<{
   onClose: () => void;
   method: PrayerMethod;
   onSelectMethod: (method: PrayerMethod) => void;
-}> = ({ open, onClose, method, onSelectMethod }) => (
+}> = ({ open, onClose, method, onSelectMethod }) => { const uiText = useUiText(); return (
   <ModalBase
     open={open}
     onClose={onClose}
     maxWidth="max-w-md"
-    title="Pengaturan Jadwal Sholat"
+    title={uiText("Pengaturan Jadwal Sholat")}
     icon={
       <div className="w-10 h-10 rounded-xl bg-[#FEF3C7] border border-[#E5CA6A] flex items-center justify-center text-[#B45309]">
         <SlidersHorizontal className="w-5 h-5" />
@@ -414,14 +413,10 @@ export const PrayerMethodModal: React.FC<{
     }
   >
     <div className="space-y-4">
-      <p className="text-xs text-[#56655D] leading-relaxed">
-        Untuk ibadah, ikuti jadwal masjid setempat. Pilih metode perhitungan sesuai ketentuan wilayah atau organisasi yang kamu ikuti.
-      </p>
+      <p className="text-xs text-[#56655D] leading-relaxed">{uiText("Untuk ibadah, ikuti jadwal masjid setempat. Pilih metode perhitungan sesuai ketentuan wilayah atau organisasi yang kamu ikuti.")}</p>
 
       <div className="space-y-2">
-        <div className="text-[10.5px] font-extrabold tracking-wider uppercase text-[#6E675C]">
-          METODE PERHITUNGAN
-        </div>
+        <div className="text-[10.5px] font-extrabold tracking-wider uppercase text-[#6E675C]">{uiText("METODE PERHITUNGAN")}</div>
 
         <div className="space-y-2">
           {PRAYER_METHODS.map((item) => {
@@ -441,8 +436,8 @@ export const PrayerMethodModal: React.FC<{
                 }`}
               >
                 <div className="min-w-0 leading-snug">
-                  <div className="text-sm font-extrabold text-[#1C2B25]">{item.label}</div>
-                  <div className="text-[11px] text-[#56655D] mt-0.5">{item.desc}</div>
+                  <div className="text-sm font-extrabold text-[#1C2B25]">{uiText(item.label)}</div>
+                  <div className="text-[11px] text-[#56655D] mt-0.5">{uiText(item.desc)}</div>
                 </div>
                 <span
                   className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${
@@ -460,7 +455,7 @@ export const PrayerMethodModal: React.FC<{
       </div>
     </div>
   </ModalBase>
-);
+); };
 
 export const PrayerLocationModal: React.FC<{
   open: boolean;
@@ -471,6 +466,7 @@ export const PrayerLocationModal: React.FC<{
   detectingGps: boolean;
   gpsStatus: string | null;
 }> = ({ open, onClose, activeCity, onSelectCity, onRequestGps, detectingGps, gpsStatus }) => {
+  const uiText = useUiText();
   const [query, setQuery] = useState('');
 
   const filteredCities = useMemo(() => {
@@ -493,7 +489,7 @@ export const PrayerLocationModal: React.FC<{
       open={open}
       onClose={onClose}
       maxWidth="max-w-md"
-      title="Lokasi Jadwal Sholat"
+      title={uiText("Lokasi Jadwal Sholat")}
       icon={
         <div className="w-10 h-10 rounded-xl bg-[#E3EFEA] border border-[#BDD7CA] flex items-center justify-center text-[#1F6352]">
           <MapPin className="w-5 h-5" />
@@ -508,10 +504,10 @@ export const PrayerLocationModal: React.FC<{
           className="w-full btn-3d-green py-2.5 px-4 text-xs sm:text-sm inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
         >
           <Navigation className={`w-4 h-4 ${detectingGps ? 'animate-pulse' : ''}`} />
-          {detectingGps ? 'Mendeteksi lokasi GPS...' : 'Ikuti lokasi perangkat (GPS)'}
+          {uiText(detectingGps ? 'Mendeteksi lokasi GPS...' : 'Ikuti lokasi perangkat (GPS)')}
         </button>
-        {gpsStatus && <p role="status" className="text-xs text-[#8A4720] leading-relaxed">{gpsStatus}</p>}
-        {activeCity.id.startsWith('gps-') && <p className="text-xs text-[#1B5E4B] font-semibold">Lokasi otomatis: {activeCity.name}, {activeCity.country}</p>}
+        {gpsStatus && <p role="status" className="text-xs text-[#8A4720] leading-relaxed">{uiText(gpsStatus)}</p>}
+        {activeCity.id.startsWith('gps-') && <p className="text-xs text-[#1B5E4B] font-semibold">{uiText("Lokasi otomatis: ")}{activeCity.name}, {activeCity.country}{activeCity.accuracy !== undefined ? ` · ±${activeCity.accuracy} m` : ""}</p>}
 
         <div className="relative">
           <Search className="w-4 h-4 text-[#6E675C] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -519,16 +515,14 @@ export const PrayerLocationModal: React.FC<{
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cari kota atau provinsi..."
+            placeholder={uiText("Cari kota atau provinsi...")}
             className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border-2 border-[#E2D8C3] text-sm text-[#1C2B25] placeholder:text-[#8A948E] focus:outline-none focus:border-[#1F6352]"
           />
         </div>
 
         <div className="max-h-72 overflow-y-auto custom-scroll space-y-2 pr-1">
           {filteredCities.length === 0 ? (
-            <div className="py-8 text-center text-xs text-[#6E675C] rounded-xl bg-[#F4EFE6] border border-dashed border-[#DFD5C0]">
-              Kota atau provinsi tidak ditemukan.
-            </div>
+            <div className="py-8 text-center text-xs text-[#6E675C] rounded-xl bg-[#F4EFE6] border border-dashed border-[#DFD5C0]">{uiText("Kota atau provinsi tidak ditemukan.")}</div>
           ) : (
             filteredCities.map((c) => {
               const isSelected = activeCity.id === c.id;
@@ -565,9 +559,7 @@ export const PrayerLocationModal: React.FC<{
           )}
         </div>
 
-        <p className="text-[10.5px] text-[#6E675C] leading-relaxed pt-2 border-t border-[#E6DEC8] text-center">
-          Pilih GPS agar jadwal mengikuti perangkat, atau pilih kota secara manual. Koordinat digunakan untuk mencari nama kota dan menghitung waktu sholat; pilihan lokasi disimpan di perangkat ini.
-        </p>
+        <p className="text-[10.5px] text-[#6E675C] leading-relaxed pt-2 border-t border-[#E6DEC8] text-center">{uiText("Pilih GPS agar jadwal mengikuti perangkat, atau pilih kota secara manual. Koordinat digunakan untuk mencari nama kota dan menghitung waktu sholat; pilihan lokasi disimpan di perangkat ini.")}</p>
       </div>
     </ModalBase>
   );
@@ -580,6 +572,7 @@ export const LoginModal: React.FC<{
   onSignIn: (name: string, email: string) => void;
   onSignOut: () => void;
 }> = ({ open, onClose, user, onSignIn, onSignOut }) => {
+  const uiText = useUiText();
   const [name, setName] = useState(user.provider === 'guest' && user.name !== 'Tamu' ? user.name : '');
   const [email, setEmail] = useState(user.email);
 
@@ -595,10 +588,8 @@ export const LoginModal: React.FC<{
       <div className="rounded-2xl bg-[#E3EFEA] border border-[#B7D7C8] p-4 mb-5 flex items-start gap-3">
         <Cloud className="w-5 h-5 text-[#1B5E4B] shrink-0 mt-0.5" />
         <div className="text-xs text-[#1C2B25] leading-relaxed">
-          <p className="font-bold">Profil di perangkat ini</p>
-          <p className="text-[#43524B] mt-0.5">
-            Riwayat belajar dan penanda bacaan tersimpan di perangkat ini. Anda tidak perlu membuat akun untuk menggunakannya.
-          </p>
+          <p className="font-bold">{uiText("Profil di perangkat ini")}</p>
+          <p className="text-[#43524B] mt-0.5">{uiText("Riwayat belajar dan penanda bacaan tersimpan di perangkat ini. Anda tidak perlu membuat akun untuk menggunakannya.")}</p>
         </div>
       </div>
 
@@ -606,7 +597,7 @@ export const LoginModal: React.FC<{
         <div className="space-y-4">
           <div className="rounded-2xl bg-[#F4EFE6] border border-[#E6DEC8] p-4">
             <div className="text-sm font-bold text-[#1C2B25]">{user.name}</div>
-            <div className="text-xs text-[#56655D] mt-0.5">{user.email || 'Profil di perangkat ini'}</div>
+            <div className="text-xs text-[#56655D] mt-0.5">{uiText(user.email || 'Profil di perangkat ini')}</div>
           </div>
           <button
             type="button"
@@ -633,7 +624,7 @@ export const LoginModal: React.FC<{
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-[#1C2B25] mb-1.5">Email (Opsional)</label>
+            <label className="block text-xs font-semibold text-[#1C2B25] mb-1.5">{uiText("Email (Opsional)")}</label>
             <input
               type="email"
               value={email}
@@ -645,9 +636,7 @@ export const LoginModal: React.FC<{
           <button
             type="submit"
             className="w-full py-3 rounded-xl text-sm font-bold text-white bg-[#1B5E4B] hover:bg-[#154A3B] transition-colors cursor-pointer"
-          >
-            Simpan Profil & Lanjutkan
-          </button>
+          >{uiText("Simpan Profil & Lanjutkan")}</button>
         </form>
       )}
     </ModalBase>
@@ -658,51 +647,48 @@ export const InstallGuideModal: React.FC<{ open: boolean; onClose: () => void; i
   open,
   onClose,
   isIOS,
-}) => (
+}) => { const uiText = useUiText(); return (
   <ModalBase open={open} onClose={onClose} title="Pasang Lentera Ibrahim">
     <div className="space-y-4 text-sm text-[#43524B]">
       <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-[#E3EFEA] border border-[#B7D7C8]">
         <Smartphone className="w-7 h-7 text-[#1B5E4B] shrink-0" />
-        <p className="text-xs leading-relaxed text-[#1C2B25]">
-          Pasang Lentera Ibrahim agar bisa dibuka langsung dari layar utama.
-        </p>
+        <p className="text-xs leading-relaxed text-[#1C2B25]">{uiText("Pasang Lentera Ibrahim agar bisa dibuka langsung dari layar utama.")}</p>
       </div>
 
       {isIOS ? (
         <ol className="space-y-3 list-decimal list-inside">
           <li>
-            Ketuk ikon <strong className="inline-flex items-center gap-1"><Share className="w-3.5 h-3.5" /> Bagikan</strong> di bilah bawah Safari.
+            Ketuk ikon <strong className="inline-flex items-center gap-1"><Share className="w-3.5 h-3.5" />{uiText(" Bagikan")}</strong> di bilah bawah Safari.
           </li>
           <li>
-            Gulir lalu pilih <strong className="inline-flex items-center gap-1"><PlusSquare className="w-3.5 h-3.5" /> Tambah ke Layar Utama</strong>.
+            Gulir lalu pilih <strong className="inline-flex items-center gap-1"><PlusSquare className="w-3.5 h-3.5" />{uiText(" Tambah ke Layar Utama")}</strong>.
           </li>
           <li>Ketuk <strong>Tambah</strong> di pojok kanan atas.</li>
         </ol>
       ) : (
         <ol className="space-y-3 list-decimal list-inside">
           <li>Buka menu browser (ikon titik tiga di Chrome/Edge).</li>
-          <li>Pilih <strong>Pasang aplikasi</strong> atau <strong>Tambahkan ke layar utama</strong>.</li>
-          <li>Konfirmasi pemasangan. Buka Lentera Ibrahim dari ikon di layar utama.</li>
+          <li>Pilih <strong>Pasang aplikasi</strong> atau <strong>{uiText("Tambahkan ke layar utama")}</strong>.</li>
+          <li>{uiText("Konfirmasi pemasangan. Buka Lentera Ibrahim dari ikon di layar utama.")}</li>
         </ol>
       )}
     </div>
   </ModalBase>
-);
+); };
 
 export const ComingSoonModal: React.FC<{
   title: string | null;
   onClose: () => void;
   notified: boolean;
   onNotify: (title: string) => void;
-}> = ({ title, onClose, notified, onNotify }) => (
+}> = ({ title, onClose, notified, onNotify }) => { const uiText = useUiText(); return (
   <ModalBase open={Boolean(title)} onClose={onClose} title={title ?? 'Segera Hadir'}>
     <div className="text-center space-y-4">
       <div className="mx-auto w-14 h-14 rounded-2xl bg-[#FEF3C7] border border-[#FDE68A] flex items-center justify-center">
         <Sparkles className="w-7 h-7 text-[#B45309]" />
       </div>
       <p className="text-sm text-[#56655D] leading-relaxed">
-        Rubrik <strong>{title}</strong> sedang kami susun dengan riwayat sahih, ilustrasi lembut, dan pesan hikmah untuk keluarga.
-      </p>
+        Rubrik <strong>{uiText(title)}</strong>{uiText(" sedang kami susun dengan riwayat sahih, ilustrasi lembut, dan pesan hikmah untuk keluarga.")}</p>
       <button
         type="button"
         onClick={() => title && onNotify(title)}
@@ -712,8 +698,8 @@ export const ComingSoonModal: React.FC<{
             : 'bg-[#1B5E4B] text-white hover:bg-[#154A3B]'
         }`}
       >
-        {notified ? 'Tersimpan · Pengingat Aktif' : 'Ingatkan Saya Saat Rilis'}
+        {uiText(notified ? 'Tersimpan · Pengingat Aktif' : 'Ingatkan Saya Saat Rilis')}
       </button>
     </div>
   </ModalBase>
-);
+); };

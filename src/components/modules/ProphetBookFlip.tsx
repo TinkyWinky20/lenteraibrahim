@@ -1,3 +1,4 @@
+import { useUiText } from '../../services/UiLanguageContext';
 import React, { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
@@ -21,6 +22,7 @@ const clamp = (n: number) => Math.max(0, Math.min(1, n));
 export const ProphetBookFlip = forwardRef<ProphetBookFlipRef, Props>(function ProphetBookFlip(
   { page, lastPage, renderSide, onCommit, onBusy, onStart }, ref
 ) {
+  const uiText = useUiText();
   const stage = useRef<HTMLDivElement>(null);
   const frame = useRef(0);
   const stripRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -275,7 +277,7 @@ export const ProphetBookFlip = forwardRef<ProphetBookFlipRef, Props>(function Pr
           {page >= 0 && <button type="button" className="folio-corner folio-corner-prev" tabIndex={locked ? -1 : 0} aria-hidden={locked || undefined} aria-label="Balik sudut halaman sebelumnya"
             onPointerDown={e => pointerDown(e, true, page - 1)} onPointerMove={e => { e.stopPropagation(); pointerMove(e); }} onPointerUp={e => pointerUp(e)} onPointerCancel={e => pointerUp(e, true)}
             onClick={e => { if (e.detail === 0) begin(page - 1, true); }}><ChevronLeft size={18}/></button>}
-          {page < lastPage && <button type="button" className="folio-corner folio-corner-next" tabIndex={locked ? -1 : 0} aria-hidden={locked || undefined} aria-label="Balik sudut halaman berikutnya"
+          {page < lastPage && <button type="button" className="folio-corner folio-corner-next" tabIndex={locked ? -1 : 0} aria-hidden={locked || undefined} aria-label={uiText("Balik sudut halaman berikutnya")}
             onPointerDown={e => pointerDown(e, true, page + 1)} onPointerMove={e => { e.stopPropagation(); pointerMove(e); }} onPointerUp={e => pointerUp(e)} onPointerCancel={e => pointerUp(e, true)}
             onClick={e => { if (e.detail === 0) begin(page + 1, true); }}><ChevronRight size={18}/></button>}
         </>}

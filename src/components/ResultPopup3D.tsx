@@ -1,3 +1,4 @@
+import { useUiText } from '../services/UiLanguageContext';
 import React, { useEffect, useRef } from 'react';
 import { Star, Heart, RotateCcw, ArrowRight, Sparkles } from 'lucide-react';
 import type { ResultPopupState } from '../types';
@@ -39,6 +40,7 @@ export const ResultPopup3D: React.FC<ResultPopup3DProps> = ({
   confettiEnabled = true,
   onClose,
 }) => {
+  const uiText = useUiText();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const isOutOfHearts = state.heartsLeft <= 0;
   const stars = isOutOfHearts ? 0 : state.accuracy >= 90 ? 3 : state.accuracy >= 70 ? 2 : 1;
@@ -146,7 +148,7 @@ export const ResultPopup3D: React.FC<ResultPopup3DProps> = ({
         )}
 
         <h3 className="text-2xl font-extrabold text-[#1C2B25] tracking-tight">
-          {isOutOfHearts ? 'Kesempatan Habis' : state.title}
+          {uiText(isOutOfHearts ? 'Kesempatan Habis' : state.title)}
         </h3>
         <p className="mt-1.5 text-sm text-[#56655D] leading-relaxed">
           {isOutOfHearts
@@ -157,7 +159,7 @@ export const ResultPopup3D: React.FC<ResultPopup3DProps> = ({
         {/* Stats strip */}
         <div className="mt-5 grid grid-cols-3 gap-2.5">
           <div className="rounded-2xl bg-[#F4EFE6] border border-[#E6DEC8] py-3 px-2">
-            <div className="text-[11px] font-medium text-[#56655D]">Akurasi</div>
+            <div className="text-[11px] font-medium text-[#56655D]">{uiText("Akurasi")}</div>
             <div className="mt-0.5 text-lg font-extrabold text-[#1B5E4B] tabular-nums">
               {Math.round(state.accuracy)}%
             </div>
@@ -188,9 +190,7 @@ export const ResultPopup3D: React.FC<ResultPopup3DProps> = ({
                 }}
                 className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-bold text-[#1C2B25] glossy-3d-btn-gold cursor-pointer"
               >
-                <RotateCcw className="w-4 h-4" />
-                Coba Lagi
-              </button>
+                <RotateCcw className="w-4 h-4" />{uiText("Coba Lagi")}</button>
               <button
                 type="button"
                 onClick={() => {
@@ -212,7 +212,7 @@ export const ResultPopup3D: React.FC<ResultPopup3DProps> = ({
                 }}
                 className="w-full inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-extrabold text-white glossy-3d-btn-green cursor-pointer"
               >
-                {state.primaryLabel ?? 'Lanjutkan'}
+                {uiText(state.primaryLabel ?? 'Lanjutkan')}
                 <ArrowRight className="w-4 h-4" />
               </button>
               {(state.secondaryLabel || state.tertiaryLabel) && (
