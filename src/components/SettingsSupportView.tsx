@@ -1,3 +1,4 @@
+import { useUiText } from '../services/UiLanguageContext';
 import React, { useState } from 'react';
 import { CustomModuleIcon } from './MenuIcons';
 import {
@@ -48,6 +49,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onToast,
   onBack,
 }) => {
+  const uiText = useUiText();
   const [confirmReset, setConfirmReset] = useState(false);
   const { settings } = progress;
 
@@ -64,27 +66,25 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           onClick={onBack}
           className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1B5E4B] hover:underline mb-1 cursor-pointer"
         >
-          <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Beranda
-        </button>
-        <h1 className="text-2xl font-extrabold text-[#1C2B25] tracking-tight">Pengaturan</h1>
-        <p className="text-sm text-[#56655D]">
-          Sesuaikan bahasa, tema latar pastel, lokasi jadwal sholat, tampilan huruf Arab, dan penyimpanan data.
-        </p>
+          <ArrowLeft className="w-3.5 h-3.5" />{uiText(" Kembali ke Beranda")}</button>
+        <h1 className="text-2xl font-extrabold text-[#1C2B25] tracking-tight">{uiText("Pengaturan")}</h1>
+        <p className="text-sm text-[#56655D]">{uiText("Sesuaikan bahasa, tema latar pastel, lokasi jadwal sholat, tampilan huruf Arab, dan penyimpanan data.")}</p>
       </div>
 
       {/* Language & Prayer Method */}
       <section className="rounded-2xl bg-[#FCF9F2] border border-[#E6DEC8] p-5 space-y-4">
         <div className="flex items-center gap-2">
           <Globe className="w-4 h-4 text-[#1B5E4B]" />
-          <h2 className="text-sm font-extrabold text-[#1C2B25]">Bahasa &amp; Jadwal Sholat</h2>
+          <h2 className="text-sm font-extrabold text-[#1C2B25]">{uiText("Bahasa & Jadwal Sholat")}</h2>
         </div>
 
         <div className="space-y-2">
-          <div className="text-xs font-semibold text-[#56655D]">Bahasa Antarmuka</div>
+          <div className="text-xs font-semibold text-[#56655D]">{uiText("Bahasa Antarmuka")}</div>
+          <p className="text-[11px] text-[#56655D]">{uiText("Bahasa menu dan tombol. Terjemahan Al-Qur’an dan materi tetap dalam bahasa aslinya.")}</p>
           <div className="grid grid-cols-2 gap-2.5">
             {[
-              { id: 'id' as const, label: 'Indonesia', sub: 'Otomatis Kemenag RI' },
-              { id: 'ms' as const, label: 'Melayu', sub: 'Otomatis JAKIM Malaysia' },
+              { id: 'id' as const, label: 'Indonesia', sub: 'Bahasa Indonesia' },
+              { id: 'ms' as const, label: 'Melayu', sub: 'Bahasa Melayu' },
             ].map((lang) => {
               const active = settings.language === lang.id;
               return (
@@ -92,13 +92,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   key={lang.id}
                   type="button"
                   onClick={() => handleLanguageChange(lang.id)}
+                  aria-pressed={active}
                   className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
                     active
                       ? 'bg-[#1B5E4B] border-[#1B5E4B] text-white shadow-xs'
                       : 'bg-white border-[#E6DEC8] text-[#1C2B25] hover:border-[#1B5E4B]/50'
                   }`}
                 >
-                  <div className="text-sm font-extrabold">{lang.label}</div>
+                  <div className="text-sm font-extrabold">{uiText(lang.label)}</div>
                   <div className={`text-[11px] mt-0.5 ${active ? 'text-[#FDE68A]' : 'text-[#56655D]'}`}>
                     {lang.sub}
                   </div>
@@ -110,34 +111,34 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#E6DEC8]">
           <div>
-            <label className="block text-xs font-semibold text-[#56655D] mb-1">Kota</label>
+            <label className="block text-xs font-semibold text-[#56655D] mb-1">{uiText("Kota")}</label>
             <select
               value={settings.locationMode === 'auto' ? 'auto' : settings.cityId}
               onChange={(e) => e.target.value === 'auto' ? void onRequestGps() : onSelectCity(e.target.value)}
               className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#E6DEC8] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#1B5E4B]"
             >
-              <option value="auto">Lokasi otomatis (GPS)</option>
+              <option value="auto">{uiText("Lokasi otomatis (GPS)")}</option>
               {CITIES.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name} ({c.country})
                 </option>
               ))}
             </select>
-            <button type="button" className="mt-2 text-xs font-bold text-[#1B5E4B] underline" disabled={detectingGps} onClick={() => void onRequestGps()}>{detectingGps ? 'Mendeteksi lokasi…' : 'Gunakan lokasi perangkat'}</button>
-            <p className="text-xs text-[#56655D] mt-1">{activeCity.id === 'unconfirmed' ? 'Lokasi belum dipilih' : activeCity.name + ' · ' + activeCity.country}</p>
-            {gpsStatus && <p role="status" className="text-xs text-[#8A4720] mt-1">{gpsStatus}</p>}
+            <button type="button" className="mt-2 text-xs font-bold text-[#1B5E4B] underline" disabled={detectingGps} onClick={() => void onRequestGps()}>{uiText(detectingGps ? 'Mendeteksi lokasi…' : 'Gunakan lokasi perangkat')}</button>
+            <p className="text-xs text-[#56655D] mt-1">{activeCity.id === 'unconfirmed' ? uiText('Lokasi belum dipilih') : activeCity.name + ' · ' + activeCity.country + (activeCity.accuracy !== undefined ? ` · ±${activeCity.accuracy} m` : '')}</p>
+            {gpsStatus && <p role="status" className="text-xs text-[#8A4720] mt-1">{uiText(gpsStatus)}</p>}
           </div>
           <div>
-            <label className="block text-xs font-semibold text-[#56655D] mb-1">Metode Perhitungan</label>
+            <label className="block text-xs font-semibold text-[#56655D] mb-1">{uiText("Metode Perhitungan")}</label>
             <select
               value={settings.methodAuto === false ? activeMethod : "auto"}
               onChange={(e) => onUpdateSettings(e.target.value === "auto" ? { methodAuto: true } : { method: e.target.value as PrayerMethod, methodAuto: false })}
               className="w-full px-3 py-2.5 rounded-xl bg-white border border-[#E6DEC8] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#1B5E4B]"
             >
-              <option value="auto">Otomatis sesuai lokasi ({PRAYER_METHODS.find(pm => pm.id === activeMethod)?.shortLabel})</option>
+              <option value="auto">{uiText("Otomatis sesuai lokasi (")}{PRAYER_METHODS.find(pm => pm.id === activeMethod)?.shortLabel})</option>
               {PRAYER_METHODS.map((pm) => (
                 <option key={pm.id} value={pm.id}>
-                  {pm.label}
+                  {uiText(pm.label)}
                 </option>
               ))}
             </select>
@@ -177,7 +178,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     </span>
                   )}
                 </div>
-                <div className="text-xs font-extrabold text-[#1C2B25]">{theme.label}</div>
+                <div className="text-xs font-extrabold text-[#1C2B25]">{uiText(theme.label)}</div>
               </button>
             );
           })}
@@ -186,11 +187,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
       {/* Display & Feedback */}
       <section className="rounded-2xl bg-[#FCF9F2] border border-[#E6DEC8] p-5 space-y-4">
-        <h2 className="text-sm font-extrabold text-[#1C2B25]">Tampilan &amp; Pengalaman Belajar</h2>
+        <h2 className="text-sm font-extrabold text-[#1C2B25]">{uiText("Tampilan & Pengalaman Belajar")}</h2>
 
         <div className="flex items-center justify-between gap-3">
           <div>
-            <div className="text-sm font-semibold text-[#1C2B25]">Ukuran Huruf Arab</div>
+            <div className="text-sm font-semibold text-[#1C2B25]">{uiText("Ukuran Huruf Arab")}</div>
             <div className="text-xs text-[#56655D]">Berlaku pada mushaf Al-Qur&apos;an.</div>
           </div>
           <div className="inline-flex p-1 rounded-xl bg-[#EFE9DA]">
@@ -211,8 +212,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
         <label className="flex items-center justify-between gap-3 pt-3 border-t border-[#E6DEC8] cursor-pointer">
           <div>
-            <div className="text-sm font-semibold text-[#1C2B25]">Efek Suara Perayaan</div>
-            <div className="text-xs text-[#56655D]">Nada ringan saat menyelesaikan latihan &amp; kuis.</div>
+            <div className="text-sm font-semibold text-[#1C2B25]">{uiText("Efek Suara Perayaan")}</div>
+            <div className="text-xs text-[#56655D]">{uiText("Nada ringan saat menyelesaikan latihan & kuis.")}</div>
           </div>
           <input
             type="checkbox"
@@ -225,7 +226,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <label className="flex items-center justify-between gap-3 pt-3 border-t border-[#E6DEC8] cursor-pointer">
           <div>
             <div className="text-sm font-semibold text-[#1C2B25]">Animasi Konfeti</div>
-            <div className="text-xs text-[#56655D]">Tampilkan animasi saat latihan selesai.</div>
+            <div className="text-xs text-[#56655D]">{uiText("Tampilkan animasi saat latihan selesai.")}</div>
           </div>
           <input
             type="checkbox"
@@ -241,40 +242,33 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <div className="flex items-start gap-3">
           <Cloud className="w-5 h-5 text-[#1B5E4B] shrink-0 mt-0.5" />
           <div className="space-y-1 flex-1">
-            <h2 className="text-sm font-extrabold text-[#1C2B25]">Profil &amp; Penyimpanan Data</h2>
-            <p className="text-xs text-[#56655D] leading-relaxed">
-              Riwayat belajar, penanda bacaan, dzikir, dan qadha tersimpan di perangkat ini.
-            </p>
+            <h2 className="text-sm font-extrabold text-[#1C2B25]">{uiText("Profil & Penyimpanan Data")}</h2>
+            <p className="text-xs text-[#56655D] leading-relaxed">{uiText("Riwayat belajar, penanda bacaan, dzikir, dan qadha tersimpan di perangkat ini.")}</p>
           </div>
         </div>
         <button
           type="button"
           onClick={onOpenLogin}
           className="px-4 py-2 rounded-xl bg-[#1B5E4B] hover:bg-[#154A3B] text-white text-xs font-bold cursor-pointer"
-        >
-          Kelola Profil
-        </button>
+        >{uiText("Kelola Profil")}</button>
       </section>
 
       {/* Reset Progress */}
       <section className="rounded-2xl bg-rose-50/70 border border-rose-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-sm font-extrabold text-rose-800">Hapus riwayat belajar</h2>
-          <p className="text-xs text-rose-700/85">Menghapus poin, penanda bacaan, riwayat dzikir, dan jadwal qadha di perangkat ini.</p>
+          <h2 className="text-sm font-extrabold text-rose-800">{uiText("Hapus riwayat belajar")}</h2>
+          <p className="text-xs text-rose-700/85">{uiText("Menghapus poin, penanda bacaan, riwayat dzikir, dan jadwal qadha di perangkat ini.")}</p>
         </div>
         <button
           type="button"
           onClick={() => setConfirmReset(true)}
           className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shrink-0 cursor-pointer"
         >
-          <Trash2 className="w-3.5 h-3.5" /> Hapus
-        </button>
+          <Trash2 className="w-3.5 h-3.5" />{uiText(" Hapus")}</button>
       </section>
 
-      <ModalBase open={confirmReset} onClose={() => setConfirmReset(false)} title="Hapus riwayat belajar?" maxWidth="max-w-sm">
-        <p className="text-sm text-[#43524B] leading-relaxed mb-5">
-          Poin, penanda bacaan, riwayat dzikir, dan jadwal qadha akan dihapus dari perangkat ini. Tindakan ini tidak dapat dibatalkan.
-        </p>
+      <ModalBase open={confirmReset} onClose={() => setConfirmReset(false)} title={uiText("Hapus riwayat belajar?")} maxWidth="max-w-sm">
+        <p className="text-sm text-[#43524B] leading-relaxed mb-5">{uiText("Poin, penanda bacaan, riwayat dzikir, dan jadwal qadha akan dihapus dari perangkat ini. Tindakan ini tidak dapat dibatalkan.")}</p>
         <div className="flex gap-2.5">
           <button
             type="button"
@@ -290,9 +284,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               setConfirmReset(false);
             }}
             className="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold cursor-pointer"
-          >
-            Ya, hapus
-          </button>
+          >{uiText("Ya, hapus")}</button>
         </div>
       </ModalBase>
     </div>
@@ -303,6 +295,7 @@ export const SupportView: React.FC<{ onToast: (msg: string) => void; onBack: () 
   onToast,
   onBack,
 }) => {
+  const uiText = useUiText();
   const [showTranslation, setShowTranslation] = useState(false);
   const alFatihah = OFFLINE_QURAN_SURAHS[1];
 
@@ -342,8 +335,7 @@ export const SupportView: React.FC<{ onToast: (msg: string) => void; onBack: () 
           onClick={onBack}
           className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1B5E4B] hover:underline mb-2 min-h-8 cursor-pointer"
         >
-          <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" /> Kembali ke Beranda
-        </button>
+          <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />{uiText(" Kembali ke Beranda")}</button>
         <div className="flex items-center gap-3">
           <CustomModuleIcon iconKey="support" alt="" className="w-10 h-10 rounded-xl shrink-0" />
           <h1 className="text-xl sm:text-2xl font-extrabold text-[#1C2B25] tracking-tight">Dukung Kami</h1>
@@ -363,9 +355,7 @@ export const SupportView: React.FC<{ onToast: (msg: string) => void; onBack: () 
             <span className="block mt-1 text-[clamp(1.05rem,3.8vw,1.4rem)] font-normal text-[#F4DFA6]">bin Udin Sinambela</span>
           </h2>
           <div className="mx-auto mt-5 mb-4 w-12 border-t border-[#E8CE8B]/65" aria-hidden="true" />
-          <p className="text-sm leading-relaxed text-[#F7F3E8] max-w-lg mx-auto">
-            Lentera Ibrahim dibangun dengan ikhlas dan dapat digunakan gratis, tanpa imbalan materi.
-          </p>
+          <p className="text-sm leading-relaxed text-[#F7F3E8] max-w-lg mx-auto">{uiText("Lentera Ibrahim dibangun dengan ikhlas dan dapat digunakan gratis, tanpa imbalan materi.")}</p>
           <p className="mt-3 text-sm leading-relaxed font-medium text-[#F4DFA6] max-w-lg mx-auto">
             Jika aplikasi ini bermanfaat, mohon bacakan Surah Al-Fatihah dan doakan beliau sebagai bentuk terima kasih.
           </p>
@@ -388,7 +378,7 @@ export const SupportView: React.FC<{ onToast: (msg: string) => void; onBack: () 
             onClick={() => setShowTranslation(value => !value)}
             className={`min-h-10 rounded-xl border px-3 py-2 text-xs font-bold cursor-pointer transition-colors shrink-0 ${showTranslation ? 'bg-[#E3EFEA] border-[#A9CABE] text-[#1B5E4B]' : 'bg-[#F4EFE6] border-[#E6DEC8] text-[#56655D] hover:bg-[#E3EFEA]'}`}
           >
-            {showTranslation ? 'Sembunyikan arti' : 'Lihat terjemahan'}
+            {uiText(showTranslation ? 'Sembunyikan arti' : 'Lihat terjemahan')}
           </button>
         </div>
 
@@ -430,14 +420,12 @@ export const SupportView: React.FC<{ onToast: (msg: string) => void; onBack: () 
       </section>
 
       <div className="rounded-2xl border border-[#E6DEC8] bg-[#FCF9F2] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3">
-        <p className="text-xs text-[#56655D] leading-relaxed flex-1">Jika berkenan, bagikan Lentera Ibrahim agar semakin banyak orang memperoleh manfaat.</p>
+        <p className="text-xs text-[#56655D] leading-relaxed flex-1">{uiText("Jika berkenan, bagikan Lentera Ibrahim agar semakin banyak orang memperoleh manfaat.")}</p>
         <div className="grid grid-cols-2 sm:flex gap-2">
           <button type="button" onClick={handleShare} className="inline-flex items-center justify-center gap-1.5 min-h-10 px-3 py-2 rounded-xl bg-[#1B5E4B] hover:bg-[#154A3B] text-white text-xs font-bold cursor-pointer">
-            <Share2 className="w-4 h-4 shrink-0" aria-hidden="true" /> Bagikan
-          </button>
+            <Share2 className="w-4 h-4 shrink-0" aria-hidden="true" />{uiText(" Bagikan")}</button>
           <button type="button" onClick={handleCopy} className="inline-flex items-center justify-center gap-1.5 min-h-10 px-3 py-2 rounded-xl bg-[#EFE9DA] hover:bg-[#E6DEC8] text-[#1C2B25] text-xs font-bold cursor-pointer">
-            <Copy className="w-4 h-4 shrink-0" aria-hidden="true" /> Salin tautan
-          </button>
+            <Copy className="w-4 h-4 shrink-0" aria-hidden="true" />{uiText(" Salin tautan")}</button>
         </div>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { useUiText, useUiLanguage } from '../services/UiLanguageContext';
 import React, { useEffect, useState } from 'react';
 import {
   Calendar,
@@ -107,6 +108,8 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
   onOpenLogin,
   onOpenProfile,
 }) => {
+  const uiText = useUiText();
+  const uiLanguage = useUiLanguage();
   const [now, setNow] = useState(() => new Date());
   const [showMethodModal, setShowMethodModal] = useState(false);
   const [showLocationModal, setShowLocationModal] = useState(false);
@@ -123,7 +126,7 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
   const greeting = getGreeting(clock.hour);
   const hh = String(clock.hour).padStart(2, '0');
   const mm = String(clock.minute).padStart(2, '0');
-  const gregorianDate = now.toLocaleDateString('id-ID', {
+  const gregorianDate = now.toLocaleDateString(uiLanguage === 'ms' ? 'ms-MY' : 'id-ID', {
     timeZone: city.timezone,
     weekday: 'long',
     day: 'numeric',
@@ -141,7 +144,7 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
       >
         <span className="inline-flex items-center gap-1.5 min-w-0 truncate">
           <Calendar className="w-3 h-3 text-[#FCD34D] shrink-0" />
-          <span className="truncate">Kalender Hijriyah</span>
+          <span className="truncate">{uiText("Kalender Hijriyah")}</span>
         </span>
         <ChevronDown className="w-3 h-3 text-white/60 shrink-0" />
       </button>
@@ -153,7 +156,7 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
       >
         <span className="inline-flex items-center gap-1.5 min-w-0 truncate">
           <SlidersHorizontal className="w-3 h-3 text-[#FCD34D] shrink-0" />
-          <span className="truncate">{city.id === "unconfirmed" ? "Metode otomatis" : methodMeta.label}</span>
+          <span className="truncate">{uiText(city.id === "unconfirmed" ? "Metode otomatis" : methodMeta.label)}</span>
         </span>
         <ChevronDown className="w-3 h-3 text-white/60 shrink-0" />
       </button>
@@ -162,11 +165,12 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
         <button
           type="button"
           onClick={() => setShowLocationModal(true)}
+          title={city.name}
           className="prayer-selector flex-1 min-w-0 h-9 lg:h-7 px-2.5 rounded-lg bg-black/15 hover:bg-black/22 border border-white/12 flex items-center justify-between gap-1.5 text-[11px] font-medium text-white transition-colors cursor-pointer"
         >
           <span className="inline-flex items-center gap-1.5 min-w-0 truncate">
             <MapPin className="w-3 h-3 text-[#FCD34D] shrink-0" />
-            <span className="truncate">{detectingGps ? "Mencari lokasi…" : city.name}</span>
+            <span className="truncate">{detectingGps ? uiText("Mencari lokasi…") : city.id === "unconfirmed" || city.name === "Lokasi GPS" ? uiText(city.name) : city.name}</span>
           </span>
           <ChevronDown className="w-3 h-3 text-white/60 shrink-0" />
         </button>
@@ -176,8 +180,8 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
             type="button"
             onClick={() => void onRequestGps()}
             disabled={detectingGps}
-            title="Gunakan lokasi saat ini"
-            aria-label="Gunakan lokasi saat ini"
+            title={uiText("Gunakan lokasi saat ini")}
+            aria-label={uiText("Gunakan lokasi saat ini")}
             className="hidden lg:flex shrink-0 h-9 w-9 lg:h-7 lg:w-7 rounded-lg bg-black/15 hover:bg-black/25 border border-white/12 text-[#FCD34D] items-center justify-center transition-colors cursor-pointer disabled:opacity-60"
           >
             <LocateFixed className={`w-3 h-3 ${detectingGps ? 'animate-pulse' : ''}`} />
@@ -191,14 +195,14 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
     <div className="flex items-center gap-2 min-w-0">
       <button
         type="button"
-        onClick={compact && isGuest ? onOpenLogin : onOpenProfile}
+        onClick={onOpenProfile}
         className="inline-flex items-center gap-2 px-2 py-1 pr-3 rounded-full bg-black/18 hover:bg-black/26 border border-white/12 text-xs font-bold text-white transition-colors cursor-pointer min-w-0 max-w-full"
       >
         <span className="w-6 h-6 rounded-full bg-gradient-to-br from-[#FCD34D] to-[#CA8A04] text-[#1C2B25] text-[11px] font-extrabold flex items-center justify-center shrink-0">
           {user.name.slice(0, 1).toUpperCase()}
         </span>
         <span className="truncate">
-          {greeting}, {user.name}
+          {uiText(greeting)}, {user.name}
         </span>
         <ChevronRight className="w-3.5 h-3.5 text-white/70 shrink-0" />
       </button>
@@ -206,11 +210,11 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
       {isGuest && !compact && (
         <button
           type="button"
-          onClick={onOpenLogin}
+          onClick={onOpenProfile}
           className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EAB308] hover:bg-[#FACC15] text-[#1C2B25] text-[11px] font-extrabold transition-colors cursor-pointer shrink-0"
         >
           <User className="w-3 h-3" />
-          Profil
+          {uiText("Tentang aplikasi")}
         </button>
       )}
     </div>
@@ -218,7 +222,7 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
 
   return (
     <section
-      aria-label="Jadwal sholat hari ini"
+      aria-label={uiText("Jadwal sholat hari ini")}
       className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#1F6352] via-[#246E5B] to-[#1F6352] text-white shadow-[0_6px_20px_rgba(27,94,75,0.16)]"
     >
       {/* Subtle geometric Islamic star linework (opacity-10) on left & right */}
@@ -269,8 +273,8 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
             {hh}:{mm}
           </div>
           <div className="text-[11px] font-semibold leading-snug">
-            <span className="text-white/95">{nextPrayer.label}</span>{' '}
-            <span className="text-[#FCD34D] font-bold">{nextPrayer.relativeText}</span>
+            <span className="text-white/95">{uiText(nextPrayer.label)}</span>{' '}
+            <span className="text-[#FCD34D] font-bold">{uiText(nextPrayer.relativeText)}</span>
           </div>
         </div>
 
@@ -293,7 +297,7 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
                     isNext ? 'text-[#FCD34D]' : 'text-white/85'
                   }`}
                 >
-                  {item.label}
+                  {uiText(item.label)}
                 </span>
                 <Icon
                   className={`w-3.5 h-3.5 ${isNext ? 'text-[#FCD34D]' : 'text-white/65'}`}
@@ -327,8 +331,8 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
               {hh}:{mm}
             </div>
             <div className="text-[11px] font-semibold leading-snug">
-              <span className="text-white/95">{nextPrayer.label}</span>{' '}
-              <span className="text-[#FCD34D] font-bold">{nextPrayer.relativeText}</span>
+              <span className="text-white/95">{uiText(nextPrayer.label)}</span>{' '}
+              <span className="text-[#FCD34D] font-bold">{uiText(nextPrayer.relativeText)}</span>
             </div>
           </div>
 
@@ -354,7 +358,7 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
                     isNext ? 'text-[#FCD34D]' : 'text-white/80'
                   }`}
                 >
-                  {item.label}
+                  {uiText(item.label)}
                 </span>
                 <Icon
                   className={`w-3.5 h-3.5 ${isNext ? 'text-[#FCD34D]' : 'text-white/65'}`}
@@ -374,7 +378,7 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
 
       {gpsStatus && (
         <div className="relative z-10 border-t border-white/15 px-3.5 py-2 text-[11px] text-white/90" role="status">
-          {gpsStatus} <button type="button" onClick={() => setShowLocationModal(true)} className="font-bold underline text-[#FCD34D]">Pengaturan lokasi</button>
+          {uiText(gpsStatus)} <button type="button" onClick={() => setShowLocationModal(true)} className="font-bold underline text-[#FCD34D]">{uiText("Pengaturan lokasi")}</button>
         </div>
       )}
       {prayerData.isFallback && !loading && city.id !== 'unconfirmed' && (
@@ -384,7 +388,7 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
         >
           <span className="inline-flex items-center gap-1.5">
             <AlertTriangle className="w-3.5 h-3.5 text-[#FCD34D] shrink-0" />
-            <span>Jadwal belum tersedia. Coba muat ulang atau periksa jadwal masjid setempat.</span>
+            <span>{uiText("Jadwal belum tersedia. Coba muat ulang atau periksa jadwal masjid setempat.")}</span>
           </span>
           {onRetryPrayer && (
             <button
@@ -392,9 +396,7 @@ export const PrayerBanner: React.FC<PrayerBannerProps> = ({
               onClick={onRetryPrayer}
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FCD34D] hover:bg-[#FDE68A] text-[#1C2B25] text-[11px] font-extrabold transition-colors cursor-pointer shrink-0"
             >
-              <RefreshCw className="w-3 h-3" />
-              Coba lagi
-            </button>
+              <RefreshCw className="w-3 h-3" />{uiText("Coba lagi")}</button>
           )}
         </div>
       )}

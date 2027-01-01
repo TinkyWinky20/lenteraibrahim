@@ -1,3 +1,4 @@
+import { useUiText } from '../../services/UiLanguageContext';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
@@ -29,6 +30,7 @@ const READ_STORAGE_KEY = 'lentera_kisah_sahabat_read_v1';
 const CATEGORY_MAP = new Map(SAHABAT_CATEGORY_META.map((c) => [c.id, c]));
 
 export const KisahSahabatView: React.FC<KisahSahabatViewProps> = ({ onToast, onBack }) => {
+  const uiText = useUiText();
   const [readIds, setReadIds] = useState<number[]>(() => {
     try {
       const raw = localStorage.getItem(READ_STORAGE_KEY);
@@ -232,8 +234,7 @@ export const KisahSahabatView: React.FC<KisahSahabatViewProps> = ({ onToast, onB
             onClick={closeBook}
             className="btn-3d-cream px-3.5 py-2 text-xs inline-flex items-center gap-1.5 cursor-pointer"
           >
-            <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Daftar Sahabat
-          </button>
+            <ArrowLeft className="w-3.5 h-3.5" />{uiText(" Kembali ke Daftar Sahabat")}</button>
 
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -332,9 +333,7 @@ export const KisahSahabatView: React.FC<KisahSahabatViewProps> = ({ onToast, onB
                 {/* Hadits / Riwayat Terkait */}
                 <div className="rounded-xl bg-[#FCF9F2] border border-[#DFD5C0] p-4 space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[11px] font-extrabold text-[#1F6352]">
-                      Hadits / Riwayat Terkait:
-                    </span>
+                    <span className="text-[11px] font-extrabold text-[#1F6352]">{uiText("Hadits / Riwayat Terkait:")}</span>
                     <div className="flex items-center gap-1.5">
                       <button
                         type="button"
@@ -349,14 +348,13 @@ export const KisahSahabatView: React.FC<KisahSahabatViewProps> = ({ onToast, onB
                           </>
                         ) : (
                           <>
-                            <Volume2 className="w-3 h-3" /> Dengarkan
-                          </>
+                            <Volume2 className="w-3 h-3" />{uiText(" Dengarkan")}</>
                         )}
                       </button>
                       <button
                         type="button"
                         onClick={() => handleCopyHadits(activeSahabat)}
-                        aria-label="Salin hadits"
+                        aria-label={uiText("Salin hadits")}
                         className="btn-3d-cream px-2 py-1 text-[10.5px] inline-flex items-center gap-1 cursor-pointer"
                       >
                         {copiedHadits ? (
@@ -405,9 +403,7 @@ export const KisahSahabatView: React.FC<KisahSahabatViewProps> = ({ onToast, onB
                 {/* Kotak Pelajaran & Keteladanan di Halaman Terakhir */}
                 {isLastPage && (
                   <div className="bg-[#E6F2EC] border border-[#1F6352]/20 rounded-xl p-4 space-y-2 mt-4">
-                    <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#1F6352]">
-                      Pelajaran &amp; Keteladanan:
-                    </h3>
+                    <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#1F6352]">{uiText("Pelajaran & Keteladanan:")}</h3>
                     <ul className="space-y-1.5 text-xs sm:text-sm text-[#1C2B25] leading-relaxed list-disc pl-4">
                       {activeSahabat.hikmah.map((h, i) => (
                         <li key={i}>{h}</li>
@@ -434,8 +430,7 @@ export const KisahSahabatView: React.FC<KisahSahabatViewProps> = ({ onToast, onB
               onClick={() => goPage(Math.max(0, safePage - 1))}
               className="btn-3d-cream px-3.5 py-2 text-xs inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
             >
-              <ChevronLeft className="w-4 h-4" /> Halaman Sebelumnya
-            </button>
+              <ChevronLeft className="w-4 h-4" />{uiText(" Halaman Sebelumnya")}</button>
 
             <div className="flex flex-col items-center gap-1">
               <div className="flex items-center gap-1.5">
@@ -463,8 +458,7 @@ export const KisahSahabatView: React.FC<KisahSahabatViewProps> = ({ onToast, onB
                 type="button"
                 onClick={() => goPage(Math.min(totalPages - 1, safePage + 1))}
                 className="btn-3d-green px-3.5 py-2 text-xs inline-flex items-center gap-1 cursor-pointer"
-              >
-                Halaman Berikutnya <ChevronRight className="w-4 h-4" />
+              >{uiText("Halaman Berikutnya ")}<ChevronRight className="w-4 h-4" />
               </button>
             ) : (
               <button
@@ -473,9 +467,9 @@ export const KisahSahabatView: React.FC<KisahSahabatViewProps> = ({ onToast, onB
                 className="btn-3d-green px-3.5 py-2 text-xs inline-flex items-center gap-1 cursor-pointer"
               >
                 <Check className="w-3.5 h-3.5" />
-                {nextSahabat
+                {uiText(nextSahabat
                   ? 'Selesai & Lanjut Sahabat Berikutnya'
-                  : 'Selesai & Kembali ke Daftar'}
+                  : 'Selesai & Kembali ke Daftar')}
                 <ChevronRight className="w-4 h-4" />
               </button>
             )}
@@ -493,8 +487,7 @@ export const KisahSahabatView: React.FC<KisahSahabatViewProps> = ({ onToast, onB
         onClick={onBack}
         className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#1F6352] hover:underline cursor-pointer"
       >
-        <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Beranda
-      </button>
+        <ArrowLeft className="w-3.5 h-3.5" />{uiText(" Kembali ke Beranda")}</button>
 
       {/* Banner Hijau Zamrud */}
       <section className="bg-gradient-to-r from-[#1F6352] to-[#267561] text-white rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-md">
@@ -520,7 +513,7 @@ export const KisahSahabatView: React.FC<KisahSahabatViewProps> = ({ onToast, onB
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Cari nama sahabat, gelar, kabilah, atau kisah (misal: Abu Bakar, Khadijah, Khalid)..."
+            placeholder={uiText("Cari nama sahabat, gelar, kabilah, atau kisah (misal: Abu Bakar, Khadijah, Khalid)...")}
             className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#FCF9F2] border-2 border-[#E2D8C3] text-sm text-[#1C2B25] placeholder:text-[#8A948E] focus:outline-none focus:border-[#1F6352]"
           />
         </div>
@@ -546,7 +539,7 @@ export const KisahSahabatView: React.FC<KisahSahabatViewProps> = ({ onToast, onB
                   isActive ? 'btn-3d-gold' : 'btn-3d-cream'
                 }`}
               >
-                {cat.label}
+                {uiText(cat.label)}
               </button>
             );
           })}
@@ -555,8 +548,7 @@ export const KisahSahabatView: React.FC<KisahSahabatViewProps> = ({ onToast, onB
 
       {/* Grid Hardcover 4 Kolom Desktop */}
       {filteredList.length === 0 ? (
-        <div className="rounded-2xl bg-[#FCF9F2] border border-dashed border-[#D6CCB3] p-10 text-center text-sm text-[#56655D]">
-          Tidak ditemukan biografi sahabat dengan kata kunci &ldquo;{searchQuery}&rdquo;.
+        <div className="rounded-2xl bg-[#FCF9F2] border border-dashed border-[#D6CCB3] p-10 text-center text-sm text-[#56655D]">{uiText("Tidak ditemukan biografi sahabat dengan kata kunci “")}{searchQuery}&rdquo;.
         </div>
       ) : (
         <div className="story-book-grid companion-book-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

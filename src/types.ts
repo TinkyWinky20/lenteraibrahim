@@ -14,6 +14,7 @@ export type PageId =
   | 'kisah-nabi'
   | 'kisah-sahabat'
   | 'support'
+  | 'progres'
   | 'profil'
   | 'pengaturan';
 
@@ -39,6 +40,10 @@ export interface CityInfo {
   lat: number;
   lng: number;
   timezone: string;
+  /** Only present for a measured position, not a selected city centre. */
+  accuracy?: number;
+  measuredAt?: number;
+  addressResolved?: boolean;
 }
 
 export interface PrayerTimesData {

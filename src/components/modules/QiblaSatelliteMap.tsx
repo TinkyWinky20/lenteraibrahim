@@ -1,3 +1,4 @@
+import { useUiText } from '../../services/UiLanguageContext';
 import React, { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -10,6 +11,7 @@ interface QiblaSatelliteMapProps {
   label: string;
   qiblaBearing: number;
   distanceKm: number;
+  accuracy: number | null;
 }
 
 export const QiblaSatelliteMap: React.FC<QiblaSatelliteMapProps> = ({
@@ -18,12 +20,15 @@ export const QiblaSatelliteMap: React.FC<QiblaSatelliteMapProps> = ({
   label,
   qiblaBearing,
   distanceKm,
+  accuracy,
 }) => {
+  const uiText = useUiText();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const tileLayerRef = useRef<L.TileLayer | null>(null);
   const lineGlowRef = useRef<L.Polyline | null>(null);
   const lineCoreRef = useRef<L.Polyline | null>(null);
+  const accuracyCircleRef = useRef<L.Circle | null>(null);
   const userMarkerRef = useRef<L.Marker | null>(null);
 
   const [mapStyle, setMapStyle] = useState<'satellite' | 'street'>('satellite');
@@ -68,9 +73,7 @@ export const QiblaSatelliteMap: React.FC<QiblaSatelliteMapProps> = ({
       iconAnchor: [10, 10],
     });
     const userMarker = L.marker([lat, lng], { icon: userIcon }).addTo(map);
-    userMarker.bindPopup(
-      `<strong>${label}</strong><br/>Kiblat: ${qiblaBearing.toFixed(1)}° · ${distanceKm.toLocaleString('id-ID')} km`
-    );
+    const initialPopup = document.createElement("div"); initialPopup.textContent = label; userMarker.bindPopup(initialPopup);
     userMarkerRef.current = userMarker;
 
     // Dual-layer glowing red-gold Great-Circle line
@@ -95,6 +98,7 @@ export const QiblaSatelliteMap: React.FC<QiblaSatelliteMapProps> = ({
     return () => {
       map.remove();
       mapRef.current = null;
+      accuracyCircleRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -122,13 +126,18 @@ export const QiblaSatelliteMap: React.FC<QiblaSatelliteMapProps> = ({
     const points = generateGeodesicPoints(lat, lng, KAABA_LAT, KAABA_LNG, 80);
     lineGlowRef.current?.setLatLngs(points);
     lineCoreRef.current?.setLatLngs(points);
-    userMarkerRef.current
-      ?.setLatLng([lat, lng])
-      .bindPopup(
-        `<strong>${label}</strong><br/>Kiblat: ${qiblaBearing.toFixed(1)}° · ${distanceKm.toLocaleString('id-ID')} km`
-      );
+    const popup = document.createElement('div');
+    const strong = document.createElement('strong'); strong.textContent = label;
+    popup.append(strong, document.createElement('br'), document.createTextNode(`Kiblat: ${qiblaBearing.toFixed(1)}° · ${distanceKm.toLocaleString('id-ID')} km`));
+    userMarkerRef.current?.setLatLng([lat, lng]).bindPopup(popup);
+    if (accuracy !== null) {
+      if (!accuracyCircleRef.current) accuracyCircleRef.current = L.circle([lat, lng], { radius: accuracy, color: '#10B981', weight: 1, fillOpacity: .12 }).addTo(map);
+      accuracyCircleRef.current.setLatLng([lat, lng]).setRadius(accuracy);
+    } else if (accuracyCircleRef.current) {
+      accuracyCircleRef.current.remove(); accuracyCircleRef.current = null;
+    }
     map.setView([lat, lng], 17, { animate: true });
-  }, [lat, lng, label, qiblaBearing, distanceKm]);
+  }, [lat, lng, label, qiblaBearing, distanceKm, accuracy]);
 
   const handleZoomToUser = () => {
     mapRef.current?.setView([lat, lng], 18, { animate: true });
@@ -154,8 +163,7 @@ export const QiblaSatelliteMap: React.FC<QiblaSatelliteMapProps> = ({
             onClick={handleZoomToUser}
             className="btn-3d-green px-3 py-1.5 text-xs inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
           >
-            <Crosshair className="w-3.5 h-3.5" /> Zoom Lokasi Saya
-          </button>
+            <Crosshair className="w-3.5 h-3.5" />{uiText(" Zoom Lokasi Saya")}</button>
           <button
             type="button"
             onClick={handleFitFullLine}
@@ -182,8 +190,7 @@ export const QiblaSatelliteMap: React.FC<QiblaSatelliteMapProps> = ({
               mapStyle === 'street' ? 'bg-[#1F6352] text-white' : 'text-[#56655D]'
             }`}
           >
-            <MapIcon className="w-3 h-3" /> Peta Jalan
-          </button>
+            <MapIcon className="w-3 h-3" />{uiText(" Peta Jalan")}</button>
         </div>
       </div>
 

@@ -1,3 +1,4 @@
+import { useUiText } from '../services/UiLanguageContext';
 import React, { useState } from 'react';
 import { ArrowLeft, Award, Layers, Sparkles, Lock, CheckCircle2 } from 'lucide-react';
 import {
@@ -16,6 +17,7 @@ interface ProfileViewProps {
 }
 
 export const ProfileView: React.FC<ProfileViewProps> = ({ progress, onNavigate, onBack }) => {
+  const uiText = useUiText();
   const [showLevels, setShowLevels] = useState(false);
   const [showBadges, setShowBadges] = useState(false);
 
@@ -54,10 +56,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ progress, onNavigate, 
             onClick={onBack}
             className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1B5E4B] hover:underline mb-1 cursor-pointer"
           >
-            <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Beranda
-          </button>
-          <h1 className="text-2xl font-extrabold text-[#1C2B25] tracking-tight">Profil &amp; Progres</h1>
-          <p className="text-sm text-[#56655D]">Ringkasan hafalan, aktivitas dzikir 7 hari, dan peta 37 surah Juz 30.</p>
+            <ArrowLeft className="w-3.5 h-3.5" />{uiText(" Kembali ke Beranda")}</button>
+          <h1 className="text-2xl font-extrabold text-[#1C2B25] tracking-tight">{uiText("Profil & Progres")}</h1>
+          <p className="text-sm text-[#56655D]">{uiText("Ringkasan hafalan, aktivitas dzikir 7 hari, dan peta 37 surah Juz 30.")}</p>
         </div>
 
         <div className="flex flex-wrap gap-2">
@@ -66,8 +67,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ progress, onNavigate, 
             onClick={() => setShowLevels(true)}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FEF3C7] hover:bg-[#FDE68A] border border-[#FDE047] text-[#92400E] text-xs font-bold cursor-pointer"
           >
-            <Layers className="w-4 h-4" /> Tingkatan Level
-          </button>
+            <Layers className="w-4 h-4" />{uiText(" Tingkatan Level")}</button>
           <button
             type="button"
             onClick={() => setShowBadges(true)}
@@ -88,8 +88,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ progress, onNavigate, 
             <div className="text-xs text-[#FDE68A] font-semibold">
               {progress.user.name} · {progress.user.name === 'Tamu' ? 'Tamu' : 'Profil perangkat ini'}
             </div>
-            <h2 className="text-xl sm:text-2xl font-extrabold mt-0.5">{tier.title}</h2>
-            <p className="text-xs text-white/80 mt-0.5">{tier.description}</p>
+            <h2 className="text-xl sm:text-2xl font-extrabold mt-0.5">{uiText(tier.title)}</h2>
+            <p className="text-xs text-white/80 mt-0.5">{uiText(tier.description)}</p>
           </div>
         </div>
 
@@ -115,7 +115,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ progress, onNavigate, 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         {/* Ringkasan Progres Belajar (Donut 3-cincin) */}
         <section className="lg:col-span-5 rounded-3xl bg-[#FCF9F2] border border-[#E6DEC8] p-6 flex flex-col justify-between gap-4">
-          <h3 className="text-base font-extrabold text-[#1C2B25]">Ringkasan Progres Belajar</h3>
+          <h3 className="text-base font-extrabold text-[#1C2B25]">{uiText("Ringkasan Progres Belajar")}</h3>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
             <div className="relative w-48 h-48 shrink-0">
@@ -179,14 +179,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ progress, onNavigate, 
               </div>
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-2 font-semibold text-[#1C2B25]">
-                  <span className="w-3 h-3 rounded-full bg-[#EAB308]" /> Dzikir &amp; Wirid
-                </span>
+                  <span className="w-3 h-3 rounded-full bg-[#EAB308]" />{uiText(" Dzikir & Wirid")}</span>
                 <span className="font-extrabold text-[#B45309] tabular-nums">{progress.tasbihTotal}/100</span>
               </div>
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-2 font-semibold text-[#1C2B25]">
-                  <span className="w-3 h-3 rounded-full bg-[#0D9488]" /> Kuis Terbaik
-                </span>
+                  <span className="w-3 h-3 rounded-full bg-[#0D9488]" />{uiText(" Kuis Terbaik")}</span>
                 <span className="font-extrabold text-[#0F766E] tabular-nums">{quizPct}%</span>
               </div>
             </div>
@@ -196,7 +194,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ progress, onNavigate, 
         {/* 7-Day Dzikir Bar Chart */}
         <section className="lg:col-span-7 rounded-3xl bg-[#FCF9F2] border border-[#E6DEC8] p-6 flex flex-col justify-between gap-4">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-base font-extrabold text-[#1C2B25]">Aktivitas Dzikir 7 Hari Terakhir</h3>
+            <h3 className="text-base font-extrabold text-[#1C2B25]">{uiText("Aktivitas Dzikir 7 Hari Terakhir")}</h3>
             <span className="text-xs font-bold text-[#1B5E4B] tabular-nums">
               Total: {progress.tasbihTotal} bacaan
             </span>
@@ -231,7 +229,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ progress, onNavigate, 
                   idx === progress.dzikirHistory.length - 1 ? 'text-[#1B5E4B]' : 'text-[#56655D]'
                 }`}
               >
-                {day.label}
+                {uiText(day.label)}
               </div>
             ))}
           </div>
@@ -287,7 +285,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ progress, onNavigate, 
       </section>
 
       {/* Modal Tingkatan Level Lv. 1–6 */}
-      <ModalBase open={showLevels} onClose={() => setShowLevels(false)} title="Tingkatan Level (Lv. 1–6)">
+      <ModalBase open={showLevels} onClose={() => setShowLevels(false)} title={uiText("Tingkatan Level (Lv. 1–6)")}>
         <div className="space-y-3">
           {LEVEL_TIERS.map((lvl) => {
             const current = lvl.level === tier.level;
@@ -309,15 +307,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ progress, onNavigate, 
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-extrabold text-[#1C2B25]">{lvl.title}</span>
+                    <span className="text-sm font-extrabold text-[#1C2B25]">{uiText(lvl.title)}</span>
                     {current && (
-                      <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#1B5E4B] text-white">
-                        Saat Ini
-                      </span>
+                      <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#1B5E4B] text-white">{uiText("Saat Ini")}</span>
                     )}
                     {passed && <CheckCircle2 className="w-4 h-4 text-[#1B5E4B]" />}
                   </div>
-                  <p className="text-xs text-[#56655D] mt-0.5">{lvl.description}</p>
+                  <p className="text-xs text-[#56655D] mt-0.5">{uiText(lvl.description)}</p>
                 </div>
                 <div className="text-xs font-bold text-[#56655D] tabular-nums whitespace-nowrap shrink-0">
                   {lvl.minXp}+ XP
@@ -355,8 +351,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ progress, onNavigate, 
                     {unlocked ? 'Terbuka' : badge.requirement}
                   </span>
                 </div>
-                <div className="text-sm font-extrabold text-[#1C2B25]">{badge.title}</div>
-                <p className="text-xs text-[#56655D] leading-relaxed">{badge.description}</p>
+                <div className="text-sm font-extrabold text-[#1C2B25]">{uiText(badge.title)}</div>
+                <p className="text-xs text-[#56655D] leading-relaxed">{uiText(badge.description)}</p>
               </div>
             );
           })}

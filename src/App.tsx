@@ -17,8 +17,10 @@ import {
   resetAllProgress,
   saveProgress,
 } from './services/storage';
-import { fetchPrayerTimes, getFallbackPrayerTimes, getZonedClock, getUnconfirmedCity, getDefaultMethodForCountry, requestDevicePosition, reverseGeocodeCity, distanceKm } from './services/prayerApi';
+import { fetchPrayerTimes, getFallbackPrayerTimes, getZonedClock, getUnconfirmedCity, getDefaultMethodForCountry, requestDevicePosition, reverseGeocodeCity } from './services/prayerApi';
 import { createLocalSignedInAccount } from './services/firebaseAdapter';
+import { UiLanguageContext } from './services/UiLanguageContext';
+import { translateUi } from './services/uiLanguage';
 import { usePWAInstall } from './hooks/usePWAInstall';
 import type {
   BookmarkItem,
@@ -31,6 +33,7 @@ import type {
   UserSettings,
 } from './types';
 
+const AboutView = lazy(() => import('./components/AboutView').then(m => ({default:m.AboutView})));
 const ProfileView = lazy(() =>
   import('./components/ProfileView').then((m) => ({ default: m.ProfileView }))
 );
@@ -83,6 +86,9 @@ const ModuleLoadingFallback = () => (
 
 export default function App() {
   const [progress, setProgress] = useState<UserProgress>(() => loadProgress());
+  const language = progress.settings.language === 'ms' ? 'ms' : 'id';
+  const uiText = (value: string) => translateUi(value, language);
+  useEffect(() => { document.documentElement.lang = language; }, [language]);
   const [activePage, setActivePage] = useState<PageId>('beranda');
   const [contextSurah, setContextSurah] = useState<number | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -148,16 +154,16 @@ export default function App() {
     try {
       const pos = await requestDevicePosition();
       if (token !== gpsToken.current) return false;
-      const lat = Math.round(pos.coords.latitude * 1000) / 1000;
-      const lng = Math.round(pos.coords.longitude * 1000) / 1000;
-      const old = latestSettings.current.gpsCity;
-      const detected = old && distanceKm(old.lat, old.lng, lat, lng) < 0.8 && old.name !== 'Lokasi GPS' ? old : await reverseGeocodeCity(lat, lng);
+      const { latitude: lat, longitude: lng, accuracy } = pos.coords;
+      const detected = { ...await reverseGeocodeCity(lat, lng), accuracy: Math.round(accuracy), measuredAt: pos.timestamp };
       if (token !== gpsToken.current) return false;
       setProgress(prev => {
         const methodAuto = explicit || prev.settings.methodAuto !== false || prev.settings.gpsCity?.country !== detected.country;
         return { ...prev, settings: { ...prev.settings, locationMode: 'auto', gpsCity: detected, cityId: '', methodAuto, method: methodAuto ? getDefaultMethodForCountry(detected.country) : prev.settings.method } };
       });
-      if (explicit) showToast(`Lokasi ditemukan: ${detected.name}`);
+      if (accuracy > 150) setGpsStatus(`Perkiraan lokasi ±${Math.round(accuracy)} m. Aktifkan lokasi presisi atau coba di ruang terbuka.`);
+      else if (!detected.addressResolved) setGpsStatus('Koordinat GPS tersedia, nama daerah belum ditemukan. Coba lagi saat internet tersedia.');
+      if (explicit) showToast(`${detected.name} · ±${Math.round(accuracy)} m`);
       return true;
     } catch (error) {
       if (token !== gpsToken.current) return false;
@@ -396,6 +402,7 @@ export default function App() {
   };
 
   return (
+    <UiLanguageContext.Provider value={language}>
     <div
       className="app-shell min-h-screen text-[#1C2B25] transition-colors duration-300"
       style={{ backgroundColor: activeTheme.bg }}
@@ -694,13 +701,13 @@ export default function App() {
           )}
 
           {activePage === 'kiblat' && (
-            city.id !== 'unconfirmed' ? <KiblatView city={city} onToast={showToast} onBack={() => navigate('beranda')} /> :
+            city.id !== 'unconfirmed' ? <KiblatView city={city} gpsLoading={detectingGps} gpsStatus={gpsStatus} onRequestGps={() => requestGps(true)} onToast={showToast} onBack={() => navigate('beranda')} /> :
               <section className="rounded-2xl bg-[#FCF9F2] border border-[#E6DEC8] p-5 space-y-3">
-                <h1 className="text-xl font-bold">Arah Kiblat</h1>
-                <p className="text-sm">Tentukan lokasi untuk menghitung arah kiblat yang sesuai.</p>
-                <button className="btn-3d-green px-4 py-2 rounded-xl" disabled={detectingGps} onClick={() => void requestGps(true)}>{detectingGps ? 'Mendeteksi lokasi…' : 'Gunakan lokasi saya'}</button>
-                <button className="block text-sm font-semibold text-[#1B5E4B]" onClick={() => navigate('pengaturan')}>Pilih kota</button>
-                {gpsStatus && <p role="status" className="text-sm">{gpsStatus}</p>}
+                <h1 className="text-xl font-bold">{uiText("Arah Kiblat")}</h1>
+                <p className="text-sm">{uiText("Tentukan lokasi untuk menghitung arah kiblat yang sesuai.")}</p>
+                <button className="btn-3d-green px-4 py-2 rounded-xl" disabled={detectingGps} onClick={() => void requestGps(true)}>{uiText(detectingGps ? 'Mendeteksi lokasi…' : 'Gunakan lokasi saya')}</button>
+                <button className="block text-sm font-semibold text-[#1B5E4B]" onClick={() => navigate('pengaturan')}>{uiText("Pilih kota")}</button>
+                {gpsStatus && <p role="status" className="text-sm">{uiText(gpsStatus)}</p>}
               </section>
           )}
 
@@ -768,7 +775,8 @@ export default function App() {
             <KisahSahabatView onToast={showToast} onBack={() => navigate('beranda')} />
           )}
 
-          {activePage === 'profil' && (
+          {activePage === 'profil' && <AboutView onBack={() => navigate('beranda')} onProgress={() => navigate('progres')} onAccount={() => setShowLogin(true)} />}
+          {activePage === 'progres' && (
             <ProfileView
               progress={progress}
               onNavigate={navigate}
@@ -867,9 +875,10 @@ export default function App() {
           role="status"
           className="fixed bottom-5 lg:bottom-6 left-1/2 z-50 px-4 py-2.5 rounded-full bg-[#1C2B25] text-white text-xs font-bold shadow-xl animate-toast-in whitespace-nowrap"
         >
-          {toast}
+          {uiText(toast)}
         </div>
       )}
     </div>
+    </UiLanguageContext.Provider>
   );
 }

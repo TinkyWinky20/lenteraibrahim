@@ -1,3 +1,4 @@
+import { useUiText } from '../../services/UiLanguageContext';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
@@ -114,6 +115,7 @@ export const HaditsQuizView: React.FC<HaditsQuizViewProps> = ({
   onBack,
   backLabel = 'Kembali ke Beranda',
 }) => {
+  const uiText = useUiText();
   const [mode, setMode] = useState<HaditsMode | null>(null);
   const [focusId, setFocusId] = useState<number | null>(null);
   const [seed, setSeed] = useState(0);
@@ -333,19 +335,13 @@ export const HaditsQuizView: React.FC<HaditsQuizViewProps> = ({
           {/* Left Emerald Hero */}
           <div className="lg:col-span-8 bg-gradient-to-br from-[#1F6352] to-[#267561] text-white rounded-2xl p-6 flex flex-col justify-between border-2 border-[#164A3D] border-b-4 shadow-sm">
             <div className="space-y-2">
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight text-balance">
-                Kuis &amp; Koleksi Hadits Shahih
-              </h1>
-              <p className="text-sm text-white/85 leading-relaxed max-w-2xl">
-                Pelajari 40 hadits shahih pilihan beserta teks Arab dan perawinya, lalu uji hafalanmu melalui 3 mode kuis interaktif.
-              </p>
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight text-balance">{uiText("Kuis & Koleksi Hadits Shahih")}</h1>
+              <p className="text-sm text-white/85 leading-relaxed max-w-2xl">{uiText("Pelajari 40 hadits shahih pilihan beserta teks Arab dan perawinya, lalu uji hafalanmu melalui 3 mode kuis interaktif.")}</p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2 mt-5">
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 border border-white/25 text-xs font-bold text-white backdrop-blur-xs whitespace-nowrap">
-                <BookOpen className="w-3.5 h-3.5 text-[#FDE68A]" />
-                40 Hadits Shahih Tersedia
-              </span>
+                <BookOpen className="w-3.5 h-3.5 text-[#FDE68A]" />{uiText("40 Hadits Shahih Tersedia")}</span>
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 border border-white/25 text-xs font-bold text-white backdrop-blur-xs whitespace-nowrap">
                 <Heart className="w-3.5 h-3.5 text-rose-300 fill-rose-300" />
                 Tantangan 3 Hati • +100 XP
@@ -370,7 +366,7 @@ export const HaditsQuizView: React.FC<HaditsQuizViewProps> = ({
 
             <div className="grid grid-cols-2 gap-2 my-3">
               <div className="rounded-xl bg-[#F4EFE6] border border-[#E6DEC8] px-3 py-2">
-                <div className="text-[11px] font-medium text-[#56655D]">Akurasi Terbaik</div>
+                <div className="text-[11px] font-medium text-[#56655D]">{uiText("Akurasi Terbaik")}</div>
                 <div className="text-lg font-extrabold text-[#1F6352] tabular-nums">
                   {bestScore}%
                 </div>
@@ -388,17 +384,13 @@ export const HaditsQuizView: React.FC<HaditsQuizViewProps> = ({
               onClick={() => startMode('campur', null)}
               className="w-full btn-3d-green py-2.5 px-4 text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
             >
-              <Play className="w-4 h-4 fill-white" />
-              Mulai Kuis Cepat (Acak)
-            </button>
+              <Play className="w-4 h-4 fill-white" />{uiText("Mulai Kuis Cepat (Acak)")}</button>
           </div>
         </section>
 
         {/* 2. 3 KARTU MODE BERMAIN KUIS */}
         <section className="space-y-3">
-          <h2 className="text-xs font-extrabold tracking-wider uppercase text-[#56655D]">
-            Pilih Mode Bermain Kuis:
-          </h2>
+          <h2 className="text-xs font-extrabold tracking-wider uppercase text-[#56655D]">{uiText("Pilih Mode Bermain Kuis:")}</h2>
 
           <div className="hadits-quiz-grid grid grid-cols-1 md:grid-cols-3 gap-4">
             {modeLabelMap.map((m) => (
@@ -422,14 +414,13 @@ export const HaditsQuizView: React.FC<HaditsQuizViewProps> = ({
                 </div>
 
                 <div>
-                  <h3 className="text-base font-extrabold text-[#1C2B25]">{m.title}</h3>
-                  <p className="text-xs text-[#56655D] mt-1 leading-relaxed">{m.desc}</p>
+                  <h3 className="text-base font-extrabold text-[#1C2B25]">{uiText(m.title)}</h3>
+                  <p className="text-xs text-[#56655D] mt-1 leading-relaxed">{uiText(m.desc)}</p>
                 </div>
 
                 <div className="flex items-center justify-between pt-2 border-t border-[#E6DEC8]/80 text-xs font-extrabold text-[#1F6352]">
-                  <span>10 Soal • 3 Hati</span>
-                  <span className="inline-flex items-center gap-1">
-                    Mulai <ArrowRight className="w-3.5 h-3.5" />
+                  <span>{uiText("10 Soal • 3 Hati")}</span>
+                  <span className="inline-flex items-center gap-1">{uiText("Mulai ")}<ArrowRight className="w-3.5 h-3.5" />
                   </span>
                 </div>
               </button>
@@ -441,12 +432,8 @@ export const HaditsQuizView: React.FC<HaditsQuizViewProps> = ({
         <section className="pt-2">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 mt-4 mb-4">
             <div>
-              <h2 className="text-lg sm:text-xl font-extrabold text-[#1C2B25] tracking-tight">
-                Koleksi 40 Hadits Shahih
-              </h2>
-              <p className="text-xs sm:text-sm text-[#56655D] mt-0.5">
-                Ketuk kartu hadits untuk membaca detail lengkap, sanad perawi, dan hikmahnya.
-              </p>
+              <h2 className="text-lg sm:text-xl font-extrabold text-[#1C2B25] tracking-tight">{uiText("Koleksi 40 Hadits Shahih")}</h2>
+              <p className="text-xs sm:text-sm text-[#56655D] mt-0.5">{uiText("Ketuk kartu hadits untuk membaca detail lengkap, sanad perawi, dan hikmahnya.")}</p>
             </div>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
@@ -457,14 +444,14 @@ export const HaditsQuizView: React.FC<HaditsQuizViewProps> = ({
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Cari hadits (misal: Niat, Bukhari, Senyum)..."
+                  placeholder={uiText("Cari hadits (misal: Niat, Bukhari, Senyum)...")}
                   className="w-full pl-9 pr-8 py-2.5 rounded-xl bg-[#FCF9F2] border-2 border-[#E2D8C3] text-xs font-medium text-[#1C2B25] placeholder:text-[#8A948D] focus:outline-none focus:border-[#1F6352] transition-colors"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
-                    aria-label="Hapus pencarian"
+                    aria-label={uiText("Hapus pencarian")}
                     className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#78857D] hover:text-[#1C2B25] cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
@@ -476,7 +463,7 @@ export const HaditsQuizView: React.FC<HaditsQuizViewProps> = ({
               <select
                 value={sourceFilter}
                 onChange={(e) => setSourceFilter(e.target.value as SourceFilter)}
-                aria-label="Filter periwayatan hadits"
+                aria-label={uiText("Filter periwayatan hadits")}
                 className="px-3 py-2.5 rounded-xl bg-[#FCF9F2] border-2 border-[#E2D8C3] text-xs font-bold text-[#1C2B25] focus:outline-none focus:border-[#1F6352] cursor-pointer"
               >
                 {SOURCE_OPTIONS.map((opt) => (
@@ -492,12 +479,8 @@ export const HaditsQuizView: React.FC<HaditsQuizViewProps> = ({
 
           {filteredHadits.length === 0 ? (
             <div className="rounded-2xl bg-[#FCF9F2] border-2 border-dashed border-[#D6CCB3] p-10 text-center space-y-3">
-              <p className="text-sm font-bold text-[#1C2B25]">
-                Tidak ada hadits yang cocok dengan pencarianmu.
-              </p>
-              <p className="text-xs text-[#56655D]">
-                Coba kata kunci lain seperti &ldquo;Niat&rdquo;, &ldquo;Senyum&rdquo;, atau &ldquo;Bukhari&rdquo;.
-              </p>
+              <p className="text-sm font-bold text-[#1C2B25]">{uiText("Tidak ada hadits yang cocok dengan pencarianmu.")}</p>
+              <p className="text-xs text-[#56655D]">{uiText("Coba kata kunci lain seperti “Niat”, “Senyum”, atau “Bukhari”.")}</p>
               <button
                 type="button"
                 onClick={() => {
@@ -506,8 +489,7 @@ export const HaditsQuizView: React.FC<HaditsQuizViewProps> = ({
                 }}
                 className="btn-3d-cream px-4 py-2 text-xs inline-flex items-center gap-1.5 cursor-pointer"
               >
-                <RotateCcw className="w-3.5 h-3.5" /> Reset Filter
-              </button>
+                <RotateCcw className="w-3.5 h-3.5" />{uiText(" Reset Filter")}</button>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -561,7 +543,7 @@ export const HaditsQuizView: React.FC<HaditsQuizViewProps> = ({
             className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0D211B]/60 backdrop-blur-xs"
             role="dialog"
             aria-modal="true"
-            aria-label={`Detail Hadits ${selectedHadits.topic}`}
+            aria-label={uiText(`Detail Hadits ${selectedHadits.topic}`)}
             onClick={() => setSelectedHadits(null)}
           >
             <div
@@ -572,8 +554,7 @@ export const HaditsQuizView: React.FC<HaditsQuizViewProps> = ({
               <div className="bg-gradient-to-br from-[#1F6352] to-[#267561] text-white px-6 py-5 flex items-start justify-between gap-4">
                 <div className="space-y-1.5 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="px-2.5 py-0.5 rounded-lg bg-white/15 border border-white/25 text-[#FDE68A] text-[11px] font-extrabold tabular-nums">
-                      Hadits #{selectedHadits.id}
+                    <span className="px-2.5 py-0.5 rounded-lg bg-white/15 border border-white/25 text-[#FDE68A] text-[11px] font-extrabold tabular-nums">{uiText("Hadits #")}{selectedHadits.id}
                     </span>
                     <span className="px-2.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E] text-[11px] font-extrabold whitespace-nowrap">
                       {selectedHadits.source}
@@ -587,7 +568,7 @@ export const HaditsQuizView: React.FC<HaditsQuizViewProps> = ({
                   type="button"
                   onClick={() => setSelectedHadits(null)}
                   className="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition-colors shrink-0 cursor-pointer"
-                  aria-label="Tutup detail hadits"
+                  aria-label={uiText("Tutup detail hadits")}
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -604,9 +585,7 @@ export const HaditsQuizView: React.FC<HaditsQuizViewProps> = ({
 
                 {/* Latin Transliteration */}
                 <div className="space-y-1">
-                  <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#1F6352]">
-                    Transliterasi Latin
-                  </div>
+                  <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#1F6352]">{uiText("Transliterasi Latin")}</div>
                   <p className="text-sm italic text-[#43524B] leading-relaxed">
                     {selectedHadits.latin}
                   </p>
@@ -655,12 +634,10 @@ export const HaditsQuizView: React.FC<HaditsQuizViewProps> = ({
                 >
                   {copiedId === selectedHadits.id ? (
                     <>
-                      <Check className="w-4 h-4 text-[#1F6352]" /> Hadits Tersalin
-                    </>
+                      <Check className="w-4 h-4 text-[#1F6352]" />{uiText(" Hadits Tersalin")}</>
                   ) : (
                     <>
-                      <Copy className="w-4 h-4" /> Salin Hadits
-                    </>
+                      <Copy className="w-4 h-4" />{uiText(" Salin Hadits")}</>
                   )}
                 </button>
                 <button
@@ -668,8 +645,7 @@ export const HaditsQuizView: React.FC<HaditsQuizViewProps> = ({
                   onClick={() => startMode('campur', selectedHadits.id)}
                   className="btn-3d-green px-5 py-2.5 text-xs sm:text-sm inline-flex items-center justify-center gap-2 cursor-pointer sm:flex-[1.4] whitespace-nowrap"
                 >
-                  <Play className="w-4 h-4 fill-white" /> Latih Hadits Ini di Kuis
-                </button>
+                  <Play className="w-4 h-4 fill-white" />{uiText(" Latih Hadits Ini di Kuis")}</button>
               </div>
             </div>
           </div>
@@ -696,8 +672,7 @@ export const HaditsQuizView: React.FC<HaditsQuizViewProps> = ({
           onClick={() => setMode(null)}
           className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1F6352] hover:underline cursor-pointer"
         >
-          <ArrowLeft className="w-3.5 h-3.5" /> Pilih Mode
-        </button>
+          <ArrowLeft className="w-3.5 h-3.5" />{uiText(" Pilih Mode")}</button>
 
         <div className="flex flex-wrap items-center gap-2">
           <span className="px-2.5 py-1 rounded-full bg-[#FCF9F2] border border-[#E2D8C3] text-xs font-extrabold text-[#1C2B25] tabular-nums">
@@ -726,9 +701,9 @@ export const HaditsQuizView: React.FC<HaditsQuizViewProps> = ({
       <div className="rounded-3xl bg-[#FCF9F2] border-2 border-[#E2D8C3] border-b-4 p-5 sm:p-7 space-y-5 shadow-xs">
         <div className="flex items-center justify-between gap-3">
           <span className="text-xs font-extrabold text-[#1F6352]">
-            {current.askType === 'arti'
+            {uiText(current.askType === 'arti'
               ? 'Pilih Terjemahan yang Tepat'
-              : 'Pilih Lafaz Arab yang Tepat'}{' '}
+              : 'Pilih Lafaz Arab yang Tepat')}{' '}
             · {current.hadits.topic}
           </span>
           <div className="flex items-center gap-1 shrink-0" aria-label={`Sisa ${hearts} hati`}>
@@ -792,7 +767,7 @@ export const HaditsQuizView: React.FC<HaditsQuizViewProps> = ({
                       : 'text-left text-xs sm:text-sm font-bold flex-1 leading-snug'
                   }
                 >
-                  {opt.label}
+                  {uiText(opt.label)}
                 </span>
                 {picked !== null && isCorr && (
                   <CheckCircle2 className="w-5 h-5 text-[#1F6352] shrink-0" />
@@ -811,7 +786,7 @@ export const HaditsQuizView: React.FC<HaditsQuizViewProps> = ({
             <div className="rounded-2xl bg-[#F4EFE6] border border-[#E6DEC8] p-4 space-y-1.5 text-xs text-[#43524B]">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-extrabold text-[#1C2B25]">
-                  {current.options[picked].correct ? 'Jawaban Tepat!' : 'Belum Tepat'}
+                  {uiText(current.options[picked].correct ? 'Jawaban Tepat!' : 'Belum Tepat')}
                 </span>
                 <span className="font-bold text-[#B45309]">
                   {current.hadits.narrator} · {current.hadits.source}
@@ -827,7 +802,7 @@ export const HaditsQuizView: React.FC<HaditsQuizViewProps> = ({
               onClick={handleNextQuestion}
               className="w-full btn-3d-green py-3 px-5 text-sm flex items-center justify-center gap-2 cursor-pointer"
             >
-              {isLastQuestion ? 'Lihat Hasil Kuis' : 'Soal Berikutnya'}
+              {uiText(isLastQuestion ? 'Lihat Hasil Kuis' : 'Soal Berikutnya')}
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>

@@ -1,3 +1,4 @@
+import { useUiText } from '../../services/UiLanguageContext';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
@@ -89,6 +90,7 @@ export const SusunKalamView: React.FC<SusunKalamViewProps> = ({
   onShowResult,
   onBack,
 }) => {
+  const uiText = useUiText();
   const [surahs, setSurahs] = useState<EquranSurahSummary[]>([]);
   const [search, setSearch] = useState('');
   const [filterMode, setFilterMode] = useState<FilterMode>('all');
@@ -428,9 +430,7 @@ export const SusunKalamView: React.FC<SusunKalamViewProps> = ({
           <div className="lg:col-span-4 bg-[#FCF9F2] border border-[#E6DEC8] rounded-2xl p-4 space-y-2.5 flex flex-col justify-between shadow-[0_2px_12px_rgba(68,54,32,0.04)]">
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#1C2B25]">
-                <Target className="w-4 h-4 text-[#C2851E]" />
-                Progres Hafalan
-              </span>
+                <Target className="w-4 h-4 text-[#C2851E]" />{uiText("Progres Hafalan")}</span>
               <span className="px-2.5 py-0.5 rounded-full bg-[#EFE9DC] border border-[#E2D8C2] text-[10.5px] font-bold text-[#1F6352] tabular-nums">
                 {completedCount}/114 Surah
               </span>
@@ -473,9 +473,7 @@ export const SusunKalamView: React.FC<SusunKalamViewProps> = ({
               className="w-full btn-3d-gold px-3.5 py-2.5 flex items-center justify-between gap-2 text-left cursor-pointer"
             >
               <div className="min-w-0 leading-tight">
-                <div className="text-[9px] font-extrabold tracking-[0.06em] text-[#5B4105] uppercase">
-                  LANJUTKAN MISI TERAKHIR
-                </div>
+                <div className="text-[9px] font-extrabold tracking-[0.06em] text-[#5B4105] uppercase">{uiText("LANJUTKAN MISI TERAKHIR")}</div>
                 <div className="text-xs font-extrabold text-[#1C2B25] truncate mt-0.5">
                   QS. {lastMission.surahName} ({lastMission.currentAyah}/{lastMission.totalAyahs} Ayat)
                 </div>
@@ -494,7 +492,7 @@ export const SusunKalamView: React.FC<SusunKalamViewProps> = ({
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Cari dari 114 surah (misal: Al-Fatihah, Yasin, 18)..."
+                placeholder={uiText("Cari dari 114 surah (misal: Al-Fatihah, Yasin, 18)...")}
                 className="w-full pl-9 pr-3.5 py-2 rounded-xl bg-[#F4EFE6]/70 border border-[#E6DEC8] text-xs text-[#1C2B25] placeholder:text-[#8B8273] focus:outline-none focus:ring-2 focus:ring-[#1F6352]"
               />
             </div>
@@ -504,7 +502,7 @@ export const SusunKalamView: React.FC<SusunKalamViewProps> = ({
               <select
                 value={filterMode}
                 onChange={(e) => setFilterMode(e.target.value as FilterMode)}
-                aria-label="Filter daftar surah"
+                aria-label={uiText("Filter daftar surah")}
                 className="bg-transparent text-xs font-semibold focus:outline-none cursor-pointer pr-1"
               >
                 <option value="all">Semua Surah (114)</option>
@@ -534,13 +532,11 @@ export const SusunKalamView: React.FC<SusunKalamViewProps> = ({
 
         {/* 3. GRID 114 KARTU SURAH */}
         {listLoading ? (
-          <div className="py-12 text-center text-sm text-[#56655D]">Memuat daftar 114 surah...</div>
+          <div className="py-12 text-center text-sm text-[#56655D]">{uiText("Memuat daftar 114 surah...")}</div>
         ) : filtered.length === 0 ? (
           <div className="rounded-2xl bg-[#FCF9F2] border border-[#E6DEC8] p-10 text-center space-y-2">
-            <div className="text-sm font-bold text-[#1C2B25]">Surah tidak ditemukan</div>
-            <p className="text-xs text-[#6E675C]">
-              Coba ubah kata kunci pencarian atau pilih filter &ldquo;Semua Surah (114)&rdquo;.
-            </p>
+            <div className="text-sm font-bold text-[#1C2B25]">{uiText("Surah tidak ditemukan")}</div>
+            <p className="text-xs text-[#6E675C]">{uiText("Coba ubah kata kunci pencarian atau pilih filter “Semua Surah (114)”.")}</p>
             <button
               type="button"
               onClick={() => {
@@ -548,9 +544,7 @@ export const SusunKalamView: React.FC<SusunKalamViewProps> = ({
                 setFilterMode('all');
               }}
               className="mt-1 inline-flex items-center px-3.5 py-1.5 rounded-xl bg-[#1F6352] text-white text-xs font-semibold cursor-pointer"
-            >
-              Hapus penyaring
-            </button>
+            >{uiText("Hapus penyaring")}</button>
           </div>
         ) : (
           <div className="mission-surah-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
@@ -698,7 +692,7 @@ export const SusunKalamView: React.FC<SusunKalamViewProps> = ({
               {/* Baris Progres Mode */}
               <div>
                 <div className="flex justify-between text-xs font-bold mb-1.5 text-[#1C2B25]">
-                  <span>Progres Mode {selectedMode === 'tebak-kata' ? '1' : '2'}</span>
+                  <span>{uiText("Progres Mode ")}{uiText(selectedMode === 'tebak-kata' ? '1' : '2')}</span>
                   <span className="tabular-nums text-[#1F6352]">
                     {completedAyahs}/{totalPlayable} Ayat ({progressPct}%)
                   </span>
@@ -733,22 +727,22 @@ export const SusunKalamView: React.FC<SusunKalamViewProps> = ({
                   <div className="w-11 h-11 rounded-xl overflow-hidden mx-auto mb-1.5 bg-[#FADBD8] shadow-xs">
                     <img
                       src="/assets/aistudio/image_640026db.webp"
-                      alt="3 Kesempatan"
+                      alt={uiText("3 Kesempatan")}
                       className="w-full h-full object-cover scale-[1.06]"
                     />
                   </div>
-                  <div className="text-[11px] font-semibold text-gray-600">3 Kesempatan</div>
+                  <div className="text-[11px] font-semibold text-gray-600">{uiText("3 Kesempatan")}</div>
                 </div>
 
                 <div className="text-center">
                   <div className="w-11 h-11 rounded-xl overflow-hidden mx-auto mb-1.5 bg-[#FEF3C7] shadow-xs">
                     <img
                       src="/assets/aistudio/image_63ba0dd7.webp"
-                      alt="Bantuan Kata"
+                      alt={uiText("Bantuan Kata")}
                       className="w-full h-full object-cover scale-[1.06]"
                     />
                   </div>
-                  <div className="text-[11px] font-semibold text-gray-600">Bantuan Kata</div>
+                  <div className="text-[11px] font-semibold text-gray-600">{uiText("Bantuan Kata")}</div>
                 </div>
               </div>
 
@@ -793,9 +787,7 @@ export const SusunKalamView: React.FC<SusunKalamViewProps> = ({
                       className={`text-[10.5px] mt-0.5 ${
                         selectedMushaf === 'kemenag' ? 'text-white/80' : 'text-gray-500'
                       }`}
-                    >
-                      Standar Kemenag RI
-                    </div>
+                    >{uiText("Standar Kemenag RI")}</div>
                   </button>
                 </div>
               </div>
@@ -829,11 +821,11 @@ export const SusunKalamView: React.FC<SusunKalamViewProps> = ({
                     )}
                     <img
                       src="/assets/aistudio/image_161b2a5d.webp"
-                      alt="Mode Tebak Kata"
+                      alt={uiText("Mode Tebak Kata")}
                       className="h-16 w-auto mx-auto mb-2 object-contain"
                     />
-                    <div className="text-sm font-extrabold text-[#1C2B25]">1. Tebak Kata</div>
-                    <div className="text-[11px] text-[#56655D] mt-0.5">1 lembar mushaf utuh</div>
+                    <div className="text-sm font-extrabold text-[#1C2B25]">{uiText("1. Tebak Kata")}</div>
+                    <div className="text-[11px] text-[#56655D] mt-0.5">{uiText("1 lembar mushaf utuh")}</div>
                   </button>
 
                   <button
@@ -859,11 +851,11 @@ export const SusunKalamView: React.FC<SusunKalamViewProps> = ({
                     )}
                     <img
                       src="/assets/aistudio/image_9e8640a5.webp"
-                      alt="Mode Susun Ayat"
+                      alt={uiText("Mode Susun Ayat")}
                       className="h-16 w-auto mx-auto mb-2 object-contain"
                     />
                     <div className="text-sm font-extrabold text-[#1C2B25]">2. Susun Ayat</div>
-                    <div className="text-[11px] text-[#56655D] mt-0.5">Acak semua kata per ayat</div>
+                    <div className="text-[11px] text-[#56655D] mt-0.5">{uiText("Acak semua kata per ayat")}</div>
                   </button>
                 </div>
               </div>
@@ -875,24 +867,20 @@ export const SusunKalamView: React.FC<SusunKalamViewProps> = ({
                   onClick={() => startSession(selectedMode, hasProgress ? nextAyahNumber - 1 : 0, false)}
                   className="col-span-2 btn-3d-green text-xs py-3 px-4 cursor-pointer"
                 >
-                  &#9654; {hasProgress ? `Lanjutkan Ayat ${nextAyahNumber}` : 'Mulai Bermain'}
+                  &#9654; {uiText(hasProgress ? `Lanjutkan Ayat ${nextAyahNumber}` : 'Mulai Bermain')}
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setSelectedNum(null)}
                   className="btn-3d-cream text-xs py-3 px-4 cursor-pointer"
-                >
-                  &larr; Kembali ke Daftar Surah
-                </button>
+                >{uiText("← Kembali ke Daftar Surah")}</button>
 
                 <button
                   type="button"
                   onClick={() => startSession(selectedMode, 0, true)}
                   className="btn-3d-cream text-xs py-3 px-4 cursor-pointer"
-                >
-                  &#8635; Mulai Ulang dari Ayat 1
-                </button>
+                >{uiText("↻ Mulai Ulang dari Ayat 1")}</button>
               </div>
             </div>
           </div>
@@ -918,8 +906,7 @@ export const SusunKalamView: React.FC<SusunKalamViewProps> = ({
           onClick={() => setMode(null)}
           className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1C2B25] hover:text-[#1F6352] cursor-pointer"
         >
-          <ArrowLeft className="w-4 h-4" /> Pilih Mode
-        </button>
+          <ArrowLeft className="w-4 h-4" />{uiText(" Pilih Mode")}</button>
 
         <div className="text-center">
           <div className="text-xs font-extrabold text-[#1C2B25]">
@@ -957,7 +944,7 @@ export const SusunKalamView: React.FC<SusunKalamViewProps> = ({
             onClick={() => setShowHint((v) => !v)}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FEF3C7] text-[#92400E] text-xs font-bold cursor-pointer"
           >
-            <Lightbulb className="w-3.5 h-3.5" /> {showHint ? 'Tutup Arti' : 'Lihat Arti'}
+            <Lightbulb className="w-3.5 h-3.5" /> {uiText(showHint ? 'Tutup Arti' : 'Lihat Arti')}
           </button>
         </div>
 
@@ -992,9 +979,7 @@ export const SusunKalamView: React.FC<SusunKalamViewProps> = ({
             </div>
 
             {feedback === 'wrong' && (
-              <div className="text-center text-xs font-bold text-rose-600">
-                Belum tepat, -1 hati. Coba pilih kata lainnya.
-              </div>
+              <div className="text-center text-xs font-bold text-rose-600">{uiText("Belum tepat, -1 hati. Coba pilih kata lainnya.")}</div>
             )}
 
             <div className="mission-word-options grid grid-cols-2 gap-3" dir="rtl">

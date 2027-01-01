@@ -1,3 +1,4 @@
+import { useUiText } from '../../services/UiLanguageContext';
 import React, { useEffect, useRef, useState } from 'react';
 import { CustomModuleIcon } from '../MenuIcons';
 import {
@@ -53,6 +54,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
   onToast,
   onBack,
 }) => {
+  const uiText = useUiText();
   const prefs = progress.settings.quranPrefs;
   const [surahs, setSurahs] = useState<EquranSurahSummary[]>([]);
   const [listLoading, setListLoading] = useState(true);
@@ -223,15 +225,12 @@ export const QuranView: React.FC<QuranViewProps> = ({
             onClick={onBack}
             className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1B5E4B] hover:underline mb-1 cursor-pointer"
           >
-            <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Beranda
-          </button>
+            <ArrowLeft className="w-3.5 h-3.5" />{uiText(" Kembali ke Beranda")}</button>
           <div className="quran-list-heading flex items-center gap-3 mt-1">
             <CustomModuleIcon iconKey="quran" alt="Al-Qur'an" className="w-11 h-11 rounded-2xl shadow-xs" />
             <div>
               <h1 className="text-xl sm:text-2xl font-bold text-[#1C2B25] tracking-tight leading-tight">Al-Qur&apos;an</h1>
-              <p className="text-sm text-[#56655D]">
-                Baca 114 surah, dengarkan murottal, dan pahami terjemahannya.
-              </p>
+              <p className="text-sm text-[#56655D]">{uiText("Baca 114 surah, dengarkan murottal, dan pahami terjemahannya.")}</p>
             </div>
           </div>
         </div>
@@ -254,8 +253,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
                 </div>
               </div>
             </div>
-            <span className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-white/15 text-xs font-bold shrink-0">
-              Lanjutkan <ChevronRight className="w-4 h-4" />
+            <span className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-white/15 text-xs font-bold shrink-0">{uiText("Lanjutkan ")}<ChevronRight className="w-4 h-4" />
             </span>
           </button>
         )}
@@ -268,7 +266,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari nama atau nomor surah"
+              placeholder={uiText("Cari nama atau nomor surah")}
               aria-label="Cari surah"
               className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#FCF9F2] border border-[#E6DEC8] text-sm focus:outline-none focus:ring-2 focus:ring-[#1B5E4B]"
             />
@@ -277,7 +275,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
           <select
             value={juzFilter}
             onChange={(e) => setJuzFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))}
-            aria-label="Filter Juz"
+            aria-label={uiText("Filter Juz")}
             className="sm:w-48 px-3.5 py-2.5 rounded-xl bg-[#FCF9F2] border border-[#E6DEC8] text-sm font-semibold text-[#1C2B25] focus:outline-none focus:ring-2 focus:ring-[#1B5E4B] cursor-pointer"
           >
             <option value="all">Semua Juz (1–30)</option>
@@ -303,9 +301,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
               type="button"
               onClick={() => window.location.reload()}
               className="px-4 py-2 rounded-xl bg-[#1B5E4B] text-white text-xs font-bold cursor-pointer"
-            >
-              Muat Ulang
-            </button>
+            >{uiText("Muat Ulang")}</button>
           </div>
         ) : (
           <div className="quran-surah-grid grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-3">
@@ -334,11 +330,10 @@ export const QuranView: React.FC<QuranViewProps> = ({
           </div>
         )}
         {!listLoading && !listError && filteredSurahs.length === 0 && (
-          <p className="py-8 text-center text-sm text-[#56655D]">Surah tidak ditemukan. Coba nama atau nomor lain.</p>
+          <p className="py-8 text-center text-sm text-[#56655D]">{uiText("Surah tidak ditemukan. Coba nama atau nomor lain.")}</p>
         )}
         <p className="text-xs text-[#6E675C] leading-relaxed px-1">
-          Sumber bacaan: <a href="https://alquran.cloud/" target="_blank" rel="noopener noreferrer" className="underline">Al Quran Cloud</a>. Murottal: Mishary Rashid Alafasy (Islamic Network).
-        </p>
+          Sumber bacaan: <a href="https://alquran.cloud/" target="_blank" rel="noopener noreferrer" className="underline">Al Quran Cloud</a>{uiText(". Murottal: Mishary Rashid Alafasy (Islamic Network).")}</p>
       </div>
     );
   }
@@ -359,7 +354,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
               setActiveSurahNum(null);
             }}
             className="w-9 h-9 rounded-xl bg-[#FCF9F2] border border-[#E6DEC8] hover:bg-[#EFE9DA] flex items-center justify-center text-[#1C2B25] shrink-0 cursor-pointer"
-            aria-label="Kembali ke daftar surah"
+            aria-label={uiText("Kembali ke daftar surah")}
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
@@ -396,7 +391,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
             type="button"
             onClick={() => setShowSettings(true)}
             className="w-9 h-9 rounded-xl bg-[#FCF9F2] border border-[#E6DEC8] hover:bg-[#EFE9DA] flex items-center justify-center text-[#1C2B25] cursor-pointer"
-            aria-label="Pengaturan Bacaan"
+            aria-label={uiText("Pengaturan Bacaan")}
           >
             <Settings className="w-4 h-4" />
           </button>
@@ -410,14 +405,12 @@ export const QuranView: React.FC<QuranViewProps> = ({
         </div>
       ) : detailError || !detail ? (
         <div className="rounded-3xl bg-rose-50 border border-rose-200 p-8 text-center space-y-3">
-          <p className="text-sm font-semibold text-rose-700">{detailError ?? 'Data surah tidak ditemukan.'}</p>
+          <p className="text-sm font-semibold text-rose-700">{uiText(detailError ?? 'Data surah tidak ditemukan.')}</p>
           <button
             type="button"
             onClick={() => setActiveSurahNum(null)}
             className="px-4 py-2 rounded-xl bg-[#1B5E4B] text-white text-xs font-bold cursor-pointer"
-          >
-            Kembali ke Daftar Surah
-          </button>
+          >{uiText("Kembali ke Daftar Surah")}</button>
         </div>
       ) : (
         <>
@@ -604,8 +597,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
                   disabled={focusIdx >= detail.ayat.length - 1}
                   onClick={() => setFocusIdx((i) => Math.min(detail.ayat.length - 1, i + 1))}
                   className="inline-flex items-center gap-1 px-4 py-2.5 rounded-xl bg-[#1B5E4B] hover:bg-[#154A3B] disabled:opacity-40 text-xs font-bold text-white cursor-pointer"
-                >
-                  Selanjutnya <ChevronRight className="w-4 h-4" />
+                >{uiText("Selanjutnya ")}<ChevronRight className="w-4 h-4" />
                 </button>
               </div>
             </div>
@@ -628,9 +620,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
                     Halaman Mushaf {mushafPageNum} / 604
                     {mushafPage?.ayahs[0] ? ` · Juz ${mushafPage.ayahs[0].juz}` : ''}
                   </div>
-                  <div className="text-[11px] font-medium text-[#56655D]">
-                    Ketuk ayat mana saja untuk tanda baca, audio &amp; terjemahan
-                  </div>
+                  <div className="text-[11px] font-medium text-[#56655D]">{uiText("Ketuk ayat mana saja untuk tanda baca, audio & terjemahan")}</div>
                 </div>
                 <button
                   type="button"
@@ -643,8 +633,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
               </div>
 
               {mushafLoading || !mushafPage ? (
-                <div className="py-12 text-center text-sm text-[#56655D]">
-                  Memuat lembaran Mushaf halaman {mushafPageNum}...
+                <div className="py-12 text-center text-sm text-[#56655D]">{uiText("Memuat lembaran Mushaf halaman ")}{mushafPageNum}...
                 </div>
               ) : (
                 <div
@@ -706,7 +695,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
                 QS. {selectedMushafAyah.surahLatin} · Ayat {selectedMushafAyah.nomorAyat}
               </div>
               <p className="text-xs text-[#1C2B25] mt-1 line-clamp-2 leading-relaxed">
-                &ldquo;{selectedMushafAyah.teksTranslation || 'Terjemahan tersedia di mode Daftar Ayat.'}&rdquo;
+                &ldquo;{uiText(selectedMushafAyah.teksTranslation || 'Terjemahan tersedia di mode Daftar Ayat.')}&rdquo;
               </p>
             </div>
             <button
@@ -767,12 +756,12 @@ export const QuranView: React.FC<QuranViewProps> = ({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="shrink-0 px-4 sm:px-5 py-4 border-b border-[#E6DEC8] flex items-center justify-between">
-              <h3 className="text-base font-extrabold text-[#1C2B25]">Pengaturan Bacaan</h3>
+              <h3 className="text-base font-extrabold text-[#1C2B25]">{uiText("Pengaturan Bacaan")}</h3>
               <button
                 type="button"
                 onClick={() => setShowSettings(false)}
                 className="w-8 h-8 rounded-xl flex items-center justify-center hover:bg-[#EFE9DA] cursor-pointer"
-                aria-label="Tutup pengaturan"
+                aria-label={uiText("Tutup pengaturan")}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -797,7 +786,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
                           : 'bg-[#F4EFE6] border-[#E6DEC8] text-[#1C2B25]'
                       }`}
                     >
-                      {opt.label}
+                      {uiText(opt.label)}
                     </button>
                   ))}
                 </div>
@@ -832,7 +821,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
                       >
                         {fontOpt.sample}
                       </div>
-                      <div className="text-[11px] font-bold mt-0.5">{fontOpt.label}</div>
+                      <div className="text-[11px] font-bold mt-0.5">{uiText(fontOpt.label)}</div>
                     </button>
                   ))}
                 </div>
@@ -840,7 +829,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
 
               {/* Mode Baca */}
               <div className="space-y-2">
-                <div className="text-xs font-bold text-[#56655D]">Mode Baca</div>
+                <div className="text-xs font-bold text-[#56655D]">{uiText("Mode Baca")}</div>
                 <div className="grid grid-cols-3 gap-2">
                   {([
                     { id: 'daftar', label: 'Daftar Ayat' },
@@ -857,7 +846,7 @@ export const QuranView: React.FC<QuranViewProps> = ({
                           : 'bg-[#F4EFE6] border-[#E6DEC8] text-[#1C2B25]'
                       }`}
                     >
-                      {opt.label}
+                      {uiText(opt.label)}
                     </button>
                   ))}
                 </div>
@@ -872,8 +861,8 @@ export const QuranView: React.FC<QuranViewProps> = ({
                 ].map((t) => (
                   <label key={t.key} className="flex items-center justify-between gap-3 cursor-pointer">
                     <div>
-                      <div className="text-sm font-bold text-[#1C2B25]">{t.label}</div>
-                      <div className="text-[11px] text-[#56655D]">{t.desc}</div>
+                      <div className="text-sm font-bold text-[#1C2B25]">{uiText(t.label)}</div>
+                      <div className="text-[11px] text-[#56655D]">{uiText(t.desc)}</div>
                     </div>
                     <input
                       type="checkbox"

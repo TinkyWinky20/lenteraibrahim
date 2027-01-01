@@ -1,3 +1,4 @@
+import { useUiText } from '../../services/UiLanguageContext';
 import React, { useMemo, useState } from 'react';
 import {
   ArrowLeft,
@@ -202,6 +203,7 @@ export const JenazahGuideView: React.FC<JenazahGuideViewProps> = ({
   onToast,
   onBack,
 }) => {
+  const uiText = useUiText();
   const [currentStep, setCurrentStep] = useState<number>(() => {
     const matchedStage = STAGES.find((s) => s.id === activeStage);
     return matchedStage ? matchedStage.firstStep : 1;
@@ -323,7 +325,7 @@ export const JenazahGuideView: React.FC<JenazahGuideViewProps> = ({
                   {st.id}
                 </span>
                 <div className="min-w-0 leading-tight">
-                  <div className="text-xs sm:text-sm font-extrabold truncate">{st.label}</div>
+                  <div className="text-xs sm:text-sm font-extrabold truncate">{uiText(st.label)}</div>
                   <div
                     className={`text-[10px] font-semibold mt-0.5 ${
                       active ? 'text-white/80' : 'text-[#6E675C]'
@@ -372,7 +374,7 @@ export const JenazahGuideView: React.FC<JenazahGuideViewProps> = ({
               {/* Judul & Pengantar */}
               <div className="space-y-1.5">
                 <h2 className="text-xl font-extrabold text-[#1F2937] leading-snug">
-                  {stepDef.title}
+                  {uiText(stepDef.title)}
                 </h2>
                 <p className="text-xs sm:text-sm text-[#4B5B53] leading-relaxed">{stepDef.intro}</p>
               </div>
@@ -454,25 +456,20 @@ export const JenazahGuideView: React.FC<JenazahGuideViewProps> = ({
               {currentStep === 5 && (
                 <div className="rounded-2xl bg-[#EBF3EF] border border-[#BDD7CA] p-4 space-y-3">
                   <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#1F6352]">
-                    <BookOpen className="w-4 h-4" />
-                    Langsung Praktikkan Bacaan &amp; Gerakan Sholat:
-                  </div>
+                    <BookOpen className="w-4 h-4" />{uiText("Langsung Praktikkan Bacaan & Gerakan Sholat:")}</div>
                   <div className="flex flex-wrap items-center gap-2.5">
                     <button
                       type="button"
                       onClick={onPracticeJenazah}
                       className="btn-3d-green px-4 py-2.5 text-xs inline-flex items-center gap-1.5 cursor-pointer"
-                    >
-                      Buka Praktik Sholat Jenazah <ArrowRight className="w-3.5 h-3.5" />
+                    >{uiText("Buka Praktik Sholat Jenazah ")}<ArrowRight className="w-3.5 h-3.5" />
                     </button>
                     {onPracticeGhaib && (
                       <button
                         type="button"
                         onClick={onPracticeGhaib}
                         className="btn-3d-cream px-4 py-2.5 text-xs inline-flex items-center gap-1.5 cursor-pointer"
-                      >
-                        Lihat Sholat Ghaib
-                      </button>
+                      >{uiText("Lihat Sholat Ghaib")}</button>
                     )}
                   </div>
                 </div>
@@ -537,8 +534,7 @@ export const JenazahGuideView: React.FC<JenazahGuideViewProps> = ({
                   type="button"
                   onClick={() => goToStep(currentStep + 1)}
                   className="btn-3d-green px-4 py-2.5 text-xs inline-flex items-center gap-1.5 cursor-pointer"
-                >
-                  Lanjut <ArrowRight className="w-3.5 h-3.5" />
+                >{uiText("Lanjut ")}<ArrowRight className="w-3.5 h-3.5" />
                 </button>
               ) : (
                 <button
