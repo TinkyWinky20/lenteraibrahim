@@ -5,7 +5,10 @@ import {
 } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { KISAH_25_NABI, type KisahNabiItem } from '../../data/kisahNabiData';
+import { ProphetBookFlip, type ProphetBookFlipRef } from './ProphetBookFlip';
+import { prophetCover, prophetChapter, prophetChapterTitle } from './prophetChapterArt';
 import './kisah-nabi.css';
+import './prophet-book-flip.css';
 
 interface KisahNabiViewProps {
   onToast: (msg: string) => void;
@@ -35,13 +38,7 @@ const themes = [
   'Harapan dalam doa', 'Hikmah sejak usia muda', 'Tanda-tanda kebesaran Allah',
   'Rahmat bagi semesta alam',
 ];
-const artPath = (id: number) => `/kisah-nabi/buku-${String(id).padStart(2, '0')}.webp`;
-const chapterArt: Record<string, number> = { '6:1': 26, '6:2': 27, '14:0': 28, '25:0': 29, '11:2': 30 };
-const chapterArtLabel: Record<string, string> = {
-  '6:1': 'Ilustrasi peristiwa api', '6:2': 'Ilustrasi pembangunan Ka’bah',
-  '14:0': 'Ilustrasi peti di Sungai Nil', '25:0': 'Ilustrasi Gua Hira',
-  '11:2': 'Ilustrasi lumbung pangan Mesir',
-};
+const artPath = prophetCover;
 const readState = <T,>(key: string, fallback: T): T => {
   try { return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback; } catch { return fallback; }
 };
@@ -50,7 +47,7 @@ const saveState = (key: string, value: unknown) => {
 };
 const safeSavedPage = (nabi: KisahNabiItem, positions: Position) => {
   const p = positions[nabi.id];
-  return Number.isInteger(p) && p >= 0 && p < nabi.halamanCerita.length ? p : -1;
+  return Number.isInteger(p) && p >= 0 && p <= nabi.halamanCerita.length ? p : -1;
 };
 
 export const KisahNabiView: React.FC<KisahNabiViewProps> = ({ onToast, onBack }) => {
@@ -66,7 +63,8 @@ export const KisahNabiView: React.FC<KisahNabiViewProps> = ({ onToast, onBack })
   const [filterMode, setFilterMode] = useState<Filter>('all');
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [pageIdx, setPageIdx] = useState(-1);
-  const [direction, setDirection] = useState<'forward' | 'backward'>('forward');
+  const [readerBusy, setReaderBusy] = useState(false);
+  const flipRef = useRef<ProphetBookFlipRef>(null);
   const [dalilData, setDalilData] = useState<DalilPayload | null>(null);
   const [dalilLoading, setDalilLoading] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -76,7 +74,6 @@ export const KisahNabiView: React.FC<KisahNabiViewProps> = ({ onToast, onBack })
   const [showDetails, setShowDetails] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const readerScroll = useRef<HTMLDivElement>(null);
-  const touchStart = useRef<{x: number; y: number} | null>(null);
   const openerRef = useRef<HTMLElement | null>(null);
   const isOpen = selectedId !== null;
   const activeNabi = useMemo(() => KISAH_25_NABI.find(n => n.id === selectedId) ?? null, [selectedId]);
@@ -170,7 +167,7 @@ export const KisahNabiView: React.FC<KisahNabiViewProps> = ({ onToast, onBack })
     if (!isOpen) openerRef.current = document.activeElement as HTMLElement;
     stopAllAudio();
     setReaderNotice('');
-    setDirection('forward');
+    setReaderBusy(false);
     setShowDetails(false);
     setSelectedId(nabi.id);
     setPageIdx(safeSavedPage(nabi, positions));
@@ -180,6 +177,7 @@ export const KisahNabiView: React.FC<KisahNabiViewProps> = ({ onToast, onBack })
     stopAllAudio();
     setReaderNotice('');
     setShowDetails(false);
+    setReaderBusy(false);
     setSelectedId(null);
     setPageIdx(-1);
   };
@@ -262,24 +260,29 @@ export const KisahNabiView: React.FC<KisahNabiViewProps> = ({ onToast, onBack })
   }, [searchQuery, filterMode, readIds]);
 
   const totalPages = activeNabi?.halamanCerita.length ?? 0;
-  const safePage = Math.min(pageIdx, totalPages - 1);
+  const safePage = Math.min(pageIdx, totalPages);
   const isCover = safePage < 0;
-  const isLastPage = !isCover && safePage === totalPages - 1;
+  const isLastPage = !isCover && safePage === totalPages;
+  const isReflection = safePage === totalPages;
   const isRead = !!activeNabi && readIds.includes(activeNabi.id);
   const nextNabi = activeNabi ? KISAH_25_NABI.find(n => n.id === activeNabi.id + 1) : undefined;
   const pageText = activeNabi?.halamanCerita[safePage] ?? '';
   const speechText = activeNabi ? (isCover
     ? `${activeNabi.nama}. ${activeNabi.mukjizat.join('. ')}`
-    : isLastPage ? `${pageText} Hikmah dan keteladanan: ${activeNabi.hikmah.join('. ')}` : pageText) : '';
-  const artKey = activeNabi ? `${activeNabi.id}:${safePage}` : '';
-  const chapterId = chapterArt[artKey];
-  const goPage = (next: number) => {
-    if (!activeNabi || next < -1 || next >= totalPages || next === safePage) return;
-    stopAllAudio();
-    setDirection(next > safePage ? 'forward' : 'backward');
+    : isReflection ? `Hikmah dan keteladanan: ${activeNabi.hikmah.join('. ')}` : pageText) : '';
+  const commitPage = (next: number) => {
+    if (!activeNabi) return;
     setPageIdx(next);
     setShowDetails(false);
     if (next >= 0) setPositions(prev => ({ ...prev, [activeNabi.id]: next }));
+  };
+  const goPage = (next: number) => {
+    if (!activeNabi || readerBusy || next < -1 || next > totalPages || next === safePage) return;
+    flipRef.current?.turnTo(next);
+  };
+  const requestCloseBook = () => {
+    if (isCover || readerBusy || !flipRef.current) closeBook();
+    else flipRef.current.turnTo(-1, closeBook);
   };
 
   const finishAndNext = () => {
@@ -309,6 +312,48 @@ export const KisahNabiView: React.FC<KisahNabiViewProps> = ({ onToast, onBack })
       </section>
     </div>
   );
+
+  const renderBookSide = (index: number, side: 'left' | 'right' | 'mobile', interactive: boolean) => {
+    if (!activeNabi) return null;
+    const nabi = activeNabi;
+    const cover = index < 0;
+    const reflection = index === totalPages;
+    if (cover) {
+      if (side === 'left') return <div className="folio-blank" />;
+      return <section className="folio-coverface">
+        <button type="button" className="folio-cover-artwork" aria-label={'Buka buku ' + nabi.nama} onClick={() => goPage(0)} tabIndex={interactive ? 0 : -1}>
+          <img src={prophetCover(nabi.id)} alt={'Ilustrasi sampul ' + nabi.nama} draggable={false}/>
+        </button>
+        <div className="folio-cover-labels"><span>Kisah {String(nabi.id).padStart(2, '0')}</span><span>Lentera Ibrahim</span></div>
+        <div className="folio-cover-imprint"><strong lang="ar" dir="rtl" className="font-arabic">{nabi.namaArab}</strong><h1>{nabi.nama}</h1><div className="folio-ornament" aria-hidden="true"><i/>◆<i/></div><p>{themes[nabi.id-1]}</p>
+          <button type="button" className="folio-cover-open" onClick={() => goPage(0)}>Buka buku <ChevronRight size={18}/></button>
+          <button type="button" className="folio-cover-info" onClick={() => setShowDetails(v => !v)}>Profil nabi &amp; dalil Al-Qur’an</button>
+          {safeSavedPage(nabi, positions) > 0 && <button type="button" className="folio-cover-info" onClick={() => goPage(safeSavedPage(nabi, positions))}>Lanjutkan {safeSavedPage(nabi, positions) === totalPages ? 'hikmah' : 'bagian ' + (safeSavedPage(nabi, positions)+1)}</button>}
+        </div>
+      </section>;
+    }
+    const title = reflection ? 'Hikmah & Keteladanan' : prophetChapterTitle(nabi.id, index);
+    const illustration = reflection ? prophetCover(nabi.id) : prophetChapter(nabi.id,index);
+    const left = <figure className="nabi-spread-art folio-picture-page">
+      <img src={illustration} alt={'Ilustrasi simbolik: ' + title} draggable={false}/>
+      <figcaption><strong lang="ar" dir="rtl" className="font-arabic">{nabi.namaArab}</strong></figcaption>
+    </figure>;
+    const story = reflection ? '' : nabi.halamanCerita[index];
+    const sentences = story.match(/[^.!?]+[.!?]+(?:["”’])?|[^.!?]+$/g) ?? [story];
+    const split = sentences.length > 2 ? Math.ceil(sentences.length/2) : sentences.length;
+    const paragraphs = [sentences.slice(0,split).join('').trim(), sentences.slice(split).join('').trim()].filter(Boolean);
+    const right = <article className="nabi-page folio-text-page">
+      <div className="nabi-page-meta"><span>{reflection ? 'Renungan' : `Bagian ${index+1} dari ${totalPages}`}</span>{nabi.ululAzmi && <span><Star size={13} fill="currentColor"/> Ulul Azmi</span>}</div>
+      <h1>{title}</h1><p className="folio-nabi-name">{nabi.nama}</p>
+      {!reflection ? <div className="nabi-story-text">{paragraphs.map((p,i) => <p key={i}>{p}</p>)}</div>
+      : <section className="nabi-hikmah"><ul className="nabi-list">{nabi.hikmah.map((h, i) => <li key={i}>{h}</li>)}</ul></section>}
+      <button type="button" className="nabi-details-toggle" aria-expanded={interactive && showDetails} onClick={() => setShowDetails(v => !v)}><BookOpen size={17}/>{interactive && showDetails ? 'Sembunyikan profil dan dalil' : 'Profil nabi & dalil Al-Qur’an'}<ChevronRight size={17} className={interactive && showDetails ? 'nabi-rotate' : ''}/></button>
+      {interactive && showDetails && renderDetails(nabi)}
+      {reflection && <button type="button" className="nabi-primary folio-finish" onClick={finishAndNext}><Check size={18}/>{nextNabi ? 'Selesai & lanjut' : 'Selesai & kembali'}</button>}
+      <div className="nabi-page-foot"><span>Lentera Ibrahim</span><span>{index+2}</span></div>
+    </article>;
+    return side === 'left' ? left : side === 'right' ? right : <div className="folio-mobile-sheet">{left}{right}</div>;
+  };
 
   return (
     <div className="nabi-library">
@@ -359,56 +404,41 @@ export const KisahNabiView: React.FC<KisahNabiViewProps> = ({ onToast, onBack })
           if (e.key === 'ArrowRight') { e.preventDefault(); goPage(safePage + 1); }
         }}>
           <header className="nabi-reader-bar">
-            <button type="button" className="nabi-reader-btn nabi-reader-back" aria-label="Kembali ke rak buku" onClick={closeBook}><ArrowLeft size={18}/><span>Rak buku</span></button>
-            <div className="nabi-reader-title"><h2 id="nabi-reader-title">{activeNabi.nama}</h2><span>{isCover ? 'Sampul & pengantar' : `Halaman ${safePage + 1} dari ${totalPages}`}</span></div>
+            <button type="button" className="nabi-reader-btn nabi-reader-back" aria-label="Kembali ke rak buku" onClick={requestCloseBook}><ArrowLeft size={18}/><span>Rak buku</span></button>
+            <div className="nabi-reader-title"><h2 id="nabi-reader-title">{activeNabi.nama}</h2><span>{isCover ? 'Sampul buku' : isReflection ? 'Hikmah & keteladanan' : `Bagian ${safePage + 1} dari ${totalPages}`}</span></div>
             <div className="nabi-reader-actions">
               <button type="button" className="nabi-reader-btn" onClick={() => handleToggleStorySpeech(speechText)} aria-label={isSpeakingStory ? 'Hentikan cerita' : 'Bacakan cerita'} aria-pressed={isSpeakingStory}>{isSpeakingStory ? <Square size={18}/> : <Volume2 size={18}/>}<span>{isSpeakingStory ? 'Hentikan' : 'Bacakan'}</span></button>
-              <button type="button" aria-label={isRead ? 'Batalkan tanda selesai' : 'Tandai selesai'} aria-pressed={isRead} className={`nabi-reader-btn ${isRead ? 'nabi-done' : ''}`} onClick={() => toggleRead(activeNabi.id)}><Check size={18}/><span>{isRead ? 'Selesai' : 'Tandai'}</span></button>
-              <button type="button" className="nabi-reader-btn nabi-close" aria-label="Tutup buku" onClick={closeBook}><X size={21}/></button>
+              <button type="button" aria-label={isRead ? 'Batalkan tanda selesai' : 'Tandai selesai'} aria-pressed={isRead} className={`nabi-reader-btn folio-mark-read ${isRead ? 'nabi-done' : ''}`} onClick={() => toggleRead(activeNabi.id)}><Check size={18}/><span>{isRead ? 'Selesai' : 'Tandai'}</span></button>
+              <button type="button" className="nabi-reader-btn nabi-close" aria-label="Tutup buku" onClick={requestCloseBook}><X size={21}/></button>
             </div>
           </header>
           {readerNotice && <div className="nabi-notice" role="status">{readerNotice}</div>}
-          <div ref={readerScroll} className="nabi-reader-scroll" onTouchStart={e => {
-            if (e.touches.length === 1) touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-            else touchStart.current = null;
-          }} onTouchEnd={e => {
-            const start = touchStart.current; touchStart.current = null;
-            if (!start || e.changedTouches.length !== 1 || (e.target as Element).closest('button, input, a')) return;
-            const dx = e.changedTouches[0].clientX - start.x, dy = e.changedTouches[0].clientY - start.y;
-            if (Math.abs(dx) > 75 && Math.abs(dx) > Math.abs(dy) * 1.8) goPage(safePage + (dx < 0 ? 1 : -1));
-          }} onTouchCancel={() => { touchStart.current = null; }}>
-            <div key={`${activeNabi.id}-${safePage}`} className={`nabi-spread nabi-flip-${direction}`}>
-              <figure className="nabi-spread-art">
-                <img src={artPath(chapterId ?? activeNabi.id)} alt={chapterArtLabel[artKey] ?? `Ilustrasi tema kisah ${activeNabi.nama}`} decoding="async"/>
-                <figcaption><span>{chapterArtLabel[artKey] ?? (isCover ? 'Sampul buku' : 'Ilustrasi tema kisah')}</span><strong lang="ar" dir="rtl" className="font-arabic">{activeNabi.namaArab}</strong></figcaption>
-              </figure>
-              <article className="nabi-page">
-                <div className="nabi-page-meta"><span>{isCover ? 'Pengantar' : `Bagian ${safePage + 1}`}</span>{activeNabi.ululAzmi && <span><Star size={13} fill="currentColor"/> Ulul Azmi</span>}</div>
-                {isCover ? <>
-                  <h1>{activeNabi.nama}</h1>
-                  <p className="nabi-page-sub">{themes[activeNabi.id - 1]}</p>
-                  {renderDetails(activeNabi)}
-                  <button type="button" className="nabi-primary nabi-start-reading" onClick={() => goPage(0)}><BookOpen size={18}/> Mulai membaca <ChevronRight size={18}/></button>
-                  {safeSavedPage(activeNabi, positions) > 0 && <button type="button" className="nabi-restart" onClick={() => goPage(safeSavedPage(activeNabi, positions))}><Bookmark size={15}/> Lanjutkan halaman {safeSavedPage(activeNabi, positions) + 1}</button>}
-                </> : <>
-                  <h1>{activeNabi.nama}</h1>
-                  <div className="nabi-story-text"><p>{pageText}</p></div>
-                  {isLastPage && <section className="nabi-hikmah"><h3>Hikmah &amp; Keteladanan</h3><ul className="nabi-list">{activeNabi.hikmah.map((h, i) => <li key={i}>{h}</li>)}</ul></section>}
-                  <button type="button" className="nabi-details-toggle" aria-expanded={showDetails} onClick={() => setShowDetails(v => !v)}><BookOpen size={17}/>{showDetails ? 'Sembunyikan profil dan dalil' : 'Profil nabi & dalil Al-Qur’an'}<ChevronRight size={17} className={showDetails ? 'nabi-rotate' : ''}/></button>
-                  {showDetails && renderDetails(activeNabi)}
-                </>}
-                <div className="nabi-page-foot"><span>Lentera Ibrahim</span><span>{isCover ? 'Sampul' : `${String(safePage + 1).padStart(2, '0')} / ${String(totalPages).padStart(2, '0')}`}</span></div>
-              </article>
-            </div>
+          <div ref={readerScroll} className="nabi-reader-scroll folio-reader-scroll">
+            <ProphetBookFlip key={activeNabi.id} ref={flipRef} page={safePage} lastPage={totalPages}
+              renderSide={renderBookSide} onCommit={commitPage} onBusy={setReaderBusy}
+              onStart={() => { stopAllAudio(); setShowDetails(false); }}/>
           </div>
+          {isCover && showDetails && !readerBusy && <aside className="folio-cover-details" aria-label="Profil nabi dan dalil Al-Qur'an">
+            <div className="folio-details-heading"><h2>{activeNabi.nama}</h2><button type="button" aria-label="Tutup profil" onClick={() => setShowDetails(false)}><X size={20}/></button></div>
+            {renderDetails(activeNabi)}
+          </aside>}
           <footer className="nabi-reader-controls">
             <div className="nabi-pager" aria-label="Pilih halaman buku">
-              <button type="button" onClick={() => goPage(-1)} aria-current={isCover ? 'page' : undefined}>Sampul</button>
-              {activeNabi.halamanCerita.map((_, i) => <button key={i} type="button" aria-label={`Halaman ${i + 1}`} aria-current={safePage === i ? 'page' : undefined} onClick={() => goPage(i)}>{i + 1}</button>)}
+              <button type="button" disabled={readerBusy} onClick={() => goPage(-1)} aria-current={isCover ? 'page' : undefined}>Sampul</button>
+              {activeNabi.halamanCerita.map((_, i) => <button key={i} type="button" aria-label={`Halaman ${i + 1}`} disabled={readerBusy} aria-current={safePage === i ? 'page' : undefined} onClick={() => goPage(i)}>{i + 1}</button>)}
+              <button type="button" disabled={readerBusy} aria-current={isReflection ? 'page' : undefined} onClick={() => goPage(totalPages)}>Hikmah</button>
+            </div>
+            <div className="folio-mobile-controls">
+              <button type="button" className="nabi-reader-btn" aria-label="Halaman sebelumnya" disabled={isCover || readerBusy} onClick={() => goPage(safePage - 1)}><ChevronLeft size={22}/></button>
+              <div className="folio-mobile-progress">
+                <div className="folio-progress-track" role="progressbar" aria-label="Kemajuan membaca" aria-valuemin={0} aria-valuemax={totalPages+2} aria-valuenow={safePage+2}><i style={{width: `${100*(safePage+2)/(totalPages+2)}%`}}/></div>
+                <div className="folio-progress-caption"><span>{isCover ? 'Ketuk sampul untuk membaca' : 'Geser halaman atau gunakan panah'}</span><strong>{safePage+2} / {totalPages+2}</strong></div>
+              </div>
+              <button type="button" className="nabi-primary" aria-label={isReflection ? 'Selesai membaca' : 'Halaman berikutnya'} disabled={readerBusy} onClick={isReflection ? finishAndNext : () => goPage(safePage+1)}>{isReflection ? <Check size={22}/> : <ChevronRight size={22}/>}</button>
             </div>
             <div className="nabi-nav">
-              <button type="button" className="nabi-reader-btn" disabled={isCover} onClick={() => goPage(safePage - 1)}><ChevronLeft size={21}/> Sebelumnya</button>
-              {!isLastPage ? <button type="button" className="nabi-primary" onClick={() => goPage(safePage + 1)}>{isCover ? 'Buka buku' : 'Berikutnya'} <ChevronRight size={21}/></button> : <button type="button" className="nabi-primary" onClick={finishAndNext}><Check size={18}/> {nextNabi ? 'Selesai & lanjut' : 'Selesai & kembali'}</button>}
+              <button type="button" className="nabi-reader-btn" disabled={isCover || readerBusy} onClick={() => goPage(safePage - 1)}><ChevronLeft size={21}/> Sebelumnya</button>
+              {!isLastPage ? <button type="button" className="nabi-primary" disabled={readerBusy} onClick={() => goPage(safePage + 1)}>{isCover ? 'Buka buku' : 'Berikutnya'} <ChevronRight size={21}/></button> : <button type="button" className="nabi-primary" disabled={readerBusy} onClick={finishAndNext}><Check size={18}/> {nextNabi ? 'Selesai & lanjut' : 'Selesai & kembali'}</button>}
             </div>
           </footer>
         </dialog>, document.body)}
