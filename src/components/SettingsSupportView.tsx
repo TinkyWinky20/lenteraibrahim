@@ -364,10 +364,10 @@ export const SupportView: React.FC<{ onToast: (msg: string) => void; onBack: () 
           </h2>
           <div className="mx-auto mt-5 mb-4 w-12 border-t border-[#E8CE8B]/65" aria-hidden="true" />
           <p className="text-sm leading-relaxed text-[#F7F3E8] max-w-lg mx-auto">
-            Lentera Ibrahim dibangun dengan ikhlas untuk menemani ibadah dan belajar. Aplikasi ini dapat digunakan secara gratis, tanpa meminta imbalan dalam bentuk materi.
+            Lentera Ibrahim dibangun dengan ikhlas dan dapat digunakan gratis, tanpa imbalan materi.
           </p>
           <p className="mt-3 text-sm leading-relaxed font-medium text-[#F4DFA6] max-w-lg mx-auto">
-            Jika Lentera Ibrahim bermanfaat, mohon luangkan waktu untuk membaca Surah Al-Fatihah dan mendoakan beliau sebagai bentuk terima kasih.
+            Jika aplikasi ini bermanfaat, mohon bacakan Surah Al-Fatihah dan doakan beliau sebagai bentuk terima kasih.
           </p>
         </div>
       </section>
@@ -396,9 +396,12 @@ export const SupportView: React.FC<{ onToast: (msg: string) => void; onBack: () 
           {alFatihah.map(ayah => (
             <div key={ayah.numberInSurah} className="py-2.5 sm:py-3">
               <p lang="ar" dir="rtl" className="font-arabic text-[clamp(1.65rem,5.8vw,2rem)] text-[#1B5E4B] leading-[2.05] text-right">
-                {ayah.arabic}{' '}
-                <span className="inline-flex items-center justify-center align-middle w-6 h-6 text-[13px] leading-none text-[#80662D] border border-[#CDBB88] rounded-full mx-1 tabular-nums" aria-label={`Ayat ${ayah.numberInSurah}`}>
-                  {ayah.numberInSurah.toLocaleString('ar-EG')}
+                {ayah.arabic.slice(0, ayah.arabic.lastIndexOf(' '))}{' '}
+                <span className="whitespace-nowrap">
+                  {ayah.arabic.slice(ayah.arabic.lastIndexOf(' ') + 1)}{' '}
+                  <span className="inline-flex items-center justify-center align-middle w-6 h-6 text-[13px] leading-none text-[#80662D] border border-[#CDBB88] rounded-full mx-1 tabular-nums" aria-label={`Ayat ${ayah.numberInSurah}`}>
+                    {ayah.numberInSurah.toLocaleString('ar-EG')}
+                  </span>
                 </span>
               </p>
               {showTranslation && (
