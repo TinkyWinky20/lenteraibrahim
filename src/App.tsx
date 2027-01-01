@@ -1,3 +1,5 @@
+import { isAndroidAdhan } from './services/androidAdhan';
+import { useAndroidAdhan } from './hooks/useAndroidAdhan';
 import { lazy, Suspense, useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { Sidebar } from './components/Sidebar';
 import { HomeView } from './components/HomeView';
@@ -131,6 +133,7 @@ export default function App() {
   const activeMethod = progress.settings.methodAuto === false ? progress.settings.method : getDefaultMethodForCountry(city.country);
   const [gpsStatus, setGpsStatus] = useState<string | null>(null);
   const [detectingGps, setDetectingGps] = useState(false);
+  const [gpsVerifiedAt, setGpsVerifiedAt] = useState(0);
   const gpsToken = useRef(0);
   const gpsBusy = useRef(false);
   const latestSettings = useRef(progress.settings);
@@ -157,6 +160,7 @@ export default function App() {
         const methodAuto = explicit || prev.settings.methodAuto !== false || prev.settings.gpsCity?.country !== detected.country;
         return { ...prev, settings: { ...prev.settings, locationMode: 'auto', gpsCity: detected, cityId: '', methodAuto, method: methodAuto ? getDefaultMethodForCountry(detected.country) : prev.settings.method } };
       });
+      setGpsVerifiedAt(Date.now());
       if (explicit) showToast(`Lokasi ditemukan: ${detected.name}`);
       return true;
     } catch (error) {
@@ -196,7 +200,7 @@ export default function App() {
       // On resume, recheck previously granted permission without repeating the prompt.
       try {
         const p = await navigator.permissions?.query({ name: 'geolocation' });
-        if (p?.state === 'granted' || (!p && latestSettings.current.gpsCity)) void requestGps();
+        if (p?.state === 'granted' || ((!p || isAndroidAdhan) && latestSettings.current.gpsCity)) void requestGps();
       } catch { if (latestSettings.current.gpsCity) void requestGps(); }
     };
     document.addEventListener('visibilitychange', refresh);
@@ -210,6 +214,7 @@ export default function App() {
   const [prayerResult, setPrayerResult] = useState<{key:string; data:PrayerTimesData} | null>(null);
   const prayerData = prayerResult?.key === scheduleKey ? prayerResult.data : getFallbackPrayerTimes(city);
   const loadingPrayer = city.id !== 'unconfirmed' && prayerResult?.key !== scheduleKey;
+  const androidAdhan = useAndroidAdhan(city, activeMethod, prayerDateKey, mode === 'auto', detectingGps, gpsVerifiedAt);
 
   // Active pastel background color
   const activeTheme =
@@ -780,6 +785,7 @@ export default function App() {
           {activePage === 'pengaturan' && (
             <SettingsView
               progress={progress}
+              androidAdhan={androidAdhan}
               onUpdateSettings={updateSettings}
               activeCity={city}
               activeMethod={activeMethod}
@@ -790,6 +796,7 @@ export default function App() {
               onOpenLogin={() => setShowLogin(true)}
               onResetAll={() => {
                 gpsToken.current++; gpsBusy.current = false; setDetectingGps(false); setGpsStatus(null);
+                if (androidAdhan.native && androidAdhan.state?.enabled) void androidAdhan.configure(false, androidAdhan.state.prayers, androidAdhan.state.mode);
                 setProgress(resetAllProgress());
                 showToast('Riwayat belajar telah dihapus');
               }}

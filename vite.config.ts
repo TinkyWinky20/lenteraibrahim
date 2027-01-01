@@ -5,12 +5,12 @@ import path from 'path';
 import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 
-export default defineConfig(() => {
+export default defineConfig(({ mode }) => {
   return {
     plugins: [
       react(),
       tailwindcss(),
-      VitePWA({
+      mode !== 'android' && VitePWA({
         registerType: 'autoUpdate',
         includeAssets: [
           'favicon-64x64.png',

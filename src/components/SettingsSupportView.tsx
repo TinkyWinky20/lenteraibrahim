@@ -1,3 +1,5 @@
+import { AdhanSettings } from './AdhanSettings';
+import type { AndroidAdhanController } from '../hooks/useAndroidAdhan';
 import React, { useState } from 'react';
 import { CustomModuleIcon } from './MenuIcons';
 import {
@@ -26,6 +28,7 @@ export const PASTEL_THEMES: { id: PastelTheme; label: string; bg: string; swatch
 
 interface SettingsViewProps {
   progress: UserProgress;
+  androidAdhan: AndroidAdhanController;
   onUpdateSettings: (patch: Partial<UserSettings>) => void;
   activeCity: CityInfo;
   activeMethod: PrayerMethod;
@@ -41,6 +44,7 @@ interface SettingsViewProps {
 
 export const SettingsView: React.FC<SettingsViewProps> = ({
   progress,
+  androidAdhan,
   onUpdateSettings,
   activeCity, activeMethod, onSelectCity, onRequestGps, detectingGps, gpsStatus,
   onOpenLogin,
@@ -144,6 +148,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
         </div>
       </section>
+
+      <AdhanSettings controller={androidAdhan} city={activeCity} />
 
       {/* Pastel Background Theme Picker */}
       <section className="rounded-2xl bg-[#FCF9F2] border border-[#E6DEC8] p-5 space-y-3.5">
