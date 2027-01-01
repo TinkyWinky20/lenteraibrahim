@@ -122,6 +122,13 @@ export const SusunKalamView: React.FC<SusunKalamViewProps> = ({
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
+  // Keep the title and controls visible when entering or leaving a mobile mission.
+  useEffect(() => {
+    if (window.matchMedia('(max-width: 767px)').matches) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }, [selectedNum, mode]);
+
   useEffect(() => {
     fetchEquranSurahList()
       .then((data) => setSurahs(data))
@@ -886,8 +893,6 @@ export const SusunKalamView: React.FC<SusunKalamViewProps> = ({
                 >
                   &#8635; Mulai Ulang dari Ayat 1
                 </button>
-
-
               </div>
             </div>
           </div>
