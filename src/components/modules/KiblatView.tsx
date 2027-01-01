@@ -381,7 +381,7 @@ export const KiblatView: React.FC<KiblatViewProps> = ({ city, onToast, onBack })
         {tab === 'kompas' && (
           <div className="flex flex-col items-center gap-6">
             {/* High-Precision Compass Stage */}
-            <div className="relative w-full max-w-72 aspect-square sm:max-w-[340px] flex items-center justify-center">
+            <div className="kiblat-compass-stage relative w-full max-w-72 aspect-square sm:max-w-[340px] flex items-center justify-center">
               {/* Fixed Top Lubber Marker (direction phone is facing) */}
               <div className="absolute -top-2 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center">
                 <div

@@ -66,6 +66,13 @@ export const DoaView: React.FC<DoaViewProps> = ({
   const selectedDoaId = progress.doaLastState?.doaId ?? null;
   const favoriteDoas = progress.favoriteDoas ?? [];
 
+  // Reset the mobile reading position only when opening a different category or prayer.
+  useEffect(() => {
+    if (window.matchMedia('(max-width: 767px)').matches) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }, [selectedCategoryId, selectedDoaId]);
+
   const categoryCounts = useMemo(() => {
     const map: Record<string, number> = {};
     DOA_CATEGORIES.forEach((c) => {

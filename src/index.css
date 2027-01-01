@@ -409,7 +409,7 @@
 .module-content .mission-mode-grid > button img { width:100%; height:clamp(64px, 20vw, 112px); object-fit:contain; }
 .module-content .mission-mode-grid > button[aria-pressed="true"] { border-color:#1F6352; }
 .module-content .mission-mode-grid > button > span { position:static; align-self:flex-end; margin-bottom:4px; }
-.module-content .mission-mode-grid > button:not(:has(>span)) { padding-top:22px; }
+.module-content .mission-mode-grid:has(> button > span) > button:not(:has(>span)) { padding-top:40px; }
 .module-content .mission-mushaf > button { min-width:0; }
 .module-content .mission-heading { border-bottom:1px solid rgba(234,179,8,.25); }
 .module-content .mission-arabic { max-width:42%; line-height:1.45; overflow-wrap:anywhere; }
@@ -448,7 +448,7 @@
   .module-content .mission-mushaf > button > div { line-height:1.4; overflow-wrap:break-word; }
   .module-content .mission-mode-grid { gap:10px; }
   .module-content .mission-mode-grid > button { padding:10px 7px; min-height:140px; justify-content:start; }
-  .module-content .mission-mode-grid > button:not(:has(>span)) { padding-top:10px; }
+  .module-content .mission-mode-grid:has(> button > span) > button:not(:has(>span)) { padding-top:30px; }
   .module-content .mission-mode-grid > button img { height:clamp(58px,19vw,100px); margin-bottom:6px; }
   .module-content .mission-mode-grid > button > div { line-height:1.4; }
   .module-content .mission-mode-grid > button > span { align-self:center; }
@@ -478,10 +478,10 @@
   /* Short category choices: compact two-column cards, with full labels. */
   .module-content .category-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
   .module-content .category-grid > button { position:relative; padding:12px; gap:8px; flex-direction:column; align-items:flex-start; justify-content:flex-start; min-height:108px; }
-  .module-content .category-grid > button > .flex:first-child { flex-direction:column; align-items:flex-start; gap:8px; width:100%; }
+  .module-content .category-grid > button > div.flex:first-child { flex-direction:column; align-items:flex-start; gap:8px; width:100%; }
   .module-content .category-grid > button > div:not(.flex) { width:100%; padding:0; flex:initial; }
   .module-content .category-grid > button > span:first-child,
-  .module-content .category-grid > button > .flex:first-child > :first-child { width:40px; height:40px; border-radius:12px; flex-shrink:0; }
+  .module-content .category-grid > button > div.flex:first-child > :first-child { width:40px; height:40px; border-radius:12px; flex-shrink:0; }
   .module-content .category-grid > button > svg:last-child { position:absolute; right:10px; top:14px; width:15px; height:15px; }
   .module-content .category-grid > button .truncate { overflow:visible; text-overflow:clip; white-space:normal; }
   .module-content .category-grid > button .text-base,.module-content .category-grid > button .text-sm { font-size:13px; line-height:1.35; }
@@ -525,7 +525,7 @@
   .module-content .jenazah-heading > button { justify-self:start; }
   .module-content .jenazah-stage-grid { gap:7px; }
   .module-content .jenazah-stage-grid > button { padding:9px 7px; gap:6px; }
-  .module-content .jenazah-stage-grid .truncate { white-space:normal; overflow:visible; }
+  .module-content .jenazah-stage-grid .truncate { white-space:normal; overflow-wrap:anywhere; overflow:visible; }
   .module-content .story-book-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
   .module-content .story-book-grid > button { padding:10px; }
   .module-content .story-book-grid > button .truncate { white-space:normal; max-width:100%; }
@@ -544,4 +544,15 @@
   .module-content .category-grid > button { padding:10px; }
   .module-content .ramadhan-menu-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .module-content .story-book-grid > button { padding:8px; }
+  .module-content .jenazah-stage-grid > button { padding:8px 5px; gap:5px; }
+  .module-content .jenazah-stage-grid > button > span { width:22px; height:24px; }
+  .module-content .jenazah-stage-grid .truncate { font-size:11px; }
+}
+@media (max-width: 639px) {
+  .module-content .quran-reader .quran-reading-header {
+    margin-inline:-12px; padding-inline:12px;
+  }
+}
+@media (max-width: 767px) {
+  .module-content .kiblat-compass-stage { max-width:min(18rem, calc(100% - 16px)); }
 }
