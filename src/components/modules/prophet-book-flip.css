@@ -159,3 +159,18 @@
   .folio-face-content .folio-coverface { height: 100%; max-height: none; }
 }
 @media(max-width: 360px) { .folio-mobile-controls { gap: 7px; } .folio-progress-caption { font-size: 8px; } .folio-cover-labels { font-size: 9px; } }
+
+/* Prepare hidden paper faces before the turn. The current spread remains the
+   exact same mounted DOM until the compositor can draw the animated leaf. */
+.folio-reader-scroll { overflow-anchor:none; }
+.folio-live { position:relative; }
+.folio-underlay { position:absolute; inset:0; min-height:0; width:100%; height:100%; pointer-events:none; }
+.folio-turning .folio-underlay, .folio-turning .folio-leaf { visibility:hidden; }
+.folio-turning[data-turn-ready=true] .folio-live { visibility:hidden; }
+.folio-turning[data-turn-ready=true] .folio-underlay,
+.folio-turning[data-turn-ready=true] .folio-leaf { visibility:visible; }
+.folio-turning:not([data-turn-ready=true])::after { opacity:0; }
+.folio-segment { backface-visibility:visible; }
+.folio-face { -webkit-backface-visibility:hidden; }
+.folio-turning .folio-live { overflow:visible; }
+.folio-stage.folio-mobile .folio-underlay { min-height:0; }

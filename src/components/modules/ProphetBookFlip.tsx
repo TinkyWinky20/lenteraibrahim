@@ -2,7 +2,7 @@ import React, { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, use
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 type Side = 'left' | 'right' | 'mobile';
-type Turn = { from: number; to: number; width: number; height: number; mobile: boolean; forward: boolean; progress: number; after?: () => void };
+type Turn = { from: number; to: number; width: number; height: number; mobile: boolean; forward: boolean; progress: number; ready: boolean; strips: number; after?: () => void };
 type Gesture = { pointer: number; x: number; y: number; target: number | null; corner: boolean; started: boolean };
 export interface ProphetBookFlipRef { turnTo: (target: number, onFinished?: () => void) => void }
 interface Props {
@@ -26,7 +26,7 @@ export const ProphetBookFlip = forwardRef<ProphetBookFlipRef, Props>(function Pr
   const stripRefs = useRef<(HTMLDivElement | null)[]>([]);
   const active = useRef<Turn | null>(null);
   const gesture = useRef<Gesture | null>(null);
-  const pendingAnimation = useRef(false);
+  const pendingGoal = useRef<number | null>(null);
   const [turn, setTurn] = useState<Turn | null>(null);
   const [mobile, setMobile] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches);
   const cb = useRef({ onCommit, onBusy, onStart });
@@ -52,18 +52,19 @@ export const ProphetBookFlip = forwardRef<ProphetBookFlipRef, Props>(function Pr
     const node = stage.current;
     if (!t || !node) return;
     t.progress = clamp(p);
+    if (!t.ready) return;
     const position = t.progress;
     // Curl is strongest in the middle, vanishing at the start and end.
     const bend = Math.sin(position * Math.PI) * 1.12;
     const sign = t.forward ? 1 : -1;
-    const part = t.width / STRIPS;
+    const part = t.width / t.strips;
     let x = 0, z = 0;
-    for (let i = 0; i < STRIPS; i++) {
+    for (let i = 0; i < t.strips; i++) {
       const s = stripRefs.current[i];
-      const theta = Math.PI * position + bend * ((i + 0.5) / STRIPS - 0.5);
+      const theta = Math.PI * position + bend * ((i + 0.5) / t.strips - 0.5);
       if (s) {
         s.style.transform = `translate3d(${x}px,0,${z}px) rotateY(${-sign * theta}rad)`;
-        s.style.setProperty('--paper-light', String(Math.min(0.42, Math.abs(Math.sin(theta)) * (0.11 + i/STRIPS * 0.16))));
+        s.style.setProperty('--paper-light', String(Math.min(0.42, Math.abs(Math.sin(theta)) * (0.11 + i/t.strips * 0.16))));
       }
       x += sign * part * Math.cos(theta);
       z += part * Math.sin(theta);
@@ -79,13 +80,11 @@ export const ProphetBookFlip = forwardRef<ProphetBookFlipRef, Props>(function Pr
   function complete(commit: boolean) {
     const t = active.current;
     cancelAnimationFrame(frame.current);
-    pendingAnimation.current = false;
+    pendingGoal.current = null;
     active.current = null;
     gesture.current = null;
-    if (stage.current) {
-      stage.current.style.removeProperty('transform');
-      stage.current.style.removeProperty('--fold-strength');
-    }
+    // React commits the new live spread and removes the temporary faces together.
+    // Leave the final geometry in place until that commit's layout effect.
     setTurn(null);
     if (t && commit) cb.current.onCommit(t.to);
     cb.current.onBusy(false);
@@ -95,10 +94,12 @@ export const ProphetBookFlip = forwardRef<ProphetBookFlipRef, Props>(function Pr
   function animateTo(goal: number) {
     const t = active.current;
     if (!t) return;
+    if (!t.ready) { pendingGoal.current = goal; return; }
+    pendingGoal.current = null;
     cancelAnimationFrame(frame.current);
     const start = t.progress;
     const length = Math.abs(goal - start);
-    const duration = goal === 1 ? Math.max(250, 780 * length) : Math.max(160, 340 * length);
+    const duration = goal === 1 ? Math.max(230, 690 * length) : Math.max(160, 300 * length);
     let time = 0;
     const tick = (now: number) => {
       if (!active.current) return;
@@ -122,22 +123,53 @@ export const ProphetBookFlip = forwardRef<ProphetBookFlipRef, Props>(function Pr
     const box = stage.current.getBoundingClientRect();
     const t: Turn = {
       from: page, to: target, mobile, forward: target > page,
-      width: box.width / (mobile ? 1 : 2), height: box.height, progress: 0, after,
+      width: box.width / (mobile ? 1 : 2), height: box.height, progress: 0,
+      ready: false, strips: mobile ? 12 : STRIPS, after,
     };
     active.current = t;
-    pendingAnimation.current = immediate;
+    pendingGoal.current = immediate ? 1 : null;
     cb.current.onBusy(true);
     setTurn(t);
     return true;
   }
 
   useLayoutEffect(() => {
-    if (!turn) return;
-    paint(active.current?.progress ?? 0);
-    if (pendingAnimation.current) {
-      pendingAnimation.current = false;
-      animateTo(1);
+    const node = stage.current;
+    if (!node) return;
+    // Clear inline transforms only after the stable spread has been rendered.
+    if (!turn) {
+      node.removeAttribute('data-turn-ready');
+      node.style.removeProperty('transform');
+      node.style.removeProperty('--fold-strength');
+      return;
     }
+    let cancelled = false;
+    let prepareFrame = 0;
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    // The live source remains unchanged and visible while the destination and
+    // paper strips mount offscreen. Decode all the actual image elements and
+    // give the compositor a frame before swapping layers.
+    const images = [...node.querySelectorAll<HTMLImageElement>('.folio-underlay img, .folio-leaf img')];
+    const decoded = Promise.allSettled(images.map(img => img.decode()));
+    const timeoutPromise = new Promise<void>(resolve => { timeout = setTimeout(resolve,900); });
+    void Promise.race([decoded, timeoutPromise]).then(() => {
+      clearTimeout(timeout);
+      if (cancelled || active.current !== turn) return;
+      prepareFrame = requestAnimationFrame(() => {
+        if (cancelled || active.current !== turn) return;
+        turn.ready = true;
+        paint(turn.progress);
+        // Both the front and back are now ready before revealing the moving paper.
+        node.setAttribute('data-turn-ready','true');
+        const goal = pendingGoal.current;
+        if (goal !== null) animateTo(goal);
+      });
+    });
+    return () => {
+      cancelled = true;
+      clearTimeout(timeout);
+      cancelAnimationFrame(prepareFrame);
+    };
   }, [turn]);
 
   useImperativeHandle(ref, () => ({ turnTo(target, after) { begin(target, true, after); } }), [page, lastPage, mobile]);
@@ -204,17 +236,23 @@ export const ProphetBookFlip = forwardRef<ProphetBookFlipRef, Props>(function Pr
         onPointerUp={e => pointerUp(e)}
         onPointerCancel={e => pointerUp(e, true)}
       >
-        <div className="folio-spread" inert={locked} aria-hidden={locked || undefined}>
-          {mobile ? renderSide(turn ? destination : page, 'mobile', !locked) : <>
-            {renderSide(leftPage, 'left', !locked)}
-            {renderSide(rightPage, 'right', !locked)}
+        <div className="folio-spread folio-live" inert={locked} aria-hidden={locked || undefined}>
+          {mobile ? renderSide(page, 'mobile', !locked) : <>
+            {renderSide(page, 'left', !locked)}
+            {renderSide(page, 'right', !locked)}
           </>}
         </div>
+        {turn && <div className="folio-spread folio-underlay" inert aria-hidden="true">
+          {mobile ? renderSide(destination, 'mobile', false) : <>
+            {renderSide(leftPage, 'left', false)}
+            {renderSide(rightPage, 'right', false)}
+          </>}
+        </div>}
         {turn && <div className={`folio-leaf ${turn.forward ? 'folio-forward' : 'folio-backward'}`} aria-hidden="true" inert>
-          {Array.from({ length: STRIPS }, (_, i) => {
-            const part = turn.width / STRIPS;
-            const frontIndex = turn.forward ? i : STRIPS - 1 - i;
-            const backIndex = STRIPS - 1 - frontIndex;
+          {Array.from({ length: turn.strips }, (_, i) => {
+            const part = turn.width / turn.strips;
+            const frontIndex = turn.forward ? i : turn.strips - 1 - i;
+            const backIndex = turn.strips - 1 - frontIndex;
             const frontSide = turn.mobile ? 'mobile' : turn.forward ? 'right' : 'left';
             const backSide = turn.mobile ? 'mobile' : turn.forward ? 'left' : 'right';
             return <div className="folio-segment" key={i} ref={node => { stripRefs.current[i] = node; }} style={{

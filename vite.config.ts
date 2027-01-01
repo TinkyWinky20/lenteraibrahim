@@ -14,6 +14,8 @@ export default defineConfig(() => {
         registerType: 'autoUpdate',
         includeAssets: [
           'favicon-64x64.png',
+          'favicon-lentera-32.png',
+          'favicon-lentera-64.png',
           'apple-touch-icon.png',
           'assets/aistudio/Lentera_Ibrahim_63f0a979.webp',
         ],

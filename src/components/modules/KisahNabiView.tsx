@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft, BookOpen, Check, ChevronLeft, ChevronRight, MapPin, Pause,
   Play, Search, Square, Star, Users, Volume2, X, Bookmark,
@@ -39,6 +39,27 @@ const themes = [
   'Rahmat bagi semesta alam',
 ];
 const artPath = prophetCover;
+// Decode the selected illustration before the dialog becomes visible. Keep the
+// small original WebP files warm for the next/previous leaf, not the entire library.
+const warmImages = new Map<string, { image: HTMLImageElement; ready: Promise<void> }>();
+function warmImage(src: string) {
+  const existing = warmImages.get(src);
+  if (existing) return existing.ready;
+  const image = new Image();
+  image.src = src;
+  const ready = image.decode().catch(() => { warmImages.delete(src); });
+  warmImages.set(src, {image, ready});
+  // Cap retained decoded art. Older files can still be loaded from the SW cache.
+  while (warmImages.size > 16) warmImages.delete(warmImages.keys().next().value!);
+  return ready;
+}
+const warmBookPage = (nabi: KisahNabiItem, page: number) =>
+  warmImage(page < 0 || page >= nabi.halamanCerita.length ? prophetCover(nabi.id) : prophetChapter(nabi.id,page));
+const preloadBook = (nabi: KisahNabiItem, page: number) => {
+  void warmBookPage(nabi,page);
+  if (page < nabi.halamanCerita.length) void warmBookPage(nabi,page+1);
+  if (page > -1) void warmBookPage(nabi,page-1);
+};
 const readState = <T,>(key: string, fallback: T): T => {
   try { return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback; } catch { return fallback; }
 };
@@ -75,6 +96,7 @@ export const KisahNabiView: React.FC<KisahNabiViewProps> = ({ onToast, onBack })
   const dialogRef = useRef<HTMLDialogElement>(null);
   const readerScroll = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
+  const openRequest = useRef(0);
   const isOpen = selectedId !== null;
   const activeNabi = useMemo(() => KISAH_25_NABI.find(n => n.id === selectedId) ?? null, [selectedId]);
 
@@ -86,7 +108,7 @@ export const KisahNabiView: React.FC<KisahNabiViewProps> = ({ onToast, onBack })
     return () => window.clearTimeout(timeout);
   }, [readerNotice]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!isOpen || !dialogRef.current) return;
     const dialog = dialogRef.current;
     const previousOverflow = document.body.style.overflow;
@@ -99,9 +121,13 @@ export const KisahNabiView: React.FC<KisahNabiViewProps> = ({ onToast, onBack })
     };
   }, [isOpen]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     readerScroll.current?.scrollTo({ top: 0, behavior: 'instant' });
   }, [selectedId, pageIdx]);
+  useEffect(() => {
+    if (activeNabi) preloadBook(activeNabi, pageIdx);
+  }, [activeNabi, pageIdx]);
+  useEffect(() => () => { openRequest.current++; }, []);
 
   const announce = (message: string) => {
     setReaderNotice(message);
@@ -163,17 +189,28 @@ export const KisahNabiView: React.FC<KisahNabiViewProps> = ({ onToast, onBack })
     };
   }, [activeNabi]);
 
-  const openBook = (nabi: KisahNabiItem) => {
+  const openBook = async (nabi: KisahNabiItem) => {
+    const request = ++openRequest.current;
     if (!isOpen) openerRef.current = document.activeElement as HTMLElement;
+    const page = safeSavedPage(nabi, positions);
+    preloadBook(nabi,page);
+    // Keep the rack/previous book visible until the first illustration is decoded.
+    // Avoid blocking navigation indefinitely if there is a network failure.
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    try {
+      await Promise.race([warmBookPage(nabi,page), new Promise<void>(resolve => { timeout = setTimeout(resolve,900); })]);
+    } finally { clearTimeout(timeout); }
+    if (request !== openRequest.current) return;
     stopAllAudio();
     setReaderNotice('');
     setReaderBusy(false);
     setShowDetails(false);
     setSelectedId(nabi.id);
-    setPageIdx(safeSavedPage(nabi, positions));
+    setPageIdx(page);
   };
 
   const closeBook = () => {
+    openRequest.current++;
     stopAllAudio();
     setReaderNotice('');
     setShowDetails(false);
@@ -322,7 +359,7 @@ export const KisahNabiView: React.FC<KisahNabiViewProps> = ({ onToast, onBack })
       if (side === 'left') return <div className="folio-blank" />;
       return <section className="folio-coverface">
         <button type="button" className="folio-cover-artwork" aria-label={'Buka buku ' + nabi.nama} onClick={() => goPage(0)} tabIndex={interactive ? 0 : -1}>
-          <img src={prophetCover(nabi.id)} alt={'Ilustrasi sampul ' + nabi.nama} draggable={false}/>
+          <img src={prophetCover(nabi.id)} alt={'Ilustrasi sampul ' + nabi.nama} draggable={false} decoding="sync"/>
         </button>
         <div className="folio-cover-labels"><span>Kisah {String(nabi.id).padStart(2, '0')}</span><span>Lentera Ibrahim</span></div>
         <div className="folio-cover-imprint"><strong lang="ar" dir="rtl" className="font-arabic">{nabi.namaArab}</strong><h1>{nabi.nama}</h1><div className="folio-ornament" aria-hidden="true"><i/>◆<i/></div><p>{themes[nabi.id-1]}</p>
@@ -335,7 +372,7 @@ export const KisahNabiView: React.FC<KisahNabiViewProps> = ({ onToast, onBack })
     const title = reflection ? 'Hikmah & Keteladanan' : prophetChapterTitle(nabi.id, index);
     const illustration = reflection ? prophetCover(nabi.id) : prophetChapter(nabi.id,index);
     const left = <figure className="nabi-spread-art folio-picture-page">
-      <img src={illustration} alt={'Ilustrasi simbolik: ' + title} draggable={false}/>
+      <img src={illustration} alt={'Ilustrasi simbolik: ' + title} draggable={false} decoding="sync"/>
       <figcaption><strong lang="ar" dir="rtl" className="font-arabic">{nabi.namaArab}</strong></figcaption>
     </figure>;
     const story = reflection ? '' : nabi.halamanCerita[index];
@@ -357,11 +394,12 @@ export const KisahNabiView: React.FC<KisahNabiViewProps> = ({ onToast, onBack })
 
   return (
     <div className="nabi-library">
-      <button type="button" onClick={onBack} className="nabi-back"><ArrowLeft size={16}/> Kembali ke Beranda</button>
       <header className="nabi-library-header">
-        <div className="nabi-library-heading"><BookOpen size={29} strokeWidth={1.7}/><div><h1>Kisah 25 Nabi &amp; Rasul</h1><p>Perjalanan iman dan keteladanan</p></div></div>
+        <div className="nabi-library-heading">
+          <button type="button" onClick={onBack} className="nabi-back" aria-label="Kembali ke Beranda" title="Kembali ke Beranda"><ArrowLeft size={20}/></button>
+          <div><h1>Kisah 25 Nabi &amp; Rasul</h1><p><span>Perjalanan iman dan keteladanan</span><span className="nabi-read-count"> · {readIds.length} dari 25 buku dibaca</span></p></div>
+        </div>
         <div className="nabi-library-progress">
-          <span><strong>{readIds.length}</strong> dari 25 buku selesai</span>
           <div className="nabi-progress-track" role="progressbar" aria-label="Buku selesai dibaca" aria-valuenow={readIds.length} aria-valuemin={0} aria-valuemax={25}><i style={{ width: `${readIds.length / 25 * 100}%` }}/></div>
         </div>
       </header>
@@ -383,13 +421,14 @@ export const KisahNabiView: React.FC<KisahNabiViewProps> = ({ onToast, onBack })
             const done = readIds.includes(nabi.id);
             const pos = safeSavedPage(nabi, positions);
             return (
-              <button key={nabi.id} type="button" className="nabi-cover" onClick={() => openBook(nabi)} aria-label={`${nabi.nama}, ${done ? 'selesai dibaca' : pos >= 0 ? `lanjut halaman ${pos + 1}` : 'buka buku'}`}>
+              <button key={nabi.id} type="button" className="nabi-cover" onPointerEnter={() => preloadBook(nabi,pos)} onFocus={() => preloadBook(nabi,pos)} onClick={() => openBook(nabi)} aria-label={`${nabi.nama}, ${done ? 'selesai dibaca' : pos >= 0 ? `lanjut halaman ${pos + 1}` : 'buka buku'}`}>
                 <div className="nabi-cover-art"><img src={artPath(nabi.id)} alt="" loading={nabi.id <= 4 ? 'eager' : 'lazy'} decoding="async"/><span className="nabi-book-no">{String(nabi.id).padStart(2, '0')}</span>{done ? <span className="nabi-book-mark" title="Selesai"><Check size={15}/></span> : nabi.ululAzmi ? <span className="nabi-book-mark nabi-gold" title="Ulul Azmi"><Star size={14} fill="currentColor"/></span> : null}</div>
                 <div className="nabi-cover-label">
-                  <span lang="ar" dir="rtl" className="font-arabic nabi-cover-arabic">{nabi.namaArab}</span>
+                  <span lang="ar" dir="rtl" className="font-arabic nabi-cover-arabic" title={nabi.namaArab}>{nabi.namaArab.replace(/\s+(?:عَلَيْهِ السَّلَامُ|ﷺ)$/u,'')}</span>
                   <h2>{nabi.nama}</h2>
+                  <div className="nabi-cover-rule" aria-hidden="true"><i/><span>✦</span><i/></div>
                   <p>{themes[nabi.id - 1]}</p>
-                  <span className="nabi-cover-action">{done ? 'Baca lagi' : pos >= 0 ? <><Bookmark size={13}/> Lanjut halaman {pos + 1}</> : 'Buka buku'}<ChevronRight size={15}/></span>
+                  {done || pos >= 0 ? <span className="nabi-cover-action">{done ? <><Check size={12}/> Dibaca</> : <><Bookmark size={12}/> {pos === nabi.halamanCerita.length ? 'Lanjut hikmah' : `Bagian ${pos+1}`}</>}</span> : null}
                 </div>
               </button>
             );
