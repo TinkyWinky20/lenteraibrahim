@@ -1,20 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ArrowLeft,
-  BookOpen,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  MapPin,
-  Pause,
-  Play,
-  Search,
-  Square,
-  Star,
-  Users,
-  Volume2,
+  ArrowLeft, BookOpen, Check, ChevronLeft, ChevronRight, MapPin, Pause,
+  Play, Search, Square, Star, Users, Volume2, X, Bookmark,
 } from 'lucide-react';
+import { createPortal } from 'react-dom';
 import { KISAH_25_NABI, type KisahNabiItem } from '../../data/kisahNabiData';
+import './kisah-nabi.css';
 
 interface KisahNabiViewProps {
   onToast: (msg: string) => void;
@@ -28,51 +19,100 @@ interface DalilPayload {
 }
 
 const READ_STORAGE_KEY = 'lentera_kisah_nabi_read_v1';
+const POSITION_KEY = 'lentera_kisah_nabi_position_v1';
 const DALIL_CACHE_PREFIX = 'lentera_nabi_dalil_v1_';
+type Filter = 'all' | 'ulul-azmi' | 'unread' | 'read';
+type Position = Record<number, number>;
+
+const themes = [
+  'Awal kehidupan manusia', 'Kejujuran dan ilmu', 'Iman di tengah ujian',
+  'Seruan kepada kaum ‘Ad', 'Peringatan bagi kaum Tsamud', 'Keteguhan dalam tauhid',
+  'Menjaga kemuliaan akhlak', 'Bakti dan pengorbanan', 'Kabar gembira bagi keluarga',
+  'Kesabaran seorang ayah', 'Ketulusan dan pemaafan', 'Bersabar dalam kesulitan',
+  'Kejujuran dalam berdagang', 'Dakwah dan pembebasan', 'Saudara dalam dakwah',
+  'Amanah dan keteguhan', 'Keadilan dan kebijaksanaan', 'Syukur atas nikmat',
+  'Menyeru kepada tauhid', 'Meneruskan amanah dakwah', 'Kembali kepada Allah',
+  'Harapan dalam doa', 'Hikmah sejak usia muda', 'Tanda-tanda kebesaran Allah',
+  'Rahmat bagi semesta alam',
+];
+const artPath = (id: number) => `/kisah-nabi/buku-${String(id).padStart(2, '0')}.webp`;
+const chapterArt: Record<string, number> = { '6:1': 26, '6:2': 27, '14:0': 28, '25:0': 29, '11:2': 30 };
+const chapterArtLabel: Record<string, string> = {
+  '6:1': 'Ilustrasi peristiwa api', '6:2': 'Ilustrasi pembangunan Ka’bah',
+  '14:0': 'Ilustrasi peti di Sungai Nil', '25:0': 'Ilustrasi Gua Hira',
+  '11:2': 'Ilustrasi lumbung pangan Mesir',
+};
+const readState = <T,>(key: string, fallback: T): T => {
+  try { return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback; } catch { return fallback; }
+};
+const saveState = (key: string, value: unknown) => {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage may be unavailable */ }
+};
+const safeSavedPage = (nabi: KisahNabiItem, positions: Position) => {
+  const p = positions[nabi.id];
+  return Number.isInteger(p) && p >= 0 && p < nabi.halamanCerita.length ? p : -1;
+};
 
 export const KisahNabiView: React.FC<KisahNabiViewProps> = ({ onToast, onBack }) => {
   const [readIds, setReadIds] = useState<number[]>(() => {
-    try {
-      const raw = localStorage.getItem(READ_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as number[];
-        if (Array.isArray(parsed)) return parsed;
-      }
-    } catch {
-      // ignore
-    }
-    return [];
+    const value = readState<unknown>(READ_STORAGE_KEY, []);
+    return Array.isArray(value) ? [...new Set(value.filter((id): id is number => Number.isInteger(id) && id >= 1 && id <= 25))] : [];
   });
-
+  const [positions, setPositions] = useState<Position>(() => {
+    const value = readState<unknown>(POSITION_KEY, {});
+    return value && typeof value === 'object' && !Array.isArray(value) ? value as Position : {};
+  });
   const [searchQuery, setSearchQuery] = useState('');
-  const [filterMode, setFilterMode] = useState<'all' | 'ulul-azmi'>('all');
+  const [filterMode, setFilterMode] = useState<Filter>('all');
   const [selectedId, setSelectedId] = useState<number | null>(null);
-  const [pageIdx, setPageIdx] = useState(0);
-
-  // Dynamic Al-Qur'an dalil state
+  const [pageIdx, setPageIdx] = useState(-1);
+  const [direction, setDirection] = useState<'forward' | 'backward'>('forward');
   const [dalilData, setDalilData] = useState<DalilPayload | null>(null);
   const [dalilLoading, setDalilLoading] = useState(false);
-
-  // Murottal audio state
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [murottalPlaying, setMurottalPlaying] = useState(false);
-
-  // Story speech synthesis state (id-ID)
   const [isSpeakingStory, setIsSpeakingStory] = useState(false);
+  const [readerNotice, setReaderNotice] = useState('');
+  const [showDetails, setShowDetails] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const readerScroll = useRef<HTMLDivElement>(null);
+  const touchStart = useRef<{x: number; y: number} | null>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+  const isOpen = selectedId !== null;
+  const activeNabi = useMemo(() => KISAH_25_NABI.find(n => n.id === selectedId) ?? null, [selectedId]);
+
+  useEffect(() => saveState(READ_STORAGE_KEY, readIds), [readIds]);
+  useEffect(() => saveState(POSITION_KEY, positions), [positions]);
+  useEffect(() => {
+    if (!readerNotice) return;
+    const timeout = window.setTimeout(() => setReaderNotice(''), 3500);
+    return () => window.clearTimeout(timeout);
+  }, [readerNotice]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(READ_STORAGE_KEY, JSON.stringify(readIds));
-    } catch {
-      // ignore
-    }
-  }, [readIds]);
+    if (!isOpen || !dialogRef.current) return;
+    const dialog = dialogRef.current;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    if (!dialog.open) dialog.showModal();
+    return () => {
+      if (dialog.open) dialog.close();
+      document.body.style.overflow = previousOverflow;
+      openerRef.current?.focus({ preventScroll: true });
+    };
+  }, [isOpen]);
 
-  // Stop speech & audio on unmount or book switch
+  useEffect(() => {
+    readerScroll.current?.scrollTo({ top: 0, behavior: 'instant' });
+  }, [selectedId, pageIdx]);
+
+  const announce = (message: string) => {
+    setReaderNotice(message);
+    if (!isOpen) onToast(message);
+  };
+
   const stopAllAudio = () => {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-    }
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     setIsSpeakingStory(false);
     if (audioRef.current) {
       audioRef.current.pause();
@@ -80,61 +120,31 @@ export const KisahNabiView: React.FC<KisahNabiViewProps> = ({ onToast, onBack })
     }
     setMurottalPlaying(false);
   };
-
-  useEffect(() => {
-    return () => {
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
-      if (audioRef.current) {
-        audioRef.current.pause();
-      }
-    };
+  useEffect(() => () => {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    audioRef.current?.pause();
   }, []);
 
-  const activeNabi: KisahNabiItem | null = useMemo(
-    () => (selectedId ? KISAH_25_NABI.find((n) => n.id === selectedId) ?? null : null),
-    [selectedId]
-  );
-
-  // Fetch dalil Quran dynamically with localStorage cache & local fallback
+  // Keep the app's original Quran evidence, local fallback and cached audio URL.
   useEffect(() => {
     if (!activeNabi) return;
     let cancelled = false;
     const { surahNomor, ayatNomor, fallbackArabic, fallbackTranslation } = activeNabi.dalilQuran;
     const cacheKey = `${DALIL_CACHE_PREFIX}${surahNomor}_${ayatNomor}`;
-
-    // Always set fallback first so there's zero empty flash
-    setDalilData({
-      arabic: fallbackArabic,
-      translation: fallbackTranslation,
-      audioUrl: null,
-    });
-
-    try {
-      const cached = localStorage.getItem(cacheKey);
-      if (cached) {
-        const parsed = JSON.parse(cached) as DalilPayload;
-        if (parsed?.arabic && !cancelled) {
-          setDalilData(parsed);
-          return;
-        }
-      }
-    } catch {
-      // ignore
+    setDalilData({ arabic: fallbackArabic, translation: fallbackTranslation, audioUrl: null });
+    setDalilLoading(false);
+    const cached = readState<DalilPayload | null>(cacheKey, null);
+    if (cached?.arabic && cached?.audioUrl) {
+      setDalilData(cached);
+      return;
     }
-
     setDalilLoading(true);
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), 5000);
-
-    fetch(
-      `https://api.alquran.cloud/v1/ayah/${surahNomor}:${ayatNomor}/editions/quran-uthmani,id.indonesian,ar.alafasy`,
-      { signal: controller.signal }
-    )
-      .then((res) => (res.ok ? res.json() : null))
-      .then((json) => {
-        if (cancelled || !json?.data || !Array.isArray(json.data)) return;
+    fetch(`https://api.alquran.cloud/v1/ayah/${surahNomor}:${ayatNomor}/editions/quran-uthmani,id.indonesian,ar.alafasy`, { signal: controller.signal })
+      .then(res => res.ok ? res.json() : null)
+      .then(json => {
+        if (cancelled || !Array.isArray(json?.data)) return;
         const arr = json.data as Array<{ text?: string; audio?: string }>;
         const payload: DalilPayload = {
           arabic: arr[0]?.text?.trim() || fallbackArabic,
@@ -142,20 +152,13 @@ export const KisahNabiView: React.FC<KisahNabiViewProps> = ({ onToast, onBack })
           audioUrl: arr[2]?.audio || null,
         };
         setDalilData(payload);
-        try {
-          localStorage.setItem(cacheKey, JSON.stringify(payload));
-        } catch {
-          // ignore
-        }
+        saveState(cacheKey, payload);
       })
-      .catch(() => {
-        // fallback already displayed silently
-      })
+      .catch(() => { /* Local Quran fallback remains visible. */ })
       .finally(() => {
         window.clearTimeout(timer);
         if (!cancelled) setDalilLoading(false);
       });
-
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
@@ -164,38 +167,33 @@ export const KisahNabiView: React.FC<KisahNabiViewProps> = ({ onToast, onBack })
   }, [activeNabi]);
 
   const openBook = (nabi: KisahNabiItem) => {
+    if (!isOpen) openerRef.current = document.activeElement as HTMLElement;
     stopAllAudio();
+    setReaderNotice('');
+    setDirection('forward');
+    setShowDetails(false);
     setSelectedId(nabi.id);
-    setPageIdx(0);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setPageIdx(safeSavedPage(nabi, positions));
   };
 
   const closeBook = () => {
     stopAllAudio();
+    setReaderNotice('');
+    setShowDetails(false);
     setSelectedId(null);
-    setPageIdx(0);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setPageIdx(-1);
   };
 
   const toggleRead = (id: number, forceDone = false) => {
-    setReadIds((prev) => {
-      if (forceDone) {
-        if (prev.includes(id)) return prev;
-        onToast('Kisah ditandai selesai dibaca');
-        return [...prev, id];
-      }
-      if (prev.includes(id)) {
-        onToast('Tanda selesai dibatalkan');
-        return prev.filter((x) => x !== id);
-      }
-      onToast('Kisah ditandai selesai dibaca');
-      return [...prev, id];
-    });
+    const wasRead = readIds.includes(id);
+    if (forceDone && wasRead) return;
+    setReadIds(prev => wasRead ? prev.filter(x => x !== id) : [...prev.filter(x => x !== id), id]);
+    announce(wasRead ? 'Tanda selesai dibatalkan' : 'Kisah ditandai selesai dibaca');
   };
 
   const handleToggleStorySpeech = (text: string) => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      onToast('Perangkat ini belum dapat membacakan cerita.');
+    if (!('speechSynthesis' in window)) {
+      announce('Perangkat ini belum dapat membacakan cerita.');
       return;
     }
     if (isSpeakingStory) {
@@ -203,470 +201,217 @@ export const KisahNabiView: React.FC<KisahNabiViewProps> = ({ onToast, onBack })
       setIsSpeakingStory(false);
       return;
     }
-    if (audioRef.current) {
-      audioRef.current.pause();
-      setMurottalPlaying(false);
-    }
+    audioRef.current?.pause();
+    setMurottalPlaying(false);
     try {
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = 'id-ID';
       utter.rate = 0.96;
-      const voices = window.speechSynthesis.getVoices();
-      const idVoice = voices.find((v) => v.lang.toLowerCase().startsWith('id'));
-      if (idVoice) utter.voice = idVoice;
+      const voice = window.speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith('id'));
+      if (voice) utter.voice = voice;
       utter.onend = () => setIsSpeakingStory(false);
       utter.onerror = () => setIsSpeakingStory(false);
       setIsSpeakingStory(true);
       window.speechSynthesis.speak(utter);
     } catch {
       setIsSpeakingStory(false);
-      onToast('Gagal membacakan cerita.');
+      announce('Gagal membacakan cerita.');
     }
   };
 
   const handleToggleMurottal = () => {
     if (!dalilData?.audioUrl) {
-      onToast('Murottal belum tersedia tanpa internet.');
+      announce('Murottal memerlukan koneksi internet.');
       return;
     }
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      setIsSpeakingStory(false);
-    }
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    setIsSpeakingStory(false);
     if (murottalPlaying && audioRef.current) {
       audioRef.current.pause();
       setMurottalPlaying(false);
       return;
     }
     try {
-      if (!audioRef.current) {
-        audioRef.current = new Audio(dalilData.audioUrl);
-      } else if (audioRef.current.src !== dalilData.audioUrl) {
-        audioRef.current.src = dalilData.audioUrl;
-      }
+      if (!audioRef.current) audioRef.current = new Audio(dalilData.audioUrl);
+      else if (audioRef.current.src !== dalilData.audioUrl) audioRef.current.src = dalilData.audioUrl;
       audioRef.current.onended = () => setMurottalPlaying(false);
       audioRef.current.onerror = () => {
         setMurottalPlaying(false);
-        onToast('Gagal memutar murottal ayat.');
+        announce('Gagal memutar murottal ayat.');
       };
       setMurottalPlaying(true);
       audioRef.current.play().catch(() => {
         setMurottalPlaying(false);
-        onToast('Audio tidak dapat diputar otomatis.');
+        announce('Audio tidak dapat diputar.');
       });
     } catch {
       setMurottalPlaying(false);
+      announce('Audio tidak dapat diputar.');
     }
   };
 
   const filteredList = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return KISAH_25_NABI.filter((n) => {
+    return KISAH_25_NABI.filter(n => {
       if (filterMode === 'ulul-azmi' && !n.ululAzmi) return false;
-      if (!q) return true;
-      return (
-        n.nama.toLowerCase().includes(q) ||
-        n.kaum.toLowerCase().includes(q) ||
-        n.wilayahDakwah.toLowerCase().includes(q) ||
-        n.mukjizat.some((m) => m.toLowerCase().includes(q)) ||
-        n.halamanCerita.some((p) => p.toLowerCase().includes(q))
-      );
+      if (filterMode === 'read' && !readIds.includes(n.id)) return false;
+      if (filterMode === 'unread' && readIds.includes(n.id)) return false;
+      return !q || [n.nama, n.namaArab, n.kaum, n.wilayahDakwah, ...n.mukjizat, ...n.halamanCerita, themes[n.id - 1]].some(s => s.toLowerCase().includes(q));
     });
-  }, [searchQuery, filterMode]);
+  }, [searchQuery, filterMode, readIds]);
 
-  // ---------------- TINGKAT 2: TAMPILAN BUKU TERBUKA 2 HALAMAN ----------------
-  if (activeNabi) {
-    const totalPages = activeNabi.halamanCerita.length;
-    const safePage = Math.min(pageIdx, totalPages - 1);
-    const isLastPage = safePage === totalPages - 1;
-    const isRead = readIds.includes(activeNabi.id);
-    const nextNabi = KISAH_25_NABI.find((n) => n.id === activeNabi.id + 1) ?? null;
-    const pageText = activeNabi.halamanCerita[safePage] ?? '';
-    const speechText = isLastPage
-      ? `${pageText} Hikmah dan keteladanan: ${activeNabi.hikmah.join('. ')}`
-      : pageText;
+  const totalPages = activeNabi?.halamanCerita.length ?? 0;
+  const safePage = Math.min(pageIdx, totalPages - 1);
+  const isCover = safePage < 0;
+  const isLastPage = !isCover && safePage === totalPages - 1;
+  const isRead = !!activeNabi && readIds.includes(activeNabi.id);
+  const nextNabi = activeNabi ? KISAH_25_NABI.find(n => n.id === activeNabi.id + 1) : undefined;
+  const pageText = activeNabi?.halamanCerita[safePage] ?? '';
+  const speechText = activeNabi ? (isCover
+    ? `${activeNabi.nama}. ${activeNabi.mukjizat.join('. ')}`
+    : isLastPage ? `${pageText} Hikmah dan keteladanan: ${activeNabi.hikmah.join('. ')}` : pageText) : '';
+  const artKey = activeNabi ? `${activeNabi.id}:${safePage}` : '';
+  const chapterId = chapterArt[artKey];
+  const goPage = (next: number) => {
+    if (!activeNabi || next < -1 || next >= totalPages || next === safePage) return;
+    stopAllAudio();
+    setDirection(next > safePage ? 'forward' : 'backward');
+    setPageIdx(next);
+    setShowDetails(false);
+    if (next >= 0) setPositions(prev => ({ ...prev, [activeNabi.id]: next }));
+  };
 
-    const goPage = (next: number) => {
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
-      setIsSpeakingStory(false);
-      setPageIdx(next);
-    };
+  const finishAndNext = () => {
+    if (!activeNabi) return;
+    toggleRead(activeNabi.id, true);
+    if (nextNabi) openBook(nextNabi);
+    else closeBook();
+  };
 
-    const handleFinishAndNext = () => {
-      toggleRead(activeNabi.id, true);
-      if (nextNabi) {
-        openBook(nextNabi);
-      } else {
-        closeBook();
-      }
-    };
-
-    return (
-      <div className="max-w-6xl mx-auto space-y-3">
-        {/* Bar Navigasi Atas */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5 mb-3">
-          <button
-            type="button"
-            onClick={closeBook}
-            className="btn-3d-cream px-3.5 py-2 text-xs inline-flex items-center gap-1.5 cursor-pointer"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Rak Buku
-          </button>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => handleToggleStorySpeech(speechText)}
-              className={`px-3.5 py-2 text-xs inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-                isSpeakingStory ? 'btn-3d-gold' : 'btn-3d-cream'
-              }`}
-            >
-              {isSpeakingStory ? (
-                <>
-                  <Square className="w-3.5 h-3.5 fill-current" /> Hentikan
-                </>
-              ) : (
-                <>
-                  <Volume2 className="w-3.5 h-3.5" /> Bacakan Cerita
-                </>
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => toggleRead(activeNabi.id)}
-              className={`px-3.5 py-2 text-xs inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-                isRead ? 'btn-3d-green' : 'btn-3d-cream'
-              }`}
-            >
-              <Check className="w-3.5 h-3.5" />
-              {isRead ? 'Sudah Dibaca' : 'Tandai Selesai'}
-            </button>
-          </div>
-        </div>
-
-        {/* Wadah Buku Terbuka 2 Halaman */}
-        <div className="bg-[#FDFBF7] border-2 border-[#D8CEBA] border-b-4 rounded-3xl shadow-md overflow-hidden">
-          <div className="grid grid-cols-1 lg:grid-cols-2">
-            {/* HALAMAN KIRI: Profil, Mukjizat & Dalil Al-Qur'an */}
-            <div className="p-5 sm:p-6 lg:border-r lg:border-[#E2D8C3] lg:shadow-[inset_-12px_0_20px_-15px_rgba(0,0,0,0.08)]">
-              <div className="border border-[#E6DEC8] rounded-2xl p-5 bg-[#F8F3E8]/60 h-full flex flex-col justify-between gap-4">
-                <div className="space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span
-                      className={`px-3 py-1 rounded-full text-[10px] font-extrabold tracking-wider uppercase border ${
-                        activeNabi.ululAzmi
-                          ? 'bg-[#FEF3C7] border-[#E5CA6A] text-[#92400E]'
-                          : 'bg-[#E3EFEA] border-[#BDD7CA] text-[#1F6352]'
-                      }`}
-                    >
-                      KISAH NABI #{String(activeNabi.id).padStart(2, '0')} •{' '}
-                      {activeNabi.ululAzmi ? 'ULUL AZMI' : 'NABI & RASUL'}
-                    </span>
-                  </div>
-
-                  <div className="text-center py-2 px-3 rounded-xl bg-[#FCF9F2] border border-[#E6DEC8]">
-                    <div className="text-2xl sm:text-3xl font-arabic font-bold text-[#1F6352] leading-[1.9]">
-                      {activeNabi.namaArab}
-                    </div>
-                  </div>
-
-                  <div>
-                    <h1 className="text-xl sm:text-2xl font-extrabold text-[#1C2B25]">
-                      Kisah {activeNabi.nama}
-                    </h1>
-                    <div className="mt-1.5 space-y-1 text-xs text-[#4B5B53]">
-                      <div className="flex items-start gap-1.5">
-                        <MapPin className="w-3.5 h-3.5 text-[#1F6352] shrink-0 mt-0.5" />
-                        <span>
-                          <strong className="text-[#1C2B25]">Wilayah:</strong>{' '}
-                          {activeNabi.wilayahDakwah}
-                        </span>
-                      </div>
-                      <div className="flex items-start gap-1.5">
-                        <Users className="w-3.5 h-3.5 text-[#1F6352] shrink-0 mt-0.5" />
-                        <span>
-                          <strong className="text-[#1C2B25]">Kaum:</strong> {activeNabi.kaum}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Mukjizat & Keistimewaan */}
-                  <div className="space-y-2 pt-1">
-                    <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#B45309]">
-                      Mukjizat &amp; Keistimewaan
-                    </h2>
-                    <ul className="space-y-1.5">
-                      {activeNabi.mukjizat.map((m, idx) => (
-                        <li
-                          key={idx}
-                          className="flex items-start gap-2 text-xs text-[#2D3B35] leading-relaxed"
-                        >
-                          <Star className="w-3.5 h-3.5 text-[#EAB308] fill-[#EAB308] shrink-0 mt-0.5" />
-                          <span>{m}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-
-                {/* Dalil dalam Al-Qur'an */}
-                <div className="rounded-xl bg-[#FCF9F2] border border-[#DFD5C0] p-4 space-y-2.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[11px] font-extrabold text-[#1F6352]">
-                      Dalil dalam Al-Qur&apos;an ({activeNabi.dalilQuran.label})
-                    </span>
-                    <button
-                      type="button"
-                      onClick={handleToggleMurottal}
-                      disabled={dalilLoading && !dalilData?.audioUrl}
-                      className="btn-3d-gold px-2.5 py-1 text-[10.5px] inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
-                    >
-                      {murottalPlaying ? (
-                        <>
-                          <Pause className="w-3 h-3" /> Jeda Ayat
-                        </>
-                      ) : (
-                        <>
-                          <Play className="w-3 h-3" /> Murottal
-                        </>
-                      )}
-                    </button>
-                  </div>
-
-                  <p className="font-arabic text-right text-xl sm:text-2xl text-[#1C2B25] leading-[2.1]">
-                    {dalilData?.arabic || activeNabi.dalilQuran.fallbackArabic}
-                  </p>
-                  <p className="text-xs italic text-[#4B5B53] leading-relaxed">
-                    &ldquo;{dalilData?.translation || activeNabi.dalilQuran.fallbackTranslation}&rdquo;
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* HALAMAN KANAN: Lembar Cerita & Hikmah */}
-            <div className="p-5 sm:p-7 flex flex-col justify-between gap-5 min-h-[380px]">
-              <div className="space-y-4">
-                <div className="flex items-center justify-between gap-2 border-b border-[#EAE2CF] pb-3">
-                  <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#1F6352]">
-                    <BookOpen className="w-4 h-4" />
-                    Lembar Kisah
-                  </div>
-                  <span className="text-xs font-bold text-[#6E675C] tabular-nums">
-                    Halaman {safePage + 1} dari {totalPages}
-                  </span>
-                </div>
-
-                <p className="text-sm sm:text-[15px] text-[#1F2937] leading-[1.85] first-letter:text-3xl first-letter:font-bold first-letter:text-[#1F6352] first-letter:mr-1 first-letter:float-left first-letter:leading-none">
-                  {pageText}
-                </p>
-
-                {/* Kotak Hikmah di Halaman Terakhir */}
-                {isLastPage && (
-                  <div className="rounded-xl bg-[#E6F2EC] border border-[#1F6352]/20 p-4 space-y-2 mt-4">
-                    <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#1F6352]">
-                      Hikmah &amp; Keteladanan
-                    </h3>
-                    <ul className="space-y-1.5 text-xs sm:text-sm text-[#1C2B25] leading-relaxed list-disc pl-4">
-                      {activeNabi.hikmah.map((h, i) => (
-                        <li key={i}>{h}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-
-              <div className="text-[11px] text-[#8B8273] flex items-center justify-between pt-3 border-t border-[#EAE2CF]">
-                <span>{activeNabi.nama}</span>
-                <span className="tabular-nums">
-                  {String(safePage + 1).padStart(2, '0')} / {String(totalPages).padStart(2, '0')}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Footer Navigasi Halaman Buku */}
-          <div className="bg-[#F4EFE6] border-t border-[#E2D8C3] px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2.5">
-            <button
-              type="button"
-              disabled={safePage === 0}
-              onClick={() => goPage(Math.max(0, safePage - 1))}
-              className="btn-3d-cream px-3.5 py-2 text-xs inline-flex items-center gap-1 cursor-pointer"
-            >
-              <ChevronLeft className="w-4 h-4" /> Halaman Sebelumnya
-            </button>
-
-            <div className="flex flex-col items-center gap-1">
-              <div className="flex items-center gap-1.5">
-                {activeNabi.halamanCerita.map((_, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => goPage(idx)}
-                    aria-label={`Halaman ${idx + 1}`}
-                    className={`h-2 rounded-full transition-all cursor-pointer ${
-                      idx === safePage
-                        ? 'w-6 bg-[#1F6352]'
-                        : 'w-2 bg-[#CFC4AE] hover:bg-[#1F6352]/50'
-                    }`}
-                  />
-                ))}
-              </div>
-              <span className="text-[11px] font-bold text-[#56655D] tabular-nums">
-                Bab {safePage + 1} / {totalPages}
-              </span>
-            </div>
-
-            {!isLastPage ? (
-              <button
-                type="button"
-                onClick={() => goPage(Math.min(totalPages - 1, safePage + 1))}
-                className="btn-3d-green px-3.5 py-2 text-xs inline-flex items-center gap-1 cursor-pointer"
-              >
-                Halaman Berikutnya <ChevronRight className="w-4 h-4" />
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={handleFinishAndNext}
-                className="btn-3d-green px-3.5 py-2 text-xs inline-flex items-center gap-1 cursor-pointer"
-              >
-                <Check className="w-3.5 h-3.5" />
-                {nextNabi ? 'Selesai & Lanjut Nabi Berikutnya' : 'Selesai & Kembali ke Rak Buku'}
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            )}
-          </div>
-        </div>
+  const renderDetails = (nabi: KisahNabiItem) => (
+    <div className="nabi-details">
+      <div className="nabi-facts">
+        <p><MapPin size={16} aria-hidden="true"/><span><strong>Wilayah:</strong> {nabi.wilayahDakwah}</span></p>
+        <p><Users size={16} aria-hidden="true"/><span><strong>Kaum:</strong> {nabi.kaum}</span></p>
       </div>
-    );
-  }
-
-  // ---------------- TINGKAT 1: RAK BUKU 25 NABI & RASUL ----------------
-  return (
-    <div className="max-w-6xl mx-auto space-y-4">
-      <button
-        type="button"
-        onClick={onBack}
-        className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#1F6352] hover:underline cursor-pointer"
-      >
-        <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Beranda
-      </button>
-
-      {/* Banner Hijau Zamrud */}
-      <section className="bg-gradient-to-r from-[#1F6352] to-[#267561] text-white rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-md">
-        <div className="space-y-1">
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-            Pustaka Kisah 25 Nabi &amp; Rasul
-          </h1>
-          <p className="text-xs sm:text-sm text-white/85 max-w-2xl">
-            Telusuri perjalanan dakwah, mukjizat, dan keteladanan para utusan Allah dalam tampilan buku interaktif.
-          </p>
+      <h3>Mukjizat &amp; Keistimewaan</h3>
+      <ul className="nabi-list">{nabi.mukjizat.map((m, idx) => <li key={idx}>{m}</li>)}</ul>
+      <section className="nabi-dalil" aria-label="Dalil Al-Qur'an">
+        <div className="nabi-dalil-top">
+          <strong>{nabi.dalilQuran.label}</strong>
+          <button type="button" className="nabi-pill" onClick={handleToggleMurottal} disabled={dalilLoading && !dalilData?.audioUrl}>
+            {murottalPlaying ? <Pause size={15}/> : <Play size={15}/>} {murottalPlaying ? 'Jeda Ayat' : 'Murottal'}
+          </button>
         </div>
-
-        <span className="px-4 py-2 rounded-full bg-white/15 border border-white/25 text-xs font-extrabold text-[#FDE68A] whitespace-nowrap shrink-0 self-start md:self-center tabular-nums">
-          {readIds.length}/25 Buku Selesai
-        </span>
+        <p lang="ar" dir="rtl" className="font-arabic nabi-ayah">{dalilData?.arabic || nabi.dalilQuran.fallbackArabic}</p>
+        <p className="nabi-translation">{dalilData?.translation || nabi.dalilQuran.fallbackTranslation}</p>
       </section>
+    </div>
+  );
 
-      {/* Toolbar Pencarian & Filter */}
-      <div className="my-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
-        <div className="relative flex-1 min-w-0">
-          <Search className="w-4 h-4 text-[#56655D] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Cari nama nabi, kaum, atau mukjizat (misal: Ibrahim, Musa, Bahtera)..."
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#FCF9F2] border-2 border-[#E2D8C3] text-sm text-[#1C2B25] placeholder:text-[#8A948E] focus:outline-none focus:border-[#1F6352]"
-          />
+  return (
+    <div className="nabi-library">
+      <button type="button" onClick={onBack} className="nabi-back"><ArrowLeft size={16}/> Kembali ke Beranda</button>
+      <header className="nabi-library-header">
+        <div className="nabi-library-heading"><BookOpen size={29} strokeWidth={1.7}/><div><h1>Kisah 25 Nabi &amp; Rasul</h1><p>Perjalanan iman dan keteladanan</p></div></div>
+        <div className="nabi-library-progress">
+          <span><strong>{readIds.length}</strong> dari 25 buku selesai</span>
+          <div className="nabi-progress-track" role="progressbar" aria-label="Buku selesai dibaca" aria-valuenow={readIds.length} aria-valuemin={0} aria-valuemax={25}><i style={{ width: `${readIds.length / 25 * 100}%` }}/></div>
         </div>
+      </header>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => setFilterMode('all')}
-            className={`px-4 py-2.5 text-xs font-extrabold cursor-pointer whitespace-nowrap ${
-              filterMode === 'all' ? 'btn-3d-green' : 'btn-3d-cream'
-            }`}
-          >
-            Semua Nabi (25)
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilterMode('ulul-azmi')}
-            className={`px-4 py-2.5 text-xs font-extrabold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap ${
-              filterMode === 'ulul-azmi' ? 'btn-3d-gold' : 'btn-3d-cream'
-            }`}
-          >
-            <Star className="w-3.5 h-3.5 fill-current" /> Ulul Azmi (5)
-          </button>
+      <div className="nabi-toolbar">
+        <label className="nabi-search"><Search size={19} aria-hidden="true"/><input value={searchQuery} onChange={e => setSearchQuery(e.target.value)} placeholder="Cari nama nabi atau kisah…" aria-label="Cari kisah nabi"/>{searchQuery && <button type="button" onClick={() => setSearchQuery('')} aria-label="Hapus pencarian"><X size={18}/></button>}</label>
+        <div className="nabi-filters" aria-label="Filter buku">
+          {([
+            ['all', 'Semua'], ['ulul-azmi', 'Ulul Azmi'], ['unread', 'Belum selesai'], ['read', 'Selesai'],
+          ] as [Filter, string][]).map(([value, title]) => (
+            <button type="button" key={value} aria-pressed={filterMode === value} onClick={() => setFilterMode(value)}>{title}</button>
+          ))}
         </div>
       </div>
 
-      {/* Grid Sampul Buku 3D */}
-      {filteredList.length === 0 ? (
-        <div className="rounded-2xl bg-[#FCF9F2] border border-dashed border-[#D6CCB3] p-10 text-center text-sm text-[#56655D]">
-          Tidak ditemukan kisah nabi dengan kata kunci &ldquo;{searchQuery}&rdquo;.
-        </div>
-      ) : (
-        <div className="story-book-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-          {filteredList.map((nabi) => {
-            const isRead = readIds.includes(nabi.id);
+      {filteredList.length ? (
+        <div className="nabi-shelf">
+          {filteredList.map(nabi => {
+            const done = readIds.includes(nabi.id);
+            const pos = safeSavedPage(nabi, positions);
             return (
-              <button
-                key={nabi.id}
-                type="button"
-                onClick={() => openBook(nabi)}
-                className="bg-[#FCF9F2] border-2 border-[#DFD5C0] border-l-[6px] border-l-[#1F6352] border-b-4 rounded-r-2xl rounded-l-md p-3.5 shadow-sm hover:-translate-y-1 hover:border-[#1F6352] transition-all cursor-pointer flex flex-col justify-between text-left"
-              >
-                <div>
-                  {/* Baris Atas */}
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="text-[11px] font-extrabold text-[#6E675C] tabular-nums">
-                      #{String(nabi.id).padStart(2, '0')}
-                    </span>
-
-                    {isRead ? (
-                      <span className="px-1.5 py-0.5 rounded-full bg-[#E3EFEA] border border-[#1F6352]/30 text-[#1F6352] text-[8.5px] font-extrabold inline-flex items-center gap-0.5 whitespace-nowrap">
-                        <Check className="w-2.5 h-2.5" /> Dibaca
-                      </span>
-                    ) : nabi.ululAzmi ? (
-                      <span className="px-1.5 py-0.5 rounded-full bg-[#FEF3C7] border border-[#E5CA6A] text-[#92400E] text-[8.5px] font-extrabold whitespace-nowrap">
-                        ULUL AZMI
-                      </span>
-                    ) : null}
-                  </div>
-
-                  {/* Bingkai Kaligrafi Arab */}
-                  <div className="bg-[#F4EFE6] border border-[#E6DEC8] rounded-xl py-4 px-2 my-2.5 text-center">
-                    <div className="text-lg font-arabic font-bold text-[#1F6352] leading-snug">
-                      {nabi.namaArab}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Bawah */}
-                <div className="space-y-0.5">
-                  <div className="text-xs font-extrabold text-[#1F2937] leading-snug">
-                    {nabi.nama}
-                  </div>
-                  <div className="text-[10px] text-gray-500 line-clamp-1">
-                    {nabi.wilayahDakwah}
-                  </div>
-                  <div className="pt-1.5 text-[10.5px] font-extrabold text-[#1F6352] inline-flex items-center gap-0.5">
-                    Buka Buku <ChevronRight className="w-3 h-3" />
-                  </div>
+              <button key={nabi.id} type="button" className="nabi-cover" onClick={() => openBook(nabi)} aria-label={`${nabi.nama}, ${done ? 'selesai dibaca' : pos >= 0 ? `lanjut halaman ${pos + 1}` : 'buka buku'}`}>
+                <div className="nabi-cover-art"><img src={artPath(nabi.id)} alt="" loading={nabi.id <= 4 ? 'eager' : 'lazy'} decoding="async"/><span className="nabi-book-no">{String(nabi.id).padStart(2, '0')}</span>{done ? <span className="nabi-book-mark" title="Selesai"><Check size={15}/></span> : nabi.ululAzmi ? <span className="nabi-book-mark nabi-gold" title="Ulul Azmi"><Star size={14} fill="currentColor"/></span> : null}</div>
+                <div className="nabi-cover-label">
+                  <span lang="ar" dir="rtl" className="font-arabic nabi-cover-arabic">{nabi.namaArab}</span>
+                  <h2>{nabi.nama}</h2>
+                  <p>{themes[nabi.id - 1]}</p>
+                  <span className="nabi-cover-action">{done ? 'Baca lagi' : pos >= 0 ? <><Bookmark size={13}/> Lanjut halaman {pos + 1}</> : 'Buka buku'}<ChevronRight size={15}/></span>
                 </div>
               </button>
             );
           })}
         </div>
-      )}
+      ) : <div className="nabi-empty"><BookOpen size={28}/><p>{searchQuery ? 'Tidak ada kisah yang sesuai dengan pencarian.' : 'Belum ada buku dalam daftar ini.'}</p><button type="button" className="nabi-pill" onClick={() => { setSearchQuery(''); setFilterMode('all'); }}>Lihat semua buku</button></div>}
+
+      {activeNabi && createPortal(
+        <dialog ref={dialogRef} className="nabi-reader" aria-labelledby="nabi-reader-title" onCancel={e => { e.preventDefault(); closeBook(); }} onKeyDown={e => {
+          if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+          if (e.key === 'ArrowLeft') { e.preventDefault(); goPage(safePage - 1); }
+          if (e.key === 'ArrowRight') { e.preventDefault(); goPage(safePage + 1); }
+        }}>
+          <header className="nabi-reader-bar">
+            <button type="button" className="nabi-reader-btn nabi-reader-back" aria-label="Kembali ke rak buku" onClick={closeBook}><ArrowLeft size={18}/><span>Rak buku</span></button>
+            <div className="nabi-reader-title"><h2 id="nabi-reader-title">{activeNabi.nama}</h2><span>{isCover ? 'Sampul & pengantar' : `Halaman ${safePage + 1} dari ${totalPages}`}</span></div>
+            <div className="nabi-reader-actions">
+              <button type="button" className="nabi-reader-btn" onClick={() => handleToggleStorySpeech(speechText)} aria-label={isSpeakingStory ? 'Hentikan cerita' : 'Bacakan cerita'} aria-pressed={isSpeakingStory}>{isSpeakingStory ? <Square size={18}/> : <Volume2 size={18}/>}<span>{isSpeakingStory ? 'Hentikan' : 'Bacakan'}</span></button>
+              <button type="button" aria-label={isRead ? 'Batalkan tanda selesai' : 'Tandai selesai'} aria-pressed={isRead} className={`nabi-reader-btn ${isRead ? 'nabi-done' : ''}`} onClick={() => toggleRead(activeNabi.id)}><Check size={18}/><span>{isRead ? 'Selesai' : 'Tandai'}</span></button>
+              <button type="button" className="nabi-reader-btn nabi-close" aria-label="Tutup buku" onClick={closeBook}><X size={21}/></button>
+            </div>
+          </header>
+          {readerNotice && <div className="nabi-notice" role="status">{readerNotice}</div>}
+          <div ref={readerScroll} className="nabi-reader-scroll" onTouchStart={e => {
+            if (e.touches.length === 1) touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            else touchStart.current = null;
+          }} onTouchEnd={e => {
+            const start = touchStart.current; touchStart.current = null;
+            if (!start || e.changedTouches.length !== 1 || (e.target as Element).closest('button, input, a')) return;
+            const dx = e.changedTouches[0].clientX - start.x, dy = e.changedTouches[0].clientY - start.y;
+            if (Math.abs(dx) > 75 && Math.abs(dx) > Math.abs(dy) * 1.8) goPage(safePage + (dx < 0 ? 1 : -1));
+          }} onTouchCancel={() => { touchStart.current = null; }}>
+            <div key={`${activeNabi.id}-${safePage}`} className={`nabi-spread nabi-flip-${direction}`}>
+              <figure className="nabi-spread-art">
+                <img src={artPath(chapterId ?? activeNabi.id)} alt={chapterArtLabel[artKey] ?? `Ilustrasi tema kisah ${activeNabi.nama}`} decoding="async"/>
+                <figcaption><span>{chapterArtLabel[artKey] ?? (isCover ? 'Sampul buku' : 'Ilustrasi tema kisah')}</span><strong lang="ar" dir="rtl" className="font-arabic">{activeNabi.namaArab}</strong></figcaption>
+              </figure>
+              <article className="nabi-page">
+                <div className="nabi-page-meta"><span>{isCover ? 'Pengantar' : `Bagian ${safePage + 1}`}</span>{activeNabi.ululAzmi && <span><Star size={13} fill="currentColor"/> Ulul Azmi</span>}</div>
+                {isCover ? <>
+                  <h1>{activeNabi.nama}</h1>
+                  <p className="nabi-page-sub">{themes[activeNabi.id - 1]}</p>
+                  {renderDetails(activeNabi)}
+                  <button type="button" className="nabi-primary nabi-start-reading" onClick={() => goPage(0)}><BookOpen size={18}/> Mulai membaca <ChevronRight size={18}/></button>
+                  {safeSavedPage(activeNabi, positions) > 0 && <button type="button" className="nabi-restart" onClick={() => goPage(safeSavedPage(activeNabi, positions))}><Bookmark size={15}/> Lanjutkan halaman {safeSavedPage(activeNabi, positions) + 1}</button>}
+                </> : <>
+                  <h1>{activeNabi.nama}</h1>
+                  <div className="nabi-story-text"><p>{pageText}</p></div>
+                  {isLastPage && <section className="nabi-hikmah"><h3>Hikmah &amp; Keteladanan</h3><ul className="nabi-list">{activeNabi.hikmah.map((h, i) => <li key={i}>{h}</li>)}</ul></section>}
+                  <button type="button" className="nabi-details-toggle" aria-expanded={showDetails} onClick={() => setShowDetails(v => !v)}><BookOpen size={17}/>{showDetails ? 'Sembunyikan profil dan dalil' : 'Profil nabi & dalil Al-Qur’an'}<ChevronRight size={17} className={showDetails ? 'nabi-rotate' : ''}/></button>
+                  {showDetails && renderDetails(activeNabi)}
+                </>}
+                <div className="nabi-page-foot"><span>Lentera Ibrahim</span><span>{isCover ? 'Sampul' : `${String(safePage + 1).padStart(2, '0')} / ${String(totalPages).padStart(2, '0')}`}</span></div>
+              </article>
+            </div>
+          </div>
+          <footer className="nabi-reader-controls">
+            <div className="nabi-pager" aria-label="Pilih halaman buku">
+              <button type="button" onClick={() => goPage(-1)} aria-current={isCover ? 'page' : undefined}>Sampul</button>
+              {activeNabi.halamanCerita.map((_, i) => <button key={i} type="button" aria-label={`Halaman ${i + 1}`} aria-current={safePage === i ? 'page' : undefined} onClick={() => goPage(i)}>{i + 1}</button>)}
+            </div>
+            <div className="nabi-nav">
+              <button type="button" className="nabi-reader-btn" disabled={isCover} onClick={() => goPage(safePage - 1)}><ChevronLeft size={21}/> Sebelumnya</button>
+              {!isLastPage ? <button type="button" className="nabi-primary" onClick={() => goPage(safePage + 1)}>{isCover ? 'Buka buku' : 'Berikutnya'} <ChevronRight size={21}/></button> : <button type="button" className="nabi-primary" onClick={finishAndNext}><Check size={18}/> {nextNabi ? 'Selesai & lanjut' : 'Selesai & kembali'}</button>}
+            </div>
+          </footer>
+        </dialog>, document.body)}
     </div>
   );
 };

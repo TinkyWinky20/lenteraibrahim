@@ -50,7 +50,7 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
-          globPatterns: ['**/*.{js,css,html,woff,woff2}'],
+          globPatterns: ['**/*.{js,css,html,woff,woff2}', 'kisah-nabi/*.webp'],
           maximumFileSizeToCacheInBytes: 2 * 1024 * 1024,
           runtimeCaching: [
             {

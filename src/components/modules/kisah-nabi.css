@@ -1,0 +1,154 @@
+/* All styles scoped to the prophet library and its native focus-reader dialog. */
+.nabi-library { max-width: 1160px; margin: auto; color: #24352e; }
+.nabi-back { display: inline-flex; align-items: center; gap: 6px; color: #1b5e4b; font-size: 13px; font-weight: 700; padding: 6px 0 13px; cursor: pointer; }
+.nabi-library-header { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px 23px; border: 1px solid #c5d3bd; background: #e4eee4; border-radius: 18px; }
+.nabi-library-heading { display: flex; gap: 13px; align-items: center; min-width: 0; color: #174b3b; }
+.nabi-library-heading > svg { flex-shrink: 0; }
+.nabi-library h1 { font-size: clamp(19px, 2.5vw, 27px); font-weight: 850; line-height: 1.2; letter-spacing: -.025em; margin: 0; }
+.nabi-library-heading p { font-size: 13px; color: #52665b; margin: 5px 0 0; }
+.nabi-library-progress { flex: 0 0 190px; font-size: 12px; color: #355849; }
+.nabi-library-progress strong { font-size: 15px; }
+.nabi-progress-track { height: 6px; background: #cbdad0; border-radius: 9px; margin-top: 8px; overflow: hidden; }
+.nabi-progress-track i { height: 100%; display: block; background: #1b5e4b; border-radius: 9px; transition: width .25s; }
+.nabi-toolbar { display: flex; flex-wrap: wrap; padding: 13px 0 15px; align-items: center; gap: 10px; }
+.nabi-search { display: flex; flex: 1 1 250px; gap: 9px; align-items: center; border: 1px solid #d8d0be; background: #fffdf7; min-height: 45px; border-radius: 10px; padding: 0 12px; color: #65736a; }
+.nabi-search:focus-within { border-color: #1b5e4b; box-shadow: 0 0 0 2px #1b5e4b20; }
+.nabi-search input { min-width: 0; width: 100%; outline: none; color: #24352e; font-size: 14px; background: transparent; }
+.nabi-search button { cursor: pointer; padding: 4px; }
+.nabi-filters { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.nabi-filters button { min-height: 36px; padding: 7px 13px; font-weight: 700; font-size: 12px; color: #4d5d53; background: #f8f4e8; border: 1px solid #dbd4c3; border-radius: 8px; cursor: pointer; }
+.nabi-filters button[aria-pressed=true] { background: #1b5e4b; color: #fff; border-color: #1b5e4b; }
+.nabi-shelf { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.nabi-cover { min-width: 0; display: flex; flex-direction: column; position: relative; text-align: left; border: 1px solid #d2c7aa; border-left: 5px solid #28654d; border-radius: 6px 14px 14px 6px; overflow: hidden; background: #fffaf0; box-shadow: 0 3px 0 #dfd6c5, 0 6px 13px #4c412513; cursor: pointer; isolation: isolate; transition: transform .18s, box-shadow .18s; }
+.nabi-cover:hover { transform: translateY(-3px); box-shadow: 0 3px 0 #d6cdb7, 0 10px 18px #4c412523; }
+.nabi-cover:focus-visible, .nabi-reader button:focus-visible, .nabi-filters button:focus-visible { outline: 3px solid #c89735; outline-offset: 2px; }
+.nabi-cover-art { position: relative; width: 100%; aspect-ratio: 1 / 1.04; background: linear-gradient(145deg,#507c73,#183f36); overflow: hidden; }
+.nabi-cover-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.nabi-cover-art:after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg,#142c2936,transparent 14%); pointer-events: none; }
+.nabi-book-no, .nabi-book-mark { position: absolute; top: 9px; z-index: 1; background: #143f35e8; color: #fff8e7; border-radius: 5px; min-width: 27px; height: 27px; display: inline-grid; place-items: center; font-size: 11px; font-weight: 800; }
+.nabi-book-no { left: 9px; }
+.nabi-book-mark { right: 9px; }
+.nabi-book-mark.nabi-gold { background: #f8dc8d; color: #845f22; }
+.nabi-cover-label { flex: 1; display: flex; flex-direction: column; gap: 4px; padding: 12px 12px 10px; min-width: 0; }
+.nabi-cover-arabic { color: #906d2b; font-size: clamp(15px, 1.6vw, 20px); line-height: 1.65; text-align: left; overflow-wrap: anywhere; }
+.nabi-cover-label h2 { margin: 0; color: #1c483a; font-size: 15px; font-weight: 850; line-height: 1.35; overflow-wrap: anywhere; }
+.nabi-cover-label p { margin: 0 0 7px; font-size: 12px; color: #657066; line-height: 1.4; }
+.nabi-cover-action { min-height: 24px; display: flex; align-items: center; gap: 4px; justify-content: flex-start; margin-top: auto; border-top: 1px solid #e7ddc7; padding-top: 8px; color: #1a5d48; font-size: 12px; font-weight: 750; }
+.nabi-cover-action svg:last-child { margin-left: auto; flex: 0 0 auto; }
+.nabi-empty { display: grid; justify-items: center; gap: 12px; text-align: center; background: #fffaf0; border: 1px dashed #ccc2ae; border-radius: 15px; padding: 35px 18px; font-size: 14px; color: #52665b; }
+/* Native dialog occupies the top layer and keeps all global app controls untouched. */
+.nabi-reader { position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: radial-gradient(ellipse at top left, #365f51 0, #193e35 49%, #112c28 100%); color: #fff8ea; overflow: hidden; }
+.nabi-reader:not([open]) { display: none; }
+.nabi-reader[open] { display: flex; flex-direction: column; }
+.nabi-reader::backdrop { background: #142f28; }
+.nabi-reader-bar { z-index: 2; flex: 0 0 auto; display: grid; grid-template-columns: 1fr minmax(0, 1.3fr) 1fr; gap: 12px; align-items: center; max-width: 1250px; width: 100%; margin: 0 auto; padding: max(14px, env(safe-area-inset-top)) 26px 12px; }
+.nabi-reader-title { min-width: 0; text-align: center; }
+.nabi-reader-title h2 { font-size: 17px; font-weight: 850; margin: 0; line-height: 1.3; }
+.nabi-reader-title > span { display: block; font-size: 12px; color: #d6decf; margin-top: 3px; }
+.nabi-reader-actions { display: flex; justify-content: flex-end; align-items: center; gap: 7px; }
+.nabi-reader-btn, .nabi-primary, .nabi-pill { display: inline-flex; gap: 6px; align-items: center; justify-content: center; cursor: pointer; font-size: 12px; font-weight: 750; border-radius: 9px; min-height: 42px; padding: 8px 12px; transition: background .18s; }
+.nabi-reader-btn { background: #ffffff10; border: 1px solid #ffffff26; color: #fff7e6; }
+.nabi-reader-btn:hover:not(:disabled) { background: #ffffff22; }
+.nabi-reader-btn:disabled { opacity: .42; cursor: default; }
+.nabi-reader-back { justify-self: start; }
+.nabi-reader-btn svg, .nabi-primary svg, .nabi-pill svg { flex-shrink: 0; }
+.nabi-done { color: #d9f7dc; border-color: #a9cba6; background: #a5d4a530; }
+.nabi-close { padding: 7px 9px; }
+.nabi-reader-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior-y: contain; touch-action: pan-y pinch-zoom; padding: 16px 26px 24px; scrollbar-color: #b7c0a9 #21463b; }
+.nabi-spread { display: grid; grid-template-columns: minmax(0, .83fr) minmax(0, 1.17fr); max-width: 1100px; min-height: min(540px, 100%); margin: 0 auto; background: #f9f1df; border: 5px solid #c7a965; border-left-width: 9px; border-radius: 10px 20px 20px 10px; box-shadow: 0 8px 30px #081c18a0; overflow: hidden; transform-origin: 45% 50%; }
+.nabi-flip-forward { animation: nabi-folio-in .27s ease-out; }
+.nabi-flip-backward { animation: nabi-folio-back .27s ease-out; }
+@keyframes nabi-folio-in { from { transform: perspective(1100px) rotateY(-5deg) translateX(6px); opacity: .62; } to { transform: none; opacity: 1; } }
+@keyframes nabi-folio-back { from { transform: perspective(1100px) rotateY(5deg) translateX(-6px); opacity: .62; } to { transform: none; opacity: 1; } }
+.nabi-spread-art { margin: 0; background: #1b4c3d; min-width: 0; padding: 13px; display: flex; flex-direction: column; justify-content: center; gap: 0; border-right: 1px solid #c5af7c; }
+.nabi-spread-art img { width: 100%; display: block; aspect-ratio: 1 / 1.08; object-fit: cover; border-radius: 7px 7px 0 0; }
+.nabi-spread-art figcaption { padding: 15px 10px 16px; text-align: center; background: #153f34; display: flex; flex-direction: column; border: 1px solid #b69c60; border-top: none; border-radius: 0 0 7px 7px; }
+.nabi-spread-art figcaption span { color: #d3ddcf; font-size: 12px; }
+.nabi-spread-art figcaption strong { font-weight: 700; color: #f1d995; font-size: clamp(22px, 2.7vw, 32px); line-height: 1.75; overflow-wrap: anywhere; }
+.nabi-page { display: flex; flex-direction: column; gap: 15px; padding: clamp(19px,3vw,39px); background: linear-gradient(90deg,#e4d6bc 0,#fbf5e7 12px,#fffaf0 60px); color: #263a31; min-width: 0; }
+.nabi-page-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid #dcd0b4; padding-bottom: 9px; color: #846228; font-size: 12px; font-weight: 800; }
+.nabi-page-meta > span:last-child { display: inline-flex; align-items: center; gap: 4px; }
+.nabi-page h1 { margin: 0; color: #1b4e3b; font-size: clamp(24px,3vw,37px); letter-spacing: -.025em; font-weight: 850; line-height: 1.21; overflow-wrap: anywhere; }
+.nabi-page-sub { font-size: 15px; color: #6f6a59; margin-top: -9px; }
+.nabi-story-text { line-height: 1.95; font-family: Georgia,'Times New Roman',serif; font-size: clamp(17px,1.65vw,20px); }
+.nabi-story-text p { margin: 0; }
+.nabi-story-text p::first-letter { color: #24634b; font-size: 2.6em; line-height: .95; float: left; margin: 3px 6px 0 0; font-weight: 700; }
+.nabi-details { font-size: 13px; line-height: 1.65; display: flex; flex-direction: column; gap: 12px; }
+.nabi-facts { display: grid; gap: 7px; }
+.nabi-facts p { display: flex; align-items: flex-start; gap: 7px; margin: 0; }
+.nabi-facts svg { flex: 0 0 auto; color: #317251; margin-top: 3px; }
+.nabi-details h3, .nabi-hikmah h3 { font-size: 14px; font-weight: 850; color: #1b5e4b; margin: 0; }
+.nabi-list { display: grid; gap: 7px; padding-left: 19px; margin: 0; list-style: disc; }
+.nabi-list li::marker { color: #9f7c36; }
+.nabi-dalil { background: #f4ecda; padding: 14px; border-radius: 11px; border: 1px solid #e0d3b5; display: flex; flex-direction: column; gap: 10px; }
+.nabi-dalil-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; color: #1e5744; font-size: 12px; }
+.nabi-pill { min-height: 34px; color: #624713; background: #f7e4af; border: 1px solid #dcc583; padding: 6px 9px; font-size: 12px; }
+.nabi-pill:disabled { opacity: .55; cursor: wait; }
+.nabi-ayah { font-size: 23px; line-height: 2.05; color: #263c33; overflow-wrap: anywhere; }
+.nabi-translation { color: #625e52; font-size: 12px; }
+.nabi-hikmah { margin: 6px 0; padding: 16px; background: #e7eee1; border-left: 4px solid #4f8a68; border-radius: 8px; font-size: 14px; display: grid; gap: 8px; line-height: 1.65; }
+.nabi-details-toggle { display: flex; align-items: center; justify-content: flex-start; gap: 8px; text-align: left; min-height: 44px; border-top: 1px solid #e1d5b9; padding: 9px 0; color: #28614c; font-weight: 750; font-size: 13px; cursor: pointer; }
+.nabi-details-toggle svg:last-child { margin-left: auto; flex-shrink: 0; transition: transform .2s; }
+.nabi-rotate { transform: rotate(90deg); }
+.nabi-restart { display: inline-flex; justify-content: center; align-items: center; color: #1b5e4b; font-size: 12px; font-weight: 750; gap: 6px; min-height: 36px; cursor: pointer; }
+.nabi-page-foot { display: flex; justify-content: space-between; color: #83745a; font-size: 11px; margin-top: auto; padding-top: 12px; border-top: 1px solid #e1d5b9; }
+.nabi-reader-controls { z-index: 2; flex: 0 0 auto; max-width: 1100px; width: 100%; display: flex; align-items: center; gap: 14px; justify-content: space-between; padding: 12px 26px max(16px, env(safe-area-inset-bottom)); margin: auto auto 0; background: #112f2a; border: 1px solid #ffffff14; border-bottom: 0; border-radius: 15px 15px 0 0; }
+.nabi-pager { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.nabi-pager button { min-width: 34px; min-height: 35px; border-radius: 6px; background: #ffffff0b; border: 1px solid #ffffff19; color: #f0f3e7; padding: 5px 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.nabi-pager button[aria-current=page] { color: #123b2d; background: #f0d48f; border-color: #f0d48f; }
+.nabi-nav { display: flex; gap: 8px; }
+.nabi-primary { color: #1e392c; background: #ecd08a; border: 1px solid #e4c075; box-shadow: 0 2px 0 #bb944c; white-space: nowrap; }
+.nabi-primary:hover { background: #f6dfa9; }
+.nabi-start-reading { align-self: start; background: #1b5e4b; border-color: #1b5e4b; color: white; box-shadow: 0 2px 0 #124536; }
+.nabi-start-reading:hover { background: #246c54; }
+.nabi-notice { position: absolute; z-index: 3; top: 73px; left: 50%; transform: translateX(-50%); background: #fff6db; color: #214639; padding: 9px 15px; border: 1px solid #d8c18b; max-width: calc(100% - 24px); width: max-content; border-radius: 8px; font-size: 13px; font-weight: 750; box-shadow: 0 3px 12px #0e281e54; text-align: center; }
+@media (max-width: 1150px) { .nabi-shelf { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+@media (max-width: 767px) {
+  .nabi-library-header { flex-direction: column; align-items: stretch; padding: 14px; gap: 11px; }
+  .nabi-library-heading { gap: 9px; }
+  .nabi-library-heading > svg { width: 25px; height: 25px; }
+  .nabi-library-heading p { font-size: 12px; margin-top: 4px; }
+  .nabi-library-progress { flex: 0 0 auto; font-size: 11px; }
+  .nabi-progress-track { margin-top: 5px; height: 5px; }
+  .nabi-toolbar { padding: 12px 0; gap: 8px; }
+  .nabi-search { flex: 1 1 100%; min-height: 42px; }
+  .nabi-filters { gap: 5px; width: 100%; }
+  .nabi-filters button { padding: 6px 9px; min-height: 33px; font-size: 11px; }
+  .nabi-shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .nabi-cover { border-left-width: 4px; border-radius: 5px 11px 11px 5px; }
+  .nabi-cover-art { aspect-ratio: 1 / 1.04; }
+  .nabi-cover-label { padding: 8px 8px 9px; gap: 3px; }
+  .nabi-cover-arabic { font-size: 15px; }
+  .nabi-cover-label h2 { font-size: 13px; }
+  .nabi-cover-label p { font-size: 11px; margin-bottom: 3px; }
+  .nabi-cover-action { font-size: 11px; gap: 3px; min-height: 24px; }
+  .nabi-book-no, .nabi-book-mark { top: 6px; height: 23px; min-width: 23px; font-size: 10px; }
+  .nabi-book-no { left: 6px; } .nabi-book-mark { right: 6px; }
+  .nabi-reader-bar { padding: max(10px,env(safe-area-inset-top)) 10px 9px; grid-template-columns: auto minmax(0,1fr) auto; gap: 6px; }
+  .nabi-reader-title h2 { font-size: 13px; }
+  .nabi-reader-title span { font-size: 10px; }
+  .nabi-reader-actions { gap: 4px; }
+  .nabi-reader-bar .nabi-reader-btn { min-width: 34px; min-height: 37px; padding: 5px 7px; }
+  .nabi-reader-bar .nabi-reader-btn span { display: none; }
+  .nabi-reader-back svg { width: 19px; }
+  .nabi-reader-scroll { padding: 6px 10px 16px; }
+  .nabi-spread { grid-template-columns: minmax(0, 1fr); border-width: 3px; border-left-width: 5px; border-radius: 8px 13px 13px 8px; }
+  .nabi-spread-art { padding: 9px; border-right: 0; border-bottom: 1px solid #c5af7c; }
+  .nabi-spread-art img { aspect-ratio: 1.65 / 1; }
+  .nabi-spread-art figcaption { padding: 7px 9px 8px; gap: 0; }
+  .nabi-spread-art figcaption strong { font-size: 23px; line-height: 1.55; }
+  .nabi-spread-art figcaption span { font-size: 10px; }
+  .nabi-page { padding: 16px; gap: 13px; background: #fffaf0; }
+  .nabi-page h1 { font-size: 25px; }
+  .nabi-story-text { font-size: 17px; line-height: 1.85; }
+  .nabi-page-sub { font-size: 13px; }
+  .nabi-reader-controls { flex-direction: column; align-items: stretch; gap: 7px; padding: 8px 10px max(10px,env(safe-area-inset-bottom)); border-radius: 10px 10px 0 0; }
+  .nabi-pager { justify-content: center; gap: 5px; }
+  .nabi-pager button { min-width: 31px; min-height: 31px; font-size: 11px; }
+  .nabi-nav { justify-content: stretch; gap: 7px; }
+  .nabi-nav > button { flex: 1; min-width: 0; font-size: 12px; padding: 8px 6px; min-height: 41px; }
+  .nabi-notice { top: 55px; }
+}
+@media (max-width: 360px) { .nabi-cover-label h2 { font-size: 12px; } .nabi-cover-arabic { font-size: 14px; } .nabi-cover-label p { font-size: 10px; } .nabi-filters button { padding: 5px 7px; } .nabi-page { padding: 13px; } .nabi-reader-title h2 { font-size: 12px; } }
+@media (prefers-reduced-motion: reduce) { .nabi-cover, .nabi-progress-track i, .nabi-details-toggle svg { transition: none; } .nabi-flip-forward, .nabi-flip-backward { animation: none; } }
+@media (max-width: 767px) { .nabi-reader-bar .nabi-reader-btn { min-height: 44px; min-width: 36px; } }
