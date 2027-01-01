@@ -4,7 +4,7 @@ The Cloudflare Pages build remains `npm run build` (PWA manifest and service wor
 
 ## Build a test APK
 
-Requirements: Node 22+, Java 21, Android SDK Platform 36 and Build Tools 36.0.0. Set ANDROID_HOME to the SDK location.
+Requirements: Node 22+, Java 21, Android SDK Platform 36 and Build Tools 35.0.0 / 36.0.0. Set ANDROID_HOME to the SDK location.
 
 ```sh
 npm install
@@ -21,7 +21,7 @@ The generated APK is `android/app/build/outputs/apk/debug/app-debug.apk`. `andro
 2. In **Azan Otomatis**, choose a permitted MP3 audio file (max 20 MB / 10 minutes). The file is copied into private app storage and is not uploaded; no broad file access is requested.
 3. Select times and full/short (first 25 seconds)/notification-only, and enable the reminder.
 4. Grant notifications and (Android 12+) exact alarm special access. Keep alarm volume audible. Use Uji suara, and verify the displayed next prayer.
-5. Lock the screen before the next prayer and verify playback; use the notification's Hentikan action to stop. Verify with Wi-Fi/data off after syncing, and after reboot.
+5. Tap **Uji alarm 1 menit**, lock the screen, and verify playback (test mode plays up to 25 seconds). Then lock the screen before the next prayer and verify playback; use the notification's Hentikan action to stop. Verify with Wi-Fi/data off after syncing, and after reboot.
 
 All five daily prayer times (not sunrise) use AlAdhan with the existing selected calculation method and coordinates. The Android alarm uses absolute timestamps calculated from the location's time zone. Up to the current and next two calendar months are cached; reopen the app periodically and when traveling to refresh location/schedule. Exact alarms are re-registered after boot, updates, and clock changes. Auto-location schedules are suspended on a device time-zone change until GPS is re-confirmed. If fetching fails, a still-valid stored schedule remains active; no fabricated prayer times are scheduled.
 

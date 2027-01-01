@@ -37,6 +37,10 @@ export function AdhanSettings({ controller: c, city }: { controller: AndroidAdha
         {!s.notificationsAllowed && <><p>Izinkan notifikasi agar pengingat dan tombol berhenti dapat muncul.</p><button className={btn} type="button" disabled={c.busy} onClick={c.requestNotifications}>Izinkan notifikasi</button></>}
         {!s.prayers.length ? <p>Pilih setidaknya satu waktu sholat.</p> : s.mode !== 'notification' && !s.audioName ? <p>Impor audio MP3 sebelum mengaktifkan azan suara.</p> : city.id === 'unconfirmed' ? <p>Pilih kota atau aktifkan lokasi perangkat terlebih dahulu.</p> : c.syncing ? <p>Memperbarui jadwal berdasarkan lokasi…</p> : s.nextAt ? <><p className="font-bold">Berikutnya: {s.nextPrayer} · {fmt(s.nextAt)}</p><p>Jadwal offline tersedia hingga {fmt(s.availableUntil)} · {city.name}</p></> : <p>Belum ada alarm aktif. Periksa izin, audio, dan jadwal lokasi.</p>}
         {s.timezoneChanged && <p>Zona waktu perangkat berubah. Buka Beranda dan perbarui GPS.</p>}
+        {s.exactAllowed && s.notificationsAllowed && (s.mode === 'notification' || s.audioName) && <div className="flex flex-wrap gap-2 items-center">
+          <button type="button" className={btn} onClick={c.testAlarm} disabled={c.busy}>Uji alarm 1 menit</button>
+          {s.testAt > Date.now() && <><span>Uji dijadwalkan. Kunci layar sekarang.</span><button type="button" className={btn} onClick={c.stop} disabled={c.busy}>Batalkan uji</button></>}
+        </div>}
         <button type="button" className={btn} onClick={c.refresh} disabled={c.syncing || c.busy}><RefreshCw size={12} className="inline mr-1"/>Perbarui jadwal</button>
       </div>}
       <p className="text-[11px] leading-relaxed text-[#56655D]">Jadwal mengikuti lokasi terakhir dan metode sholat. Buka aplikasi saat bepergian atau mengganti lokasi. Jangan paksa berhenti aplikasi; alarm mengikuti volume dan mode perangkat.</p>

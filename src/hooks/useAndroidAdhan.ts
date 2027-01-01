@@ -77,6 +77,7 @@ export function useAndroidAdhan(city: CityInfo, method: PrayerMethod, day: strin
     requestNotifications: () => run(() => NativeAdhan.requestNotifications()),
     requestExactAlarm: () => run(() => NativeAdhan.requestExactAlarm()),
     preview: () => run(() => NativeAdhan.preview()),
+    testAlarm: () => run(() => NativeAdhan.testAlarm()),
     stop: () => run(() => NativeAdhan.stop()),
     refresh: () => setTick(t => t+1),
   };

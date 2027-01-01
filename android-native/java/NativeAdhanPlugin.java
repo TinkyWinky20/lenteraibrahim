@@ -36,7 +36,7 @@ public class NativeAdhanPlugin extends Plugin {
         JSArray raw=call.getArray("prayers",new JSArray()); JSONArray list=new JSONArray();
         for(String prayer:AdhanStore.PRAYERS)for(int i=0;i<raw.length();i++)if(prayer.equals(raw.optString(i))){list.put(prayer);break;}
         AdhanStore.prefs(getContext()).edit().putBoolean("enabled",enabled).putString("mode",mode).putString("prayers",list.toString()).commit();
-        if(!enabled) getContext().stopService(new Intent(getContext(),AdhanPlaybackService.class));
+        if(!enabled) { AdhanStore.cancelTest(getContext()); getContext().stopService(new Intent(getContext(),AdhanPlaybackService.class)); }
         AdhanStore.scheduleNext(getContext());call.resolve(AdhanStore.state(getContext()));
     }
     @PluginMethod public void setScope(PluginCall call) {
@@ -109,6 +109,7 @@ public class NativeAdhanPlugin extends Plugin {
         },"adhan-import").start();
     }
     @PluginMethod public void removeAudio(PluginCall call) {
+        AdhanStore.cancelTest(getContext());
         getContext().stopService(new Intent(getContext(),AdhanPlaybackService.class));
         File file=AdhanStore.audio(getContext());
         if(file.exists()&&!file.delete()){call.reject("Audio belum berhasil dihapus.");return;}
@@ -119,5 +120,9 @@ public class NativeAdhanPlugin extends Plugin {
         try { String mode=AdhanStore.prefs(getContext()).getString("mode","full");AdhanPlaybackService.start(getContext(),"Uji",true,"short".equals(mode)?"short":"full");call.resolve(AdhanStore.state(getContext())); }
         catch(RuntimeException ex){call.reject("Audio belum dapat diputar.");}
     }
-    @PluginMethod public void stop(PluginCall call) {getContext().stopService(new Intent(getContext(),AdhanPlaybackService.class));call.resolve(AdhanStore.state(getContext()));}
+    @PluginMethod public void testAlarm(PluginCall call) {
+        if(!AdhanStore.scheduleTest(getContext())){call.reject("Aktifkan pengingat, izin dan audio terlebih dahulu. Uji tidak dapat dilakukan dekat waktu sholat.");return;}
+        call.resolve(AdhanStore.state(getContext()));
+    }
+    @PluginMethod public void stop(PluginCall call) {AdhanStore.cancelTest(getContext());getContext().stopService(new Intent(getContext(),AdhanPlaybackService.class));call.resolve(AdhanStore.state(getContext()));}
 }

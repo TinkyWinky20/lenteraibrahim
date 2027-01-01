@@ -6,7 +6,7 @@ export type NativeAdhanState = {
   enabled: boolean; prayers: AdhanPrayer[]; mode: AdhanMode;
   audioName: string; exactAllowed: boolean; notificationsAllowed: boolean;
   scope: string; nextAt: number; nextPrayer: string; availableUntil: number; count: number;
-  timezoneChanged: boolean; playing: boolean;
+  timezoneChanged: boolean; playing: boolean; testAt: number;
 };
 interface AdhanPlugin {
   getState(): Promise<NativeAdhanState>;
@@ -19,6 +19,7 @@ interface AdhanPlugin {
   requestExactAlarm(): Promise<void>;
   preview(): Promise<NativeAdhanState>;
   stop(): Promise<NativeAdhanState>;
+  testAlarm(): Promise<NativeAdhanState>;
 }
 export const isAndroidAdhan = Capacitor.getPlatform() === 'android' && Capacitor.isNativePlatform();
 export const NativeAdhan = registerPlugin<AdhanPlugin>('NativeAdhan');
