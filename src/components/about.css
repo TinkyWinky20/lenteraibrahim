@@ -1,9 +1,185 @@
-.about-intro { box-shadow: 0 4px 18px rgba(55,66,44,.04); }
-.about-developer { background-image: radial-gradient(ellipse at 50% 40%, #fcf9e9 0, transparent 55%); }
-.about-mascot { isolation: isolate; }
-.about-mascot-halo { position:absolute; inset:15% 10% 12%; border:1px solid #c9b36e70; border-radius:50%; background:radial-gradient(circle,#fdf7d9,transparent 72%); }
-.about-mascot-image { z-index:2; animation: salim-float 3.6s ease-in-out infinite; filter: drop-shadow(0 7px 8px #344a3326); }
-.about-mascot-shadow { z-index:1; position:absolute; width:45%; height:8%; bottom:7%; left:27.5%; background:#23422d29; border-radius:50%; filter: blur(5px); animation: salim-shadow 3.6s ease-in-out infinite; }
-@keyframes salim-float { 0%,100% {transform:translateY(0) rotate(-1deg)} 50% {transform:translateY(-6px) rotate(1deg)} }
-@keyframes salim-shadow { 0%,100% {transform:scale(1);opacity:.8} 50% {transform:scale(.85);opacity:.5} }
-@media(prefers-reduced-motion: reduce){.about-mascot-image,.about-mascot-shadow{animation:none}}
+/* The editorial About page follows the existing app background.
+   All rules are scoped to .about-page; other modules are unaffected. */
+.about-page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 2px 8px 28px;
+  color: #34483e;
+  font-size: 15px;
+  line-height: 1.72;
+}
+.about-page .about-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  color: #1b5e4b;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+}
+.about-page .about-back:hover, .about-page .about-source-link:hover { text-decoration: underline; }
+.about-page button:focus-visible, .about-page a:focus-visible { outline: 2px solid #1b5e4b; outline-offset: 4px; border-radius: 4px; }
+.about-page .about-intro {
+  text-align: center;
+  padding: 14px 0 28px;
+}
+.about-page .about-brand {
+  display: block;
+  margin: 0 auto 13px;
+  width: clamp(156px, 24vw, 194px);
+  height: auto;
+}
+.about-page h1, .about-page h2, .about-page h3 { color: #1b5e4b; line-height: 1.25; margin: 0; }
+.about-page .about-intro h1 {
+  font-size: clamp(26px, 4.5vw, 36px);
+  font-weight: 850;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.about-page .about-lead {
+  max-width: 650px;
+  margin: 12px auto 0;
+  font-size: clamp(14px, 2vw, 16px);
+  line-height: 1.78;
+}
+.about-page .about-free {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 15px 0 0;
+  font-size: 13px;
+  color: #1b5e4b;
+  font-weight: 750;
+}
+.about-page .about-free svg { flex-shrink: 0; color: #b08242; }
+.about-page .about-section {
+  padding: 24px 0;
+  border-top: 1px solid #d8d1bd;
+}
+.about-page .about-section h2 {
+  font-size: clamp(18px, 2.8vw, 23px);
+  font-weight: 850;
+  letter-spacing: -.02em;
+}
+.about-page .about-section > p { margin: 9px 0 0; }
+.about-page .about-dedication p { max-width: 660px; }
+.about-page .about-dedication strong { color: #315c49; font-weight: 800; }
+.about-page .about-source-heading { display: flex; align-items: center; gap: 9px; }
+.about-page .about-source-heading svg { flex-shrink: 0; color: #1b5e4b; }
+.about-page .about-sources { list-style: none; padding: 0; margin: 14px 0 0; }
+.about-page .about-sources li { padding: 13px 0; border-bottom: 1px solid #ded7c5; }
+.about-page .about-sources li:first-child { padding-top: 0; }
+.about-page .about-source-link, .about-page .about-sources h3 {
+  font-size: 15px;
+  font-weight: 800;
+  color: #1b5e4b;
+  line-height: 1.4;
+}
+.about-page .about-source-link { display: inline; text-decoration: none; }
+.about-page .about-source-link svg { display: inline-block; margin: 0 0 0 5px; vertical-align: -1px; }
+.about-page .about-sources p { margin: 3px 0 0; font-size: 14px; color: #4b5e53; line-height: 1.64; }
+.about-page .about-note { display: flex; align-items: flex-start; gap: 8px; margin: 13px 0 0; color: #546459; font-size: 12.5px; line-height: 1.65; }
+.about-page .about-note svg { flex-shrink: 0; margin-top: 3px; color: #28634f; }
+.about-page .about-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px 16px;
+  padding: 4px 0 22px;
+}
+.about-page .about-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #1b5e4b;
+  font-size: 14px;
+  font-weight: 750;
+  min-height: 44px;
+  cursor: pointer;
+  padding: 6px 0;
+}
+.about-page .about-action:hover { text-decoration: underline; }
+.about-page .about-action svg { flex-shrink: 0; }
+.about-page .about-developer {
+  border-top: 1px solid #d8d1bd;
+  padding: 22px 0 0;
+}
+.about-page .about-developer-layout {
+  display: flow-root;
+  max-width: 650px;
+  margin: 0 auto;
+  min-width: 0;
+}
+.about-page .about-mascot-image {
+  /* The alpha outline lets the text follow the transparent character instead
+     of an invisible rectangular card. The image itself is unchanged in design. */
+  float: left;
+  width: min(52%, 310px);
+  height: auto;
+  aspect-ratio: 2 / 3;
+  object-fit: contain;
+  margin: 0 10px 0 0;
+  shape-outside: url('/about/salim-mascot-large.webp');
+  shape-image-threshold: .55;
+  shape-margin: 12px;
+  animation: salim-about-float 4s ease-in-out infinite;
+  filter: drop-shadow(0 8px 5px #344a3320);
+}
+.about-page .about-developer-copy {
+  padding-top: clamp(64px, 15vw, 150px);
+  color: #3c5348;
+}
+.about-page .about-developer-role {
+  font-size: clamp(12px, 1.8vw, 15px);
+  font-weight: 700;
+  color: #6b725c;
+  line-height: 1.5;
+  margin: 0 0 5px;
+}
+.about-page #developer-name {
+  font-size: clamp(23px, 4.7vw, 37px);
+  font-weight: 850;
+  letter-spacing: -.035em;
+  line-height: 1.17;
+  margin: 0;
+  overflow-wrap: normal;
+}
+.about-page .about-developer-relation {
+  font-size: clamp(13px, 2vw, 16px);
+  line-height: 1.6;
+  margin: 8px 0 0;
+}
+@keyframes salim-about-float {
+  0%,100% { transform: translateY(0) rotate(-.5deg); }
+  50% { transform: translateY(-5px) rotate(.5deg); }
+}
+@media (max-width: 767px) {
+  .about-page { padding: 0 5px 19px; font-size: 14px; line-height: 1.72; }
+  .about-page .about-intro { padding: 8px 0 22px; }
+  .about-page .about-brand { width: 160px; margin-bottom: 9px; }
+  .about-page .about-section { padding: 20px 0; }
+  .about-page .about-section h2 { font-size: 19px; }
+  .about-page .about-sources li { padding: 11px 0; }
+  .about-page .about-source-link, .about-page .about-sources h3 { font-size: 14px; }
+  .about-page .about-sources p { font-size: 13px; }
+  .about-page .about-actions { gap: 6px 16px; padding-bottom: 17px; }
+  .about-page .about-action { font-size: 13px; }
+  .about-page .about-developer { padding-top: 15px; }
+  .about-page .about-mascot-image { width: min(57%, 252px); margin-right: 4px; shape-margin: 7px; }
+  .about-page .about-developer-copy { padding-top: clamp(62px, 17vw, 105px); }
+  .about-page #developer-name { font-size: clamp(23px, 5.6vw, 29px); }
+  .about-page .about-developer-relation { margin-top: 7px; }
+}
+@media (max-width: 350px) {
+  .about-page .about-intro h1 { font-size: 25px; }
+  .about-page .about-brand { width: 146px; }
+  .about-page .about-mascot-image { width: 55%; shape-margin: 5px; }
+  .about-page #developer-name { font-size: 21px; }
+  .about-page .about-developer-relation { font-size: 12.5px; }
+  .about-page .about-developer-copy { padding-top: 52px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .about-page .about-mascot-image { animation: none; }
+}
